@@ -3,8 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
   // Brand Colors
-  static const Color primaryOrange = Color(0xFFF97316); // e.g. New Work Order button
-  static const Color primaryOrangeDark = Color(0xFFC2410C);
+  static const Color primaryGreen = Color(0xFF008240); // ADC Green
+  static const Color primaryGreenDark = Color(0xFF005E2E);
   
   static const Color backgroundLight = Color(0xFFF5F7FA);
   static const Color backgroundDark = Color(0xFF0F172A);
@@ -33,10 +33,10 @@ class AppTheme {
     
     return ThemeData(
       brightness: Brightness.light,
-      primaryColor: primaryOrange,
+      primaryColor: primaryGreen,
       scaffoldBackgroundColor: backgroundLight,
       colorScheme: const ColorScheme.light(
-        primary: primaryOrange,
+        primary: primaryGreen,
         secondary: statusInfo,
         error: statusCritical,
         surface: cardLight,
@@ -70,7 +70,7 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: primaryOrange,
+          backgroundColor: primaryGreen,
           foregroundColor: Colors.white,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -101,7 +101,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: primaryOrange),
+          borderSide: const BorderSide(color: primaryGreen),
         ),
       ),
       dividerTheme: const DividerThemeData(
@@ -117,10 +117,10 @@ class AppTheme {
     
     return ThemeData(
       brightness: Brightness.dark,
-      primaryColor: primaryOrange,
+      primaryColor: primaryGreen,
       scaffoldBackgroundColor: backgroundDark,
       colorScheme: const ColorScheme.dark(
-        primary: primaryOrange,
+        primary: primaryGreen,
         secondary: statusInfo,
         error: statusCritical,
         surface: cardDark,
@@ -154,7 +154,7 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: primaryOrange,
+          backgroundColor: primaryGreen,
           foregroundColor: Colors.white,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -185,7 +185,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: primaryOrange),
+          borderSide: const BorderSide(color: primaryGreen),
         ),
       ),
       dividerTheme: const DividerThemeData(

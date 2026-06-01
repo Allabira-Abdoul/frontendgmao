@@ -49,7 +49,7 @@ class ErrorRetryWidget extends StatelessWidget {
               icon: const Icon(Icons.refresh, size: 18),
               label: const Text('Try Again'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primaryOrange,
+                backgroundColor: AppTheme.primaryGreen,
                 foregroundColor: Colors.white,
                 padding:
                     const EdgeInsets.symmetric(horizontal: 24, vertical: 12),

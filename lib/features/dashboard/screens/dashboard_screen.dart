@@ -58,7 +58,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         builder: (context, _) {
           if (_notifier.state == DashboardState.loading) {
             return const Center(child: CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryOrange),
+              valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryGreen),
             ));
           }
 
@@ -106,7 +106,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.0),
           child: CircleAvatar(
-            backgroundColor: AppTheme.primaryOrange,
+            backgroundColor: AppTheme.primaryGreen,
             child: Icon(Icons.person, color: Colors.white),
           ),
         ),
@@ -222,7 +222,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.square, size: 12, color: AppTheme.primaryOrangeDark),
+                                const Icon(Icons.square, size: 12, color: AppTheme.primaryGreenDark),
                                 const SizedBox(width: 4),
                                 const Text('Hydraulic Systems', style: TextStyle(fontSize: 12)),
                                 const SizedBox(width: 16),
@@ -500,7 +500,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               FlSpot(0, 1), FlSpot(2, 1.5), FlSpot(4, 3), FlSpot(6, 8), FlSpot(8, 9),
             ],
             isCurved: true,
-            color: AppTheme.primaryOrangeDark,
+            color: AppTheme.primaryGreenDark,
             barWidth: 3,
             isStrokeCapRound: true,
             dotData: FlDotData(
@@ -512,7 +512,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             belowBarData: BarAreaData(
               show: true,
-              color: AppTheme.primaryOrangeDark.withValues(alpha: 0.1),
+              color: AppTheme.primaryGreenDark.withValues(alpha: 0.1),
             ),
           ),
           LineChartBarData(
@@ -574,9 +574,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             child: Row(
               children: [
-                Expanded(child: _buildQuickActionCard('Scan Asset', Icons.qr_code_scanner, AppTheme.primaryOrange, false)),
+                Expanded(child: _buildQuickActionCard('Scan Asset', Icons.qr_code_scanner, AppTheme.primaryGreen, false)),
                 const SizedBox(width: 12),
-                Expanded(child: _buildQuickActionCard('New Work', Icons.add_circle_outline, AppTheme.primaryOrangeDark, true)),
+                Expanded(child: _buildQuickActionCard('New Work', Icons.add_circle_outline, AppTheme.primaryGreenDark, true)),
                 const SizedBox(width: 12),
                 Expanded(child: _buildQuickActionCard('Report', Icons.warning_amber_rounded, AppTheme.statusCritical, false)),
               ],
@@ -597,7 +597,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text('Zone Status', style: Theme.of(context).textTheme.titleLarge),
-                        const Text('View Map', style: TextStyle(color: AppTheme.primaryOrangeDark, fontWeight: FontWeight.bold)),
+                        const Text('View Map', style: TextStyle(color: AppTheme.primaryGreenDark, fontWeight: FontWeight.bold)),
                       ],
                     ),
                     const SizedBox(height: 16),
@@ -713,7 +713,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Container(
         decoration: BoxDecoration(
           border: Border(left: BorderSide(
-            color: order.status == 'IN_PROGRESS' ? AppTheme.primaryOrange : (order.status == 'PENDING' ? AppTheme.statusCritical : AppTheme.statusOnline),
+            color: order.status == 'IN_PROGRESS' ? AppTheme.primaryGreen : (order.status == 'PENDING' ? AppTheme.statusCritical : AppTheme.statusOnline),
             width: 4,
           )),
         ),
@@ -735,7 +735,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 if (order.status == 'IN_PROGRESS')
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(color: AppTheme.primaryOrange, borderRadius: BorderRadius.circular(4)),
+                    decoration: BoxDecoration(color: AppTheme.primaryGreen, borderRadius: BorderRadius.circular(4)),
                     child: const Text('IN PROGRESS', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
                   )
                 else if (order.status == 'PENDING')

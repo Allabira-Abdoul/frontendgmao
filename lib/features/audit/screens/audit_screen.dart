@@ -164,7 +164,7 @@ class _AuditScreenState extends State<AuditScreen> {
   Widget _buildLogsTable(BuildContext context) {
     if (_notifier.status == AuditStatus.loading) {
       return const Center(child: CircularProgressIndicator(
-        valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryOrange),
+        valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryGreen),
       ));
     }
     if (_notifier.status == AuditStatus.error) {

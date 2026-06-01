@@ -104,7 +104,7 @@ class ResponsiveLayoutShell extends StatelessWidget {
                   context.go(bottomNavData[index]['path'] as String);
                 }
               },
-              selectedItemColor: AppTheme.primaryOrange,
+              selectedItemColor: AppTheme.primaryGreen,
               unselectedItemColor: Colors.grey,
               type: BottomNavigationBarType.fixed,
               items: bottomNavData.map((data) => BottomNavigationBarItem(
@@ -193,7 +193,7 @@ class _DesktopSidebar extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: AppTheme.primaryOrange,
+                    color: AppTheme.primaryGreen,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(Icons.flight_takeoff, color: Colors.white),
@@ -387,7 +387,7 @@ class _SidebarItem extends StatelessWidget {
           color: isSelected ? (Theme.of(context).brightness == Brightness.light ? Colors.white : const Color(0xFF334155)) : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
           border: isSelected 
-              ? Border(left: BorderSide(color: AppTheme.primaryOrange, width: 3))
+              ? Border(left: BorderSide(color: AppTheme.primaryGreen, width: 3))
               : null,
           boxShadow: isSelected && Theme.of(context).brightness == Brightness.light
               ? [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 4, offset: const Offset(0, 2))]
@@ -397,7 +397,7 @@ class _SidebarItem extends StatelessWidget {
           children: [
             Icon(
               isSelected ? activeIcon : icon,
-              color: isSelected ? AppTheme.primaryOrange : Colors.grey,
+              color: isSelected ? AppTheme.primaryGreen : Colors.grey,
               size: 20,
             ),
             const SizedBox(width: 16),

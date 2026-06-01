@@ -90,7 +90,7 @@ class _AssetInventoryScreenState extends State<AssetInventoryScreen> {
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.0),
           child: CircleAvatar(
-            backgroundColor: AppTheme.primaryOrange,
+            backgroundColor: AppTheme.primaryGreen,
             child: Icon(Icons.person, color: Colors.white),
           ),
         ),
@@ -182,7 +182,7 @@ class _AssetInventoryScreenState extends State<AssetInventoryScreen> {
   Widget _buildContent(ThemeData theme, bool isDesktop) {
     if (_notifier.state == AssetState.loading) {
       return const Center(child: CircularProgressIndicator(
-        valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryOrange),
+        valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryGreen),
       ));
     } else if (_notifier.state == AssetState.error) {
       return ErrorRetryWidget(
@@ -311,7 +311,7 @@ class _AssetInventoryScreenState extends State<AssetInventoryScreen> {
             flex: 2,
             child: Text(
               _formatDate(asset.updatedAt), 
-              style: const TextStyle(fontSize: 13, color: AppTheme.primaryOrange, fontWeight: FontWeight.w500)
+              style: const TextStyle(fontSize: 13, color: AppTheme.primaryGreen, fontWeight: FontWeight.w500)
             ),
           ),
           SizedBox(
@@ -386,7 +386,7 @@ class CircularProgressColor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const CircularProgressIndicator(
-      valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryOrange),
+      valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryGreen),
     );
   }
 }

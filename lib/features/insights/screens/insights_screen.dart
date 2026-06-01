@@ -275,14 +275,14 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 TextButton(
                   onPressed: () {},
                   child: const Text('View All Predictions',
-                      style: TextStyle(color: AppTheme.primaryOrange)),
+                      style: TextStyle(color: AppTheme.primaryGreen)),
                 ),
               ],
             ),
             const SizedBox(height: 12),
             if (_notifier.status == InsightsStatus.loading)
               const Center(child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryOrange),
+                valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryGreen),
               ))
             else if (top.isEmpty)
               const Center(
@@ -475,7 +475,7 @@ class _AccuracyBar extends StatelessWidget {
               value: value,
               minHeight: 6,
               backgroundColor: const Color(0xFFE5E7EB),
-              valueColor: const AlwaysStoppedAnimation(AppTheme.primaryOrange),
+              valueColor: const AlwaysStoppedAnimation(AppTheme.primaryGreen),
             ),
           ),
         ],
@@ -495,9 +495,9 @@ class _ChartFilterBtn extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: selected ? AppTheme.primaryOrange : Colors.transparent,
+        color: selected ? AppTheme.primaryGreen : Colors.transparent,
         border: Border.all(
-          color: selected ? AppTheme.primaryOrange : const Color(0xFFD1D5DB),
+          color: selected ? AppTheme.primaryGreen : const Color(0xFFD1D5DB),
         ),
         borderRadius: BorderRadius.circular(6),
       ),
@@ -614,9 +614,9 @@ class _ChartPainter extends CustomPainter {
     final orangeCurve = _generatePoints(chartRect, startVal: 0.15, endVal: 0.88);
     final greyCurve = _generatePoints(chartRect, startVal: 0.05, endVal: 0.62);
 
-    _drawFilledCurve(canvas, size, orangeCurve, AppTheme.primaryOrange, chartRect.bottom);
+    _drawFilledCurve(canvas, size, orangeCurve, AppTheme.primaryGreen, chartRect.bottom);
     _drawFilledCurve(canvas, size, greyCurve, Colors.grey, chartRect.bottom);
-    _drawCurve(canvas, orangeCurve, AppTheme.primaryOrange, 2.5);
+    _drawCurve(canvas, orangeCurve, AppTheme.primaryGreen, 2.5);
     _drawCurve(canvas, greyCurve, Colors.grey.shade400, 2.5);
   }
 

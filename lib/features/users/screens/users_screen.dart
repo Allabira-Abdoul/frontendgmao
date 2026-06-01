@@ -118,7 +118,7 @@ class _UsersScreenState extends State<UsersScreen> {
                   children: [
                     CircleAvatar(
                       radius: 12,
-                      backgroundColor: AppTheme.primaryOrange,
+                      backgroundColor: AppTheme.primaryGreen,
                       child: Text(user.fullName[0].toUpperCase(), style: const TextStyle(fontSize: 10, color: Colors.white)),
                     ),
                     const SizedBox(width: 8),

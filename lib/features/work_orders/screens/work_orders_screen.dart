@@ -51,7 +51,7 @@ class _WorkOrdersScreenState extends State<WorkOrdersScreen> {
         builder: (context, _) {
           if (_notifier.state == WorkOrderState.loading) {
             return const Center(child: CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryOrange),
+              valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryGreen),
             ));
           }
           if (_notifier.state == WorkOrderState.error) {
@@ -89,7 +89,7 @@ class _WorkOrdersScreenState extends State<WorkOrdersScreen> {
             ),
             child: const Row(
               children: [
-                Icon(Icons.circle, size: 8, color: AppTheme.primaryOrange),
+                Icon(Icons.circle, size: 8, color: AppTheme.primaryGreen),
                 SizedBox(width: 4),
                 Text('Live Sync', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
               ],
@@ -141,7 +141,7 @@ class _WorkOrdersScreenState extends State<WorkOrdersScreen> {
         children: [
           Expanded(child: _buildKanbanColumn('PENDING', pending, Colors.blue)),
           const SizedBox(width: 24),
-          Expanded(child: _buildKanbanColumn('IN PROGRESS', inProgress, AppTheme.primaryOrange)),
+          Expanded(child: _buildKanbanColumn('IN PROGRESS', inProgress, AppTheme.primaryGreen)),
           const SizedBox(width: 24),
           Expanded(child: _buildKanbanColumn('COMPLETED', completed, AppTheme.statusOnline)),
         ],
@@ -235,7 +235,7 @@ class _WorkOrdersScreenState extends State<WorkOrdersScreen> {
               ),
               if (order.interventions.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Text('${order.interventions.length} interventions logged', style: const TextStyle(fontSize: 12, color: AppTheme.primaryOrange)),
+                Text('${order.interventions.length} interventions logged', style: const TextStyle(fontSize: 12, color: AppTheme.primaryGreen)),
               ],
               const SizedBox(height: 16),
               Row(
@@ -288,7 +288,7 @@ class _WorkOrdersScreenState extends State<WorkOrdersScreen> {
         bgColor = AppTheme.statusCriticalBg;
         break;
       case 'HIGH':
-        color = AppTheme.primaryOrangeDark;
+        color = AppTheme.primaryGreenDark;
         bgColor = AppTheme.statusWarningBg; // approximate
         break;
       case 'MEDIUM':
@@ -332,7 +332,7 @@ class _WorkOrdersScreenState extends State<WorkOrdersScreen> {
                 child: Container(
                   decoration: BoxDecoration(
                     border: Border(left: BorderSide(
-                      color: order.status == 'IN_PROGRESS' ? AppTheme.primaryOrange : (order.status == 'PENDING' ? AppTheme.statusCritical : AppTheme.statusOnline),
+                      color: order.status == 'IN_PROGRESS' ? AppTheme.primaryGreen : (order.status == 'PENDING' ? AppTheme.statusCritical : AppTheme.statusOnline),
                       width: 4,
                     )),
                   ),
@@ -407,7 +407,7 @@ class _WorkOrdersScreenState extends State<WorkOrdersScreen> {
 
     if (status == 'IN_PROGRESS') {
       color = Colors.white;
-      bgColor = AppTheme.primaryOrange;
+      bgColor = AppTheme.primaryGreen;
     } else if (status == 'PENDING') {
       color = AppTheme.statusCritical;
       bgColor = Colors.transparent;

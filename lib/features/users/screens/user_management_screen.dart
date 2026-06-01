@@ -159,7 +159,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 40),
         child: Center(child: CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryOrange),
+          valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryGreen),
         )),
       );
     }
@@ -219,13 +219,13 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
             children: [
               CircleAvatar(
                 radius: 18,
-                backgroundColor: AppTheme.primaryOrange.withValues(alpha: 0.15),
+                backgroundColor: AppTheme.primaryGreen.withValues(alpha: 0.15),
                 child: Text(
                   user.fullName.isNotEmpty
                       ? user.fullName[0].toUpperCase()
                       : '?',
                   style: const TextStyle(
-                      color: AppTheme.primaryOrange,
+                      color: AppTheme.primaryGreen,
                       fontWeight: FontWeight.bold),
                 ),
               ),
@@ -297,7 +297,7 @@ class _UserManagementScreenState extends State<UserManagementScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: AppTheme.primaryOrange,
+            color: AppTheme.primaryGreen,
             borderRadius: BorderRadius.circular(6),
           ),
           child: Text('$_page',
