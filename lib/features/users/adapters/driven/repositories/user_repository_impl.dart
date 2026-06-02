@@ -16,12 +16,14 @@ class UserRepositoryImpl implements UserRepositoryPort {
   Future<UserProfile> createUser({
     required String email,
     required String fullName,
+    required String password,
     required String roleId,
     String? teamId,
   }) async {
     return await remoteClient.createUser(
       email: email,
       fullName: fullName,
+      password: password,
       roleId: roleId,
       teamId: teamId,
     );
@@ -55,8 +57,18 @@ class UserRepositoryImpl implements UserRepositoryPort {
   }
 
   @override
+  Future<List<Role>> getCompactRoles() async {
+    return await remoteClient.getCompactRoles();
+  }
+
+  @override
   Future<List<Team>> getTeams() async {
     return await remoteClient.getTeams();
+  }
+
+  @override
+  Future<List<Team>> getCompactTeams() async {
+    return await remoteClient.getCompactTeams();
   }
 
   @override

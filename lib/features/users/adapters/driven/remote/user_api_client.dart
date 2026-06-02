@@ -20,12 +20,14 @@ class UserApiClient {
   Future<UserProfile> createUser({
     required String email,
     required String fullName,
+    required String password,
     required String roleId,
     String? teamId,
   }) async {
     final Map<String, dynamic> data = {
       'email': email,
       'full_name': fullName,
+      'password': password,
       'role_id': roleId,
     };
     if (teamId != null && teamId.isNotEmpty) data['team_id'] = teamId;
@@ -80,6 +82,16 @@ class UserApiClient {
     throw Exception('Failed to load roles: ${response.statusCode}');
   }
 
+  Future<List<Role>> getCompactRoles() async {
+    final response = await networkClient.get('/user/roles/compact');
+    if (response.statusCode == 200) {
+      final decoded = json.decode(response.body);
+      final List<dynamic> data = _extractList(decoded);
+      return data.map((item) => Role.fromJson(item as Map<String, dynamic>)).toList();
+    }
+    throw Exception('Failed to load compact roles: ${response.statusCode}');
+  }
+
   Future<Role> createRole({required String name, required String description, required List<String> privileges}) async {
     final response = await networkClient.post('/user/roles', data: {
       'name': name,
@@ -107,10 +119,20 @@ class UserApiClient {
   }
 
   Future<List<String>> getSystemPrivileges() async {
-    final response = await networkClient.get('/user/roles/privileges');
+    final response = await networkClient.get('/user/privileges');
     if (response.statusCode == 200) {
       final decoded = json.decode(response.body);
-      return (decoded as List).map((e) => e.toString()).toList();
+      if (decoded is Map && decoded.containsKey('data')) {
+        final data = decoded['data'];
+        if (data is Map && data.containsKey('privileges')) {
+          return (data['privileges'] as List).map((e) => e.toString()).toList();
+        } else if (data is List) {
+          return data.map((e) => e.toString()).toList();
+        }
+      } else if (decoded is List) {
+        return decoded.map((e) => e.toString()).toList();
+      }
+      return [];
     }
     throw Exception('Failed to fetch system privileges: ${response.statusCode}');
   }
@@ -123,6 +145,16 @@ class UserApiClient {
       return data.map((item) => Team.fromJson(item as Map<String, dynamic>)).toList();
     }
     throw Exception('Failed to load teams: ${response.statusCode}');
+  }
+
+  Future<List<Team>> getCompactTeams() async {
+    final response = await networkClient.get('/user/teams/compact');
+    if (response.statusCode == 200) {
+      final decoded = json.decode(response.body);
+      final List<dynamic> data = _extractList(decoded);
+      return data.map((item) => Team.fromJson(item as Map<String, dynamic>)).toList();
+    }
+    throw Exception('Failed to load compact teams: ${response.statusCode}');
   }
 
   Future<Team> createTeam({required String name, String? description}) async {

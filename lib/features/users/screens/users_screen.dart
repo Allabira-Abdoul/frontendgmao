@@ -300,8 +300,9 @@ class _UserFormDialog extends StatefulWidget {
 
 class _UserFormDialogState extends State<_UserFormDialog> {
   final _formKey = GlobalKey<FormState>();
-  late String _fullName;
-  late String _email;
+  String _email = '';
+  String _fullName = '';
+  String _password = '';
   late String _status;
   String? _roleId;
   String? _teamId;
@@ -316,8 +317,8 @@ class _UserFormDialogState extends State<_UserFormDialog> {
     _roleId = widget.user?.role?.id;
     _teamId = widget.user?.team?.id;
     
-    if (_roleId == null && widget.notifier.roles.isNotEmpty) {
-      _roleId = widget.notifier.roles.first.id;
+    if (_roleId == null && widget.notifier.compactRoles.isNotEmpty) {
+      _roleId = widget.notifier.compactRoles.first.id;
     }
   }
 
@@ -335,6 +336,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
         await widget.notifier.createUser(
           email: _email,
           fullName: _fullName,
+          password: _password,
           roleId: _roleId!,
           teamId: _teamId,
         );
@@ -377,6 +379,13 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                 onSaved: (v) => _fullName = v!,
               ),
               const SizedBox(height: 12),
+              if (!isEdit) TextFormField(
+                decoration: const InputDecoration(labelText: 'Password'),
+                obscureText: true,
+                validator: (v) => v == null || v.length < 8 ? 'Min 8 chars' : null,
+                onSaved: (v) => _password = v!,
+              ),
+              const SizedBox(height: 12),
               TextFormField(
                 initialValue: _email,
                 decoration: const InputDecoration(labelText: 'Email Address'),
@@ -392,7 +401,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
               DropdownButtonFormField<String>(
                 value: _roleId,
                 decoration: const InputDecoration(labelText: 'Role'),
-                items: widget.notifier.roles.map((r) => DropdownMenuItem(value: r.id, child: Text(r.name))).toList(),
+                items: widget.notifier.compactRoles.map((r) => DropdownMenuItem(value: r.id, child: Text(r.name))).toList(),
                 onChanged: (v) => setState(() => _roleId = v),
               ),
               const SizedBox(height: 12),
@@ -401,7 +410,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                 decoration: const InputDecoration(labelText: 'Team (Optional)'),
                 items: [
                   const DropdownMenuItem(value: null, child: Text('No Team')),
-                  ...widget.notifier.teams.map((t) => DropdownMenuItem(value: t.id, child: Text(t.name))),
+                  ...widget.notifier.compactTeams.map((t) => DropdownMenuItem(value: t.id, child: Text(t.name))),
                 ],
                 onChanged: (v) => setState(() => _teamId = v),
               ),

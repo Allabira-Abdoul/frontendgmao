@@ -18,8 +18,14 @@ class UserNotifier extends ChangeNotifier {
   List<Role> _roles = [];
   List<Role> get roles => _roles;
 
+  List<Role> _compactRoles = [];
+  List<Role> get compactRoles => _compactRoles;
+
   List<Team> _teams = [];
   List<Team> get teams => _teams;
+
+  List<Team> _compactTeams = [];
+  List<Team> get compactTeams => _compactTeams;
 
   List<String> _systemPrivileges = [];
   List<String> get systemPrivileges => _systemPrivileges;
@@ -33,15 +39,19 @@ class UserNotifier extends ChangeNotifier {
 
     try {
       final futures = await Future.wait([
-        _repository.getUsers(),
-        _repository.getRoles(),
-        _repository.getTeams(),
+        _repository.getUsers().catchError((_) => <UserProfile>[]),
+        _repository.getRoles().catchError((_) => <Role>[]),
+        _repository.getTeams().catchError((_) => <Team>[]),
         _repository.getSystemPrivileges().catchError((_) => <String>[]),
+        _repository.getCompactRoles().catchError((_) => <Role>[]),
+        _repository.getCompactTeams().catchError((_) => <Team>[]),
       ]);
       _users = futures[0] as List<UserProfile>;
       _roles = futures[1] as List<Role>;
       _teams = futures[2] as List<Team>;
       _systemPrivileges = futures[3] as List<String>;
+      _compactRoles = futures[4] as List<Role>;
+      _compactTeams = futures[5] as List<Team>;
       _state = UserState.loaded;
     } catch (e) {
       _errorMessage = e.toString();
@@ -54,12 +64,14 @@ class UserNotifier extends ChangeNotifier {
   Future<void> createUser({
     required String email,
     required String fullName,
+    required String password,
     required String roleId,
     String? teamId,
   }) async {
     final newUser = await _repository.createUser(
       email: email,
       fullName: fullName,
+      password: password,
       roleId: roleId,
       teamId: teamId,
     );

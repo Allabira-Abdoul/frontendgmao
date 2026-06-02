@@ -529,7 +529,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
     setState(() => _isLoading = true);
     try {
       if (widget.user == null) {
-        await widget.notifier.addUser(
+        await widget.notifier.createUser(
           fullName: _fullName,
           email: _email,
           password: _password,
