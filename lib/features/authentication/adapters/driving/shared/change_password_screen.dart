@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
-import '../state/auth_notifier.dart';
+import '../../../../users/adapters/driving/state/user_notifier.dart';
 import 'custom_button.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
@@ -25,16 +26,29 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
     setState(() => _isLoading = true);
 
-    // TODO: Call API to change password
-    await Future.delayed(const Duration(seconds: 1)); 
+    setState(() => _isLoading = true);
 
-    setState(() => _isLoading = false);
+    try {
+      final userNotifier = GetIt.I<UserNotifier>();
+      await userNotifier.changePassword(_passwordController.text);
+      
+      setState(() => _isLoading = false);
 
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Password changed successfully')),
-      );
-      context.go('/dashboard');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Password changed successfully')),
+        );
+        GetIt.I<AuthNotifier>().markPasswordChanged();
+        // Refresh auth state to proceed to dashboard
+        context.go('/dashboard');
+      }
+    } catch (e) {
+      setState(() => _isLoading = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to change password: $e')),
+        );
+      }
     }
   }
 

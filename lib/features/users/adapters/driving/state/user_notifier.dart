@@ -106,6 +106,14 @@ class UserNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<String> adminResetPassword(String id) async {
+    return await _repository.adminResetPassword(id);
+  }
+
+  Future<void> changePassword(String newPassword) async {
+    await _repository.changePassword(newPassword);
+  }
+
   Future<void> createRole({required String name, required String description, required List<String> privileges}) async {
     final role = await _repository.createRole(name: name, description: description, privileges: privileges);
     _roles = [..._roles, role];

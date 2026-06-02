@@ -28,6 +28,13 @@ GoRouter createRouter(AuthNotifier authNotifier) {
       if (isLoggedIn && isLoggingIn) return '/dashboard';
 
       if (isLoggedIn) {
+        if (authNotifier.mustChangePassword && state.matchedLocation != '/change-password') {
+          return '/change-password';
+        }
+        if (!authNotifier.mustChangePassword && state.matchedLocation == '/change-password') {
+          return '/dashboard';
+        }
+
         final privileges = authNotifier.session?.user.privileges ?? [];
         final loc = state.matchedLocation;
         

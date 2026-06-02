@@ -4,6 +4,8 @@ import '../../../../../core/services/secure_storage_service.dart';
 import '../../../domain/entities/session.dart';
 import '../../../domain/entities/user.dart';
 import '../../../domain/ports/in_port.dart';
+import '../../../../users/domain/ports/user_repository_port.dart';
+import 'package:get_it/get_it.dart';
 
 enum AuthStatus { initial, loading, authenticated, error }
 
@@ -14,6 +16,7 @@ class AuthNotifier extends ChangeNotifier {
   AuthStatus _status = AuthStatus.initial;
   Session? _session;
   String? _errorMessage;
+  bool _mustChangePassword = false;
 
   AuthNotifier({
     required this.loginUseCase,
@@ -25,6 +28,12 @@ class AuthNotifier extends ChangeNotifier {
   AuthStatus get status => _status;
   Session? get session => _session;
   String? get errorMessage => _errorMessage;
+  bool get mustChangePassword => _mustChangePassword;
+
+  void markPasswordChanged() {
+    _mustChangePassword = false;
+    notifyListeners();
+  }
 
   Future<void> _initialize() async {
     final token = await secureStorage.getAccessToken();
@@ -88,6 +97,15 @@ class AuthNotifier extends ChangeNotifier {
         userId: _session!.user.id,
         userEmail: _session!.user.email,
       );
+
+      try {
+        final userRepo = GetIt.I<UserRepositoryPort>();
+        final profile = await userRepo.getCurrentUser();
+        _mustChangePassword = profile.mustChangePassword;
+      } catch (_) {
+        _mustChangePassword = false;
+      }
+
       _status = AuthStatus.authenticated;
     } catch (e) {
       _status = AuthStatus.error;

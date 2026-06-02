@@ -37,6 +37,7 @@ class UserProfile {
   final String email;
   final String fullName;
   final String status;
+  final bool mustChangePassword;
   final Role? role;
   final Team? team;
 
@@ -45,6 +46,7 @@ class UserProfile {
     required this.email,
     required this.fullName,
     required this.status,
+    this.mustChangePassword = false,
     this.role,
     this.team,
   });
@@ -55,6 +57,7 @@ class UserProfile {
       email: json['email'] as String,
       fullName: json['full_name'] as String,
       status: json['status'] as String? ?? 'ACTIVE',
+      mustChangePassword: json['must_change_password'] as bool? ?? false,
       role: json['role'] != null ? Role.fromJson(json['role'] as Map<String, dynamic>) : null,
       team: json['team'] != null ? Team.fromJson(json['team'] as Map<String, dynamic>) : null,
     );

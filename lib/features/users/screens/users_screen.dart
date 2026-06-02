@@ -51,6 +51,59 @@ class _UsersScreenState extends State<UsersScreen> {
     showDialog(context: context, builder: (context) => _TeamFormDialog(notifier: _notifier, team: team));
   }
 
+  void _adminResetPassword(UserProfile user) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Reset Password'),
+        content: Text('Are you sure you want to reset the password for ${user.fullName}?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(context, true), 
+            child: const Text('Reset', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true) return;
+
+    try {
+      final code = await _notifier.adminResetPassword(user.id);
+      if (mounted) {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AlertDialog(
+            title: const Text('Password Reset Successful'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('Please communicate this temporary code to the user:'),
+                const SizedBox(height: 16),
+                SelectableText(
+                  code,
+                  style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, letterSpacing: 2),
+                ),
+                const SizedBox(height: 16),
+                const Text('They will be prompted to change it on their next login.', style: TextStyle(color: Colors.grey, fontSize: 12)),
+              ],
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
+            ],
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to reset: $e')));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -140,12 +193,23 @@ class _UsersScreenState extends State<UsersScreen> {
               DataCell(Text(user.team?.name ?? '-')),
               DataCell(_buildStatusPill(user.status)),
               DataCell(
-                Row(
-                  mainAxisSize: MainAxisSize.min,
+                Wrap(
+                  spacing: 4,
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.edit, color: Colors.grey, size: 20),
+                      icon: const Icon(Icons.edit, color: Colors.blue, size: 20),
+                      tooltip: 'Edit User',
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
                       onPressed: () => _showUserForm(user),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      icon: const Icon(Icons.vpn_key, color: Colors.orange, size: 20),
+                      tooltip: 'Reset Password',
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      onPressed: () => _adminResetPassword(user),
                     ),
                   ],
                 ),
@@ -194,11 +258,14 @@ class _UsersScreenState extends State<UsersScreen> {
                   DataCell(Text(role.description)),
                   DataCell(Text('${role.privileges.length} privileges')),
                   DataCell(
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
+                    Wrap(
+                      spacing: 4,
                       children: [
                         IconButton(
                           icon: const Icon(Icons.edit, color: Colors.blue, size: 20),
+                          tooltip: 'Edit Role',
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
                           onPressed: () => _showRoleForm(role),
                         ),
                       ],
@@ -246,11 +313,14 @@ class _UsersScreenState extends State<UsersScreen> {
                   DataCell(Text(team.name, style: const TextStyle(fontWeight: FontWeight.bold))),
                   DataCell(Text(team.description)),
                   DataCell(
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
+                    Wrap(
+                      spacing: 4,
                       children: [
                         IconButton(
                           icon: const Icon(Icons.edit, color: Colors.blue, size: 20),
+                          tooltip: 'Edit Team',
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
                           onPressed: () => _showTeamForm(team),
                         ),
                       ],

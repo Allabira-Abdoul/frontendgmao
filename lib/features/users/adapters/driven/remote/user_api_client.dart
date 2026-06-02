@@ -7,6 +7,8 @@ class UserApiClient {
 
   UserApiClient({required this.networkClient});
 
+  // --- Users ---
+
   Future<List<UserProfile>> getUsers() async {
     final response = await networkClient.get('/user/users');
     if (response.statusCode == 200) {
@@ -15,6 +17,24 @@ class UserApiClient {
       return data.map((item) => UserProfile.fromJson(item as Map<String, dynamic>)).toList();
     }
     throw Exception('Failed to load users: ${response.statusCode}');
+  }
+
+  Future<UserProfile> getUser(String id) async {
+    final response = await networkClient.get('/user/users/$id');
+    if (response.statusCode == 200) {
+      final decoded = json.decode(response.body);
+      return UserProfile.fromJson(_extractData(decoded));
+    }
+    throw Exception('Failed to fetch user: ${response.statusCode}');
+  }
+
+  Future<UserProfile> getCurrentUser() async {
+    final response = await networkClient.get('/user/users/me');
+    if (response.statusCode == 200) {
+      final decoded = json.decode(response.body);
+      return UserProfile.fromJson(_extractData(decoded));
+    }
+    throw Exception('Failed to fetch current user: ${response.statusCode}');
   }
 
   Future<UserProfile> createUser({
@@ -37,7 +57,8 @@ class UserApiClient {
       data: data,
     );
     if (response.statusCode == 201) {
-      return UserProfile.fromJson(json.decode(response.body) as Map<String, dynamic>);
+      final decoded = json.decode(response.body);
+      return UserProfile.fromJson(_extractData(decoded));
     }
     throw Exception('Failed to create user: ${response.statusCode}');
   }
@@ -60,7 +81,8 @@ class UserApiClient {
       data: data,
     );
     if (response.statusCode == 200) {
-      return UserProfile.fromJson(json.decode(response.body) as Map<String, dynamic>);
+      final decoded = json.decode(response.body);
+      return UserProfile.fromJson(_extractData(decoded));
     }
     throw Exception('Failed to update user: ${response.statusCode}');
   }
@@ -71,6 +93,27 @@ class UserApiClient {
       throw Exception('Failed to delete user: ${response.statusCode}');
     }
   }
+
+  Future<String> adminResetPassword(String id) async {
+    final response = await networkClient.post('/user/users/$id/reset-password', data: {});
+    if (response.statusCode == 200) {
+      final decoded = json.decode(response.body);
+      final data = _extractData(decoded);
+      return data['code'] as String;
+    }
+    throw Exception('Failed to reset password: ${response.statusCode}');
+  }
+
+  Future<void> changePassword(String newPassword) async {
+    final response = await networkClient.post('/user/users/me/change-password', data: {
+      'new_password': newPassword,
+    });
+    if (response.statusCode != 200) {
+      throw Exception('Failed to change password: ${response.statusCode}');
+    }
+  }
+
+  // --- Roles ---
 
   Future<List<Role>> getRoles() async {
     final response = await networkClient.get('/user/roles');
@@ -91,6 +134,15 @@ class UserApiClient {
     }
     throw Exception('Failed to load compact roles: ${response.statusCode}');
   }
+  
+  Future<Role> getRole(String id) async {
+    final response = await networkClient.get('/user/roles/$id');
+    if (response.statusCode == 200) {
+      final decoded = json.decode(response.body);
+      return Role.fromJson(_extractData(decoded));
+    }
+    throw Exception('Failed to get role: ${response.statusCode}');
+  }
 
   Future<Role> createRole({required String name, required String description, required List<String> privileges}) async {
     final response = await networkClient.post('/user/roles', data: {
@@ -98,7 +150,10 @@ class UserApiClient {
       'description': description,
       'privileges': privileges,
     });
-    if (response.statusCode == 201) return Role.fromJson(json.decode(response.body));
+    if (response.statusCode == 201) {
+      final decoded = json.decode(response.body);
+      return Role.fromJson(_extractData(decoded));
+    }
     throw Exception('Failed to create role: ${response.statusCode}');
   }
 
@@ -109,8 +164,22 @@ class UserApiClient {
     if (privileges != null) data['privileges'] = privileges;
 
     final response = await networkClient.put('/user/roles/$id', data: data);
-    if (response.statusCode == 200) return Role.fromJson(json.decode(response.body));
+    if (response.statusCode == 200) {
+      final decoded = json.decode(response.body);
+      return Role.fromJson(_extractData(decoded));
+    }
     throw Exception('Failed to update role: ${response.statusCode}');
+  }
+
+  Future<Role> setRolePrivileges(String id, List<String> privileges) async {
+    final response = await networkClient.put('/user/roles/$id/privileges', data: {
+      'privileges': privileges,
+    });
+    if (response.statusCode == 200) {
+      final decoded = json.decode(response.body);
+      return Role.fromJson(_extractData(decoded));
+    }
+    throw Exception('Failed to update role privileges: ${response.statusCode}');
   }
 
   Future<void> deleteRole(String id) async {
@@ -137,6 +206,8 @@ class UserApiClient {
     throw Exception('Failed to fetch system privileges: ${response.statusCode}');
   }
 
+  // --- Teams ---
+
   Future<List<Team>> getTeams() async {
     final response = await networkClient.get('/user/teams');
     if (response.statusCode == 200) {
@@ -156,13 +227,25 @@ class UserApiClient {
     }
     throw Exception('Failed to load compact teams: ${response.statusCode}');
   }
+  
+  Future<Team> getTeam(String id) async {
+    final response = await networkClient.get('/user/teams/$id');
+    if (response.statusCode == 200) {
+      final decoded = json.decode(response.body);
+      return Team.fromJson(_extractData(decoded));
+    }
+    throw Exception('Failed to fetch team: ${response.statusCode}');
+  }
 
   Future<Team> createTeam({required String name, String? description}) async {
     final response = await networkClient.post('/user/teams', data: {
       'name': name,
       'description': description ?? '',
     });
-    if (response.statusCode == 201) return Team.fromJson(json.decode(response.body));
+    if (response.statusCode == 201) {
+      final decoded = json.decode(response.body);
+      return Team.fromJson(_extractData(decoded));
+    }
     throw Exception('Failed to create team: ${response.statusCode}');
   }
 
@@ -172,7 +255,10 @@ class UserApiClient {
     if (description != null) data['description'] = description;
 
     final response = await networkClient.put('/user/teams/$id', data: data);
-    if (response.statusCode == 200) return Team.fromJson(json.decode(response.body));
+    if (response.statusCode == 200) {
+      final decoded = json.decode(response.body);
+      return Team.fromJson(_extractData(decoded));
+    }
     throw Exception('Failed to update team: ${response.statusCode}');
   }
 
@@ -181,12 +267,25 @@ class UserApiClient {
     if (response.statusCode != 200) throw Exception('Failed to delete team: ${response.statusCode}');
   }
 
+  // --- Helpers ---
+
   List<dynamic> _extractList(dynamic decoded) {
     if (decoded is List) {
       return decoded;
     } else if (decoded is Map && decoded.containsKey('data')) {
-      return decoded['data'] as List<dynamic>;
+      final data = decoded['data'];
+      if (data is List) {
+        return data;
+      }
+      return [data];
     }
     return [];
+  }
+
+  Map<String, dynamic> _extractData(dynamic decoded) {
+    if (decoded is Map && decoded.containsKey('data')) {
+      return decoded['data'] as Map<String, dynamic>;
+    }
+    return decoded as Map<String, dynamic>;
   }
 }
