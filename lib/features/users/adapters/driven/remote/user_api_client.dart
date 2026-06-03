@@ -193,7 +193,7 @@ class UserApiClient {
   }
 
   Future<List<String>> getSystemPrivileges() async {
-    final response = await networkClient.get('/user/privileges');
+    final response = await networkClient.get('/user/roles/privileges');
     if (response.statusCode == 200) {
       final decoded = json.decode(response.body);
       if (decoded is Map && decoded.containsKey('data')) {

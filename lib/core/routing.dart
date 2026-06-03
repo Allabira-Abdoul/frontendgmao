@@ -10,6 +10,7 @@ import '../features/audit/screens/audit_screen.dart';
 import '../features/insights/screens/insights_screen.dart';
 import '../features/responsive/responsive_layout_shell.dart';
 import '../features/assets/screens/assets_screen.dart';
+import '../features/assets/screens/equipment_detail_screen.dart';
 import '../features/authentication/adapters/driving/shared/change_password_screen.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -65,6 +66,13 @@ GoRouter createRouter(AuthNotifier authNotifier) {
       GoRoute(
         path: '/change-password',
         builder: (context, state) => const ChangePasswordScreen(),
+      ),
+      GoRoute(
+        path: '/assets/:id',
+        builder: (context, state) {
+          final id = state.pathParameters['id']!;
+          return EquipmentDetailScreen(equipmentId: id);
+        },
       ),
       ShellRoute(
         navigatorKey: _shellNavigatorKey,

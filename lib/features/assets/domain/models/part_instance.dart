@@ -6,6 +6,8 @@ class PartInstance {
   final String partModelId;
   final PartModel? partModel;
   final String status;
+  final String serialNumber;
+  final String currentLocation;
 
   PartInstance({
     required this.id,
@@ -13,6 +15,8 @@ class PartInstance {
     required this.partModelId,
     this.partModel,
     required this.status,
+    required this.serialNumber,
+    required this.currentLocation,
   });
 
   factory PartInstance.fromJson(Map<String, dynamic> json) {
@@ -24,6 +28,8 @@ class PartInstance {
           ? PartModel.fromJson(json['part_model'] as Map<String, dynamic>) 
           : null,
       status: json['status'] as String? ?? 'OPERATIONAL',
+      serialNumber: json['serial_number'] as String? ?? '',
+      currentLocation: json['current_location'] as String? ?? '',
     );
   }
 }

@@ -121,7 +121,10 @@ class UserNotifier extends ChangeNotifier {
   }
 
   Future<void> updateRole(String id, {String? name, String? description, List<String>? privileges}) async {
-    final role = await _repository.updateRole(id, name: name, description: description, privileges: privileges);
+    var role = await _repository.updateRole(id, name: name, description: description);
+    if (privileges != null) {
+      role = await _repository.setRolePrivileges(id, privileges);
+    }
     final index = _roles.indexWhere((r) => r.id == id);
     if (index != -1) {
       _roles[index] = role;

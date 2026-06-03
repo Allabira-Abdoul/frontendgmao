@@ -2,6 +2,8 @@ import '../../../domain/models/equipment_model.dart';
 import '../../../domain/models/part_model.dart';
 import '../../../domain/models/equipment_instance.dart';
 import '../../../domain/models/part_instance.dart';
+import '../../../domain/models/supplier.dart';
+import '../../../domain/models/measurement.dart';
 import '../../../domain/ports/asset_repository_port.dart';
 import '../remote/asset_api_client.dart';
 
@@ -71,5 +73,115 @@ class AssetRepositoryImpl implements AssetRepositoryPort {
       equipmentInstanceId: equipmentInstanceId,
       partModelId: partModelId,
     );
+  }
+
+  // --- Suppliers ---
+
+  @override
+  Future<List<Supplier>> getSuppliers() => apiClient.getSuppliers();
+
+  @override
+  Future<Supplier> createSupplier({
+    required String name,
+    String contactInfo = '',
+  }) {
+    return apiClient.createSupplier(name: name, contactInfo: contactInfo);
+  }
+
+  @override
+  Future<void> linkSupplierToEquipmentModel({
+    required String modelId,
+    required String supplierId,
+    required String supplierReferenceCode,
+    String? technicalDocReference,
+  }) {
+    return apiClient.linkSupplierToEquipmentModel(
+      modelId: modelId,
+      supplierId: supplierId,
+      supplierReferenceCode: supplierReferenceCode,
+      technicalDocReference: technicalDocReference,
+    );
+  }
+
+  @override
+  Future<void> linkSupplierToPartModel({
+    required String modelId,
+    required String supplierId,
+    required String supplierReferenceCode,
+    String? technicalDocReference,
+  }) {
+    return apiClient.linkSupplierToPartModel(
+      modelId: modelId,
+      supplierId: supplierId,
+      supplierReferenceCode: supplierReferenceCode,
+      technicalDocReference: technicalDocReference,
+    );
+  }
+
+  // --- Instances Additions ---
+
+  @override
+  Future<EquipmentInstance> getEquipmentInstanceById(String id) {
+    return apiClient.getEquipmentInstanceById(id);
+  }
+
+  @override
+  Future<EquipmentInstance> getEquipmentInstanceByCode(String code) {
+    return apiClient.getEquipmentInstanceByCode(code);
+  }
+
+  @override
+  Future<void> movePartInstance({
+    required String partInstanceId,
+    String? equipmentInstanceId,
+    required String currentLocation,
+  }) {
+    return apiClient.movePartInstance(
+      partInstanceId: partInstanceId,
+      equipmentInstanceId: equipmentInstanceId,
+      currentLocation: currentLocation,
+    );
+  }
+
+  @override
+  Future<void> consumePart({
+    required String partModelId,
+    required int quantity,
+    String? workOrderId,
+    String? notes,
+  }) {
+    return apiClient.consumePart(
+      partModelId: partModelId,
+      quantity: quantity,
+      workOrderId: workOrderId,
+      notes: notes,
+    );
+  }
+
+  // --- Measurements ---
+
+  @override
+  Future<void> ingestMeasurement({
+    String? equipmentInstanceId,
+    String? partInstanceId,
+    required String metricName,
+    required double value,
+    required String unit,
+  }) {
+    return apiClient.ingestMeasurement(
+      equipmentInstanceId: equipmentInstanceId,
+      partInstanceId: partInstanceId,
+      metricName: metricName,
+      value: value,
+      unit: unit,
+    );
+  }
+
+  @override
+  Future<List<Measurement>> getMeasurements({
+    required String targetType,
+    required String targetId,
+  }) {
+    return apiClient.getMeasurements(targetType: targetType, targetId: targetId);
   }
 }

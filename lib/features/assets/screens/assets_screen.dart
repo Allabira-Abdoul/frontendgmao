@@ -6,9 +6,7 @@ import '../../../../core/theme.dart';
 import '../../../../core/widgets/data_table_card.dart';
 import '../../../../core/widgets/form_dialog.dart';
 import '../adapters/driving/state/asset_notifier.dart';
-import '../domain/models/equipment_model.dart';
-import '../domain/models/part_model.dart';
-import '../domain/models/equipment_instance.dart';
+import 'package:go_router/go_router.dart';
 
 class AssetsScreen extends StatefulWidget {
   const AssetsScreen({super.key});
@@ -26,7 +24,7 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
     super.initState();
     _notifier = GetIt.I<AssetNotifier>();
     _notifier.addListener(_onChanged);
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_notifier.state == AssetState.initial) {
@@ -76,6 +74,7 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
           tabs: const [
             Tab(text: 'Physical Assets (Instances)'),
             Tab(text: 'Catalog (Models)'),
+            Tab(text: 'Suppliers'),
           ],
         ),
       ),
@@ -84,6 +83,7 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
         children: [
           _buildInstancesTab(theme),
           _buildModelsTab(theme),
+          _buildSuppliersTab(theme),
         ],
       ),
     );
@@ -120,6 +120,7 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
               DataColumn(label: Text('Status')),
               DataColumn(label: Text('Location')),
               DataColumn(label: Text('Purchase Date')),
+              DataColumn(label: Text('Actions')),
             ],
             rows: _notifier.equipmentInstances.map((inst) {
               return DataRow(
@@ -130,6 +131,13 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
                   DataCell(_buildStatusPill(inst.status)),
                   DataCell(Text(inst.location)),
                   DataCell(Text(DateFormat('MMM dd, yyyy').format(inst.purchaseDate))),
+                  DataCell(
+                    IconButton(
+                      icon: const Icon(Icons.visibility, color: Colors.blue, size: 18),
+                      tooltip: 'View Details',
+                      onPressed: () => context.push('/assets/${inst.id}'),
+                    ),
+                  ),
                 ],
               );
             }).toList(),
@@ -171,6 +179,7 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
                     DataColumn(label: Text('Name')),
                     DataColumn(label: Text('Category')),
                     DataColumn(label: Text('Description')),
+                    DataColumn(label: Text('Actions')),
                   ],
                   rows: _notifier.equipmentModels.map((model) {
                     return DataRow(
@@ -178,6 +187,24 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
                         DataCell(Text(model.name, style: const TextStyle(fontWeight: FontWeight.bold))),
                         DataCell(Text(model.category)),
                         DataCell(Text(model.description)),
+                        DataCell(
+                          IconButton(
+                            icon: const Icon(Icons.link, color: Colors.blue, size: 18),
+                            tooltip: 'Link Supplier',
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                            onPressed: () {
+                              showDialog(
+                                context: context,
+                                builder: (context) => _LinkSupplierDialog(
+                                  notifier: _notifier,
+                                  modelId: model.id,
+                                  isEquipment: true,
+                                ),
+                              );
+                            },
+                          ),
+                        ),
                       ],
                     );
                   }).toList(),
@@ -194,6 +221,7 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
                     DataColumn(label: Text('Name')),
                     DataColumn(label: Text('Category')),
                     DataColumn(label: Text('Spare Qty')),
+                    DataColumn(label: Text('Actions')),
                   ],
                   rows: _notifier.partModels.map((model) {
                     return DataRow(
@@ -201,12 +229,77 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
                         DataCell(Text(model.name, style: const TextStyle(fontWeight: FontWeight.bold))),
                         DataCell(Text(model.category)),
                         DataCell(Text(model.spareQuantity.toString())),
+                        DataCell(
+                          IconButton(
+                            icon: const Icon(Icons.link, color: Colors.blue, size: 18),
+                            tooltip: 'Link Supplier',
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                            onPressed: () {
+                              showDialog(
+                                context: context,
+                                builder: (context) => _LinkSupplierDialog(
+                                  notifier: _notifier,
+                                  modelId: model.id,
+                                  isEquipment: false,
+                                ),
+                              );
+                            },
+                          ),
+                        ),
                       ],
                     );
                   }).toList(),
                 ),
               ),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSuppliersTab(ThemeData theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              ElevatedButton.icon(
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) => _SupplierFormDialog(notifier: _notifier),
+                  );
+                },
+                icon: const Icon(Icons.add, size: 18),
+                label: const Text('Add Supplier'),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: DataTableCard(
+            title: 'Suppliers List',
+            subtitle: 'Vendors and service providers',
+            isLoading: _notifier.state == AssetState.loading,
+            errorMessage: _notifier.errorMessage,
+            onRetry: _notifier.fetchAll,
+            columns: const [
+              DataColumn(label: Text('Name')),
+              DataColumn(label: Text('Contact Info')),
+            ],
+            rows: _notifier.suppliers.map((supplier) {
+              return DataRow(
+                cells: [
+                  DataCell(Text(supplier.name, style: const TextStyle(fontWeight: FontWeight.bold))),
+                  DataCell(Text(supplier.contactInfo)),
+                ],
+              );
+            }).toList(),
           ),
         ),
       ],
@@ -430,6 +523,180 @@ class _ModelFormDialogState extends State<_ModelFormDialog> {
                   keyboardType: TextInputType.number,
                   onSaved: (v) => _spareQty = int.tryParse(v ?? '0') ?? 0,
                 ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SupplierFormDialog extends StatefulWidget {
+  final AssetNotifier notifier;
+
+  const _SupplierFormDialog({required this.notifier});
+
+  @override
+  State<_SupplierFormDialog> createState() => _SupplierFormDialogState();
+}
+
+class _SupplierFormDialogState extends State<_SupplierFormDialog> {
+  final _formKey = GlobalKey<FormState>();
+  String _name = '';
+  String _contactInfo = '';
+  bool _isLoading = false;
+
+  void _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    _formKey.currentState!.save();
+
+    setState(() => _isLoading = true);
+    try {
+      await widget.notifier.createSupplier(name: _name, contactInfo: _contactInfo);
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FormDialog(
+      title: 'Add Supplier',
+      isLoading: _isLoading,
+      onCancel: () => Navigator.pop(context),
+      onSubmit: _submit,
+      content: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Supplier Name'),
+                validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                onSaved: (v) => _name = v!,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Contact Info'),
+                onSaved: (v) => _contactInfo = v ?? '',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LinkSupplierDialog extends StatefulWidget {
+  final AssetNotifier notifier;
+  final String modelId;
+  final bool isEquipment;
+
+  const _LinkSupplierDialog({
+    required this.notifier,
+    required this.modelId,
+    required this.isEquipment,
+  });
+
+  @override
+  State<_LinkSupplierDialog> createState() => _LinkSupplierDialogState();
+}
+
+class _LinkSupplierDialogState extends State<_LinkSupplierDialog> {
+  final _formKey = GlobalKey<FormState>();
+  String? _supplierId;
+  String _supplierRefCode = '';
+  String _techDocRef = '';
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.notifier.suppliers.isNotEmpty) {
+      _supplierId = widget.notifier.suppliers.first.id;
+    }
+  }
+
+  void _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    if (_supplierId == null) return;
+    _formKey.currentState!.save();
+
+    setState(() => _isLoading = true);
+    try {
+      if (widget.isEquipment) {
+        await widget.notifier.linkSupplierToEquipmentModel(
+          modelId: widget.modelId,
+          supplierId: _supplierId!,
+          supplierReferenceCode: _supplierRefCode,
+          technicalDocReference: _techDocRef.isNotEmpty ? _techDocRef : null,
+        );
+      } else {
+        await widget.notifier.linkSupplierToPartModel(
+          modelId: widget.modelId,
+          supplierId: _supplierId!,
+          supplierReferenceCode: _supplierRefCode,
+          technicalDocReference: _techDocRef.isNotEmpty ? _techDocRef : null,
+        );
+      }
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.notifier.suppliers.isEmpty) {
+      return AlertDialog(
+        title: const Text('No Suppliers'),
+        content: const Text('Please add a supplier first before linking.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK')),
+        ],
+      );
+    }
+
+    return FormDialog(
+      title: 'Link Supplier to Model',
+      isLoading: _isLoading,
+      onCancel: () => Navigator.pop(context),
+      onSubmit: _submit,
+      content: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                value: _supplierId,
+                decoration: const InputDecoration(labelText: 'Supplier'),
+                items: widget.notifier.suppliers.map((s) {
+                  return DropdownMenuItem(value: s.id, child: Text(s.name));
+                }).toList(),
+                onChanged: (v) => setState(() => _supplierId = v),
+                validator: (v) => v == null ? 'Please select a supplier' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Supplier Reference Code'),
+                validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                onSaved: (v) => _supplierRefCode = v!,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Technical Doc Reference (Optional)'),
+                onSaved: (v) => _techDocRef = v ?? '',
+              ),
             ],
           ),
         ),
