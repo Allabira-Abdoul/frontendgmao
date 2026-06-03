@@ -29,10 +29,15 @@ class UserApiClient {
   }
 
   Future<UserProfile> getCurrentUser() async {
-    final response = await networkClient.get('/user/users/me');
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    final response = await networkClient.get('/user/users/me?t=$timestamp');
+    print('🔍 GET /user/users/me - Status: ${response.statusCode}');
+    print('🔍 GET /user/users/me - Body: ${response.body}');
     if (response.statusCode == 200) {
       final decoded = json.decode(response.body);
-      return UserProfile.fromJson(_extractData(decoded));
+      final data = _extractData(decoded);
+      print('🔍 Extracted Data: $data');
+      return UserProfile.fromJson(data);
     }
     throw Exception('Failed to fetch current user: ${response.statusCode}');
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../users/adapters/driving/state/user_notifier.dart';
+import '../state/auth_notifier.dart';
 import 'custom_button.dart';
 
 class ChangePasswordScreen extends StatefulWidget {

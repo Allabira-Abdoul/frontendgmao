@@ -54,6 +54,17 @@ class AuthNotifier extends ChangeNotifier {
         ),
         expiredAt: DateTime.now().add(const Duration(hours: 1)),
       );
+
+      try {
+        final userRepo = GetIt.I<UserRepositoryPort>();
+        final profile = await userRepo.getCurrentUser();
+        _mustChangePassword = profile.mustChangePassword;
+        print('✅ Fetched profile for initialize. mustChangePassword: $_mustChangePassword');
+      } catch (e) {
+        print('❌ Error fetching profile during initialize: $e');
+        _mustChangePassword = false;
+      }
+
       _status = AuthStatus.authenticated;
       notifyListeners();
     }
@@ -102,7 +113,9 @@ class AuthNotifier extends ChangeNotifier {
         final userRepo = GetIt.I<UserRepositoryPort>();
         final profile = await userRepo.getCurrentUser();
         _mustChangePassword = profile.mustChangePassword;
-      } catch (_) {
+        print('✅ Fetched profile for login. mustChangePassword: $_mustChangePassword');
+      } catch (e) {
+        print('❌ Error fetching profile during login: $e');
         _mustChangePassword = false;
       }
 
