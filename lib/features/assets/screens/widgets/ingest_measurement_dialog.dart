@@ -5,13 +5,15 @@ import '../../domain/models/threshold.dart';
 
 class IngestMeasurementDialog extends StatefulWidget {
   final AssetNotifier notifier;
-  final String equipmentInstanceId;
+  final String? equipmentInstanceId;
+  final String? partInstanceId;
   final List<MetricThreshold> predefinedThresholds;
 
   const IngestMeasurementDialog({
     super.key, 
     required this.notifier, 
-    required this.equipmentInstanceId,
+    this.equipmentInstanceId,
+    this.partInstanceId,
     this.predefinedThresholds = const [],
   });
 
@@ -47,6 +49,7 @@ class _IngestMeasurementDialogState extends State<IngestMeasurementDialog> {
     try {
       await widget.notifier.ingestMeasurement(
         equipmentInstanceId: widget.equipmentInstanceId,
+        partInstanceId: widget.partInstanceId,
         metricName: _metricName,
         value: _value,
         unit: _unit,

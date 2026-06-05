@@ -47,7 +47,12 @@ class EquipmentModel {
               ?.map((e) {
                 // If it's a ModelSupplier format, extract the nested supplier object
                 if (e.containsKey('supplier') && e['supplier'] != null) {
-                  return Supplier.fromJson(e['supplier'] as Map<String, dynamic>);
+                  final supplierJson = e['supplier'] as Map<String, dynamic>;
+                  // Inject the reference code from the relationship into the supplier object
+                  if (e.containsKey('supplier_reference_code')) {
+                    supplierJson['referenceCode'] = e['supplier_reference_code'];
+                  }
+                  return Supplier.fromJson(supplierJson);
                 }
                 return Supplier.fromJson(e as Map<String, dynamic>);
               })

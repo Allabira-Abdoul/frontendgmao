@@ -30,7 +30,11 @@ class PartModel {
       suppliers: (json['suppliers'] as List?)
               ?.map((e) {
                 if (e.containsKey('supplier') && e['supplier'] != null) {
-                  return Supplier.fromJson(e['supplier'] as Map<String, dynamic>);
+                  final supplierJson = e['supplier'] as Map<String, dynamic>;
+                  if (e.containsKey('supplier_reference_code')) {
+                    supplierJson['referenceCode'] = e['supplier_reference_code'];
+                  }
+                  return Supplier.fromJson(supplierJson);
                 }
                 return Supplier.fromJson(e as Map<String, dynamic>);
               })

@@ -221,7 +221,7 @@ class AssetRepositoryImpl implements AssetRepositoryPort {
     required String metricName,
     required double value,
     required String unit,
-  }) {
+  }) async {
     return apiClient.ingestMeasurement(
       equipmentInstanceId: equipmentInstanceId,
       partInstanceId: partInstanceId,

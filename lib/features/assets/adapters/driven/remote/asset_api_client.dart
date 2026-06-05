@@ -251,8 +251,8 @@ class AssetApiClient {
     final response = await networkClient.post(
       '/asset/measurements',
       data: {
-        'equipment_instance_id': equipmentInstanceId,
-        'part_instance_id': partInstanceId,
+        if (equipmentInstanceId != null) 'equipment_instance_id': equipmentInstanceId,
+        if (partInstanceId != null) 'part_instance_id': partInstanceId,
         'metric_name': metricName,
         'value': value,
         'unit': unit,

@@ -176,6 +176,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
             _buildInfoRow('Code', _equipment!.code),
             _buildInfoRow('Status', _equipment!.status),
             _buildInfoRow('Location', _equipment!.location),
+            _buildInfoRow('Purchased From', _equipment!.supplier?.name ?? 'Unknown'),
           ],
         ),
         const SizedBox(height: 16),
@@ -232,7 +233,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
                     onTap: () {
                       showDialog(
                         context: context,
-                        builder: (context) => _PartDetailsDialog(part: part),
+                        builder: (context) => _PartDetailsDialog(part: part, notifier: _notifier),
                       );
                     },
                     trailing: Row(
@@ -649,8 +650,9 @@ class _MovePartDialogState extends State<_MovePartDialog> {
 
 class _PartDetailsDialog extends StatelessWidget {
   final PartInstance part;
+  final AssetNotifier notifier;
 
-  const _PartDetailsDialog({required this.part});
+  const _PartDetailsDialog({required this.part, required this.notifier});
 
   @override
   Widget build(BuildContext context) {
@@ -676,6 +678,28 @@ class _PartDetailsDialog extends StatelessWidget {
               Text('Category: ${part.partModel!.category}'),
             ] else
               const Text('No model details available.'),
+            const SizedBox(height: 16),
+            Center(
+              child: ElevatedButton.icon(
+                icon: const Icon(Icons.add_chart),
+                label: const Text('Log Measurement'),
+                onPressed: () {
+                  Navigator.pop(context); // Close the details dialog
+                  final combinedThresholds = [
+                    if (part.partModel != null) ...part.partModel!.thresholds,
+                    ...part.thresholds,
+                  ];
+                  showDialog(
+                    context: context,
+                    builder: (context) => IngestMeasurementDialog(
+                      notifier: notifier,
+                      partInstanceId: part.id,
+                      predefinedThresholds: combinedThresholds,
+                    ),
+                  );
+                },
+              ),
+            ),
           ],
         ),
       ),

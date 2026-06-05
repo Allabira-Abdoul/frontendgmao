@@ -244,12 +244,14 @@ class AssetNotifier extends ChangeNotifier {
 
   Future<void> ingestMeasurement({
     String? equipmentInstanceId,
+    String? partInstanceId,
     required String metricName,
     required double value,
     required String unit,
   }) async {
     await _repository.ingestMeasurement(
       equipmentInstanceId: equipmentInstanceId,
+      partInstanceId: partInstanceId,
       metricName: metricName,
       value: value,
       unit: unit,

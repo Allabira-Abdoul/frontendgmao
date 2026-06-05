@@ -151,7 +151,7 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
     );
   }
 
-  Widget _buildModelsTab(ThemeData theme) {
+    Widget _buildModelsTab(ThemeData theme) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -176,217 +176,238 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
           ),
         ),
         Expanded(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: DataTableCard(
-                  title: 'Equipment Models',
-                  subtitle: 'Machinery blueprints',
-                  isLoading: _notifier.state == AssetState.loading,
-                  errorMessage: _notifier.errorMessage,
-                  onRetry: _notifier.fetchAll,
-                  columns: const [
-                    DataColumn(label: Text('Name')),
-                    DataColumn(label: Text('Category')),
-                    DataColumn(label: Text('Description')),
-                    DataColumn(label: Text('Actions')),
+          child: DefaultTabController(
+            length: 2,
+            child: Column(
+              children: [
+                TabBar(
+                  labelColor: theme.primaryColor,
+                  unselectedLabelColor: Colors.grey,
+                  indicatorColor: theme.primaryColor,
+                  tabs: const [
+                    Tab(text: 'Equipment Models'),
+                    Tab(text: 'Part Models'),
                   ],
-                  rows: _notifier.equipmentModels.map((model) {
-                    return DataRow(
-                      cells: [
-                        DataCell(Text(model.name, style: const TextStyle(fontWeight: FontWeight.bold))),
-                        DataCell(Text(model.category)),
-                        DataCell(Text(model.description)),
-                        DataCell(
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.link, color: Colors.blue, size: 18),
-                                tooltip: 'Link Supplier',
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(),
-                                onPressed: () {
-                                  showDialog(
-                                    context: context,
-                                    builder: (context) => _LinkSupplierDialog(
-                                      notifier: _notifier,
-                                      modelId: model.id,
-                                      isEquipment: true,
-                                    ),
-                                  );
-                                },
-                              ),
-                              const SizedBox(width: 8),
-                              IconButton(
-                                icon: const Icon(Icons.edit, color: Colors.orange, size: 18),
-                                tooltip: 'Edit Model',
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(),
-                                onPressed: () {
-                                  showDialog(
-                                    context: context,
-                                    builder: (context) => _ModelFormDialog(
-                                      notifier: _notifier,
-                                      modelId: model.id,
-                                      initialType: 'EQUIPMENT',
-                                      initialName: model.name,
-                                      initialCategory: model.category,
-                                      initialDescription: model.description,
-                                      initialPartRequirements: model.partRequirements.map((r) => {'part_model_id': r.partModelId, 'quantity': r.quantity}).toList(),
-                                    ),
-                                  );
-                                },
-                              ),
-                              const SizedBox(width: 8),
-                              IconButton(
-                                icon: const Icon(Icons.bar_chart, color: Colors.purple, size: 18),
-                                tooltip: 'Manage Thresholds',
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(),
-                                onPressed: () {
-                                  showDialog(
-                                    context: context,
-                                    builder: (context) => ThresholdsDialog(
-                                      notifier: _notifier,
-                                      title: model.name,
-                                      initialThresholds: model.thresholds,
-                                      equipmentModelId: model.id,
-                                    ),
-                                  );
-                                },
-                              ),
-                              const SizedBox(width: 8),
-                              IconButton(
-                                icon: const Icon(Icons.info_outline, color: Colors.grey, size: 18),
-                                tooltip: 'View Details',
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(),
-                                onPressed: () {
-                                  showDialog(
-                                    context: context,
-                                    builder: (context) => _ModelDetailsDialog(
-                                      modelName: model.name,
-                                      modelCategory: model.category,
-                                      suppliers: model.suppliers,
-                                      partRequirements: model.partRequirements,
-                                      notifier: _notifier,
-                                    ),
-                                  );
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    );
-                  }).toList(),
                 ),
-              ),
-              Expanded(
-                child: DataTableCard(
-                  title: 'Part Models',
-                  subtitle: 'Global spare inventory',
-                  isLoading: _notifier.state == AssetState.loading,
-                  errorMessage: _notifier.errorMessage,
-                  onRetry: _notifier.fetchAll,
-                  columns: const [
-                    DataColumn(label: Text('Name')),
-                    DataColumn(label: Text('Category')),
-                    DataColumn(label: Text('Spare Qty')),
-                    DataColumn(label: Text('Actions')),
-                  ],
-                  rows: _notifier.partModels.map((model) {
-                    return DataRow(
-                      cells: [
-                        DataCell(Text(model.name, style: const TextStyle(fontWeight: FontWeight.bold))),
-                        DataCell(Text(model.category)),
-                        DataCell(Text(model.spareQuantity.toString())),
-                        DataCell(
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.link, color: Colors.blue, size: 18),
-                                tooltip: 'Link Supplier',
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(),
-                                onPressed: () {
-                                  showDialog(
-                                    context: context,
-                                    builder: (context) => _LinkSupplierDialog(
-                                      notifier: _notifier,
-                                      modelId: model.id,
-                                      isEquipment: false,
-                                    ),
-                                  );
-                                },
-                              ),
-                              const SizedBox(width: 8),
-                              IconButton(
-                                icon: const Icon(Icons.edit, color: Colors.orange, size: 18),
-                                tooltip: 'Edit Model',
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(),
-                                onPressed: () {
-                                  showDialog(
-                                    context: context,
-                                    builder: (context) => _ModelFormDialog(
-                                      notifier: _notifier,
-                                      modelId: model.id,
-                                      initialType: 'PART',
-                                      initialName: model.name,
-                                      initialCategory: model.category,
-                                      initialSpareQty: model.spareQuantity,
-                                    ),
-                                  );
-                                },
-                              ),
-                              const SizedBox(width: 8),
-                              IconButton(
-                                icon: const Icon(Icons.bar_chart, color: Colors.purple, size: 18),
-                                tooltip: 'Manage Thresholds',
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(),
-                                onPressed: () {
-                                  showDialog(
-                                    context: context,
-                                    builder: (context) => ThresholdsDialog(
-                                      notifier: _notifier,
-                                      title: model.name,
-                                      initialThresholds: model.thresholds,
-                                      partModelId: model.id,
-                                    ),
-                                  );
-                                },
-                              ),
-                              const SizedBox(width: 8),
-                              IconButton(
-                                icon: const Icon(Icons.info_outline, color: Colors.grey, size: 18),
-                                tooltip: 'View Details',
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(),
-                                onPressed: () {
-                                  showDialog(
-                                    context: context,
-                                    builder: (context) => _ModelDetailsDialog(
-                                      modelName: model.name,
-                                      modelCategory: model.category,
-                                      suppliers: model.suppliers,
-                                    ),
-                                  );
-                                },
-                              ),
-                            ],
-                          ),
+                Expanded(
+                  child: TabBarView(
+                    children: [
+                      // Equipment Models Tab
+                      Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: DataTableCard(
+                          title: 'Equipment Models',
+                          subtitle: 'Machinery blueprints',
+                          isLoading: _notifier.state == AssetState.loading,
+                          errorMessage: _notifier.errorMessage,
+                          onRetry: _notifier.fetchAll,
+                          columns: const [
+                            DataColumn(label: Text('Name')),
+                            DataColumn(label: Text('Category')),
+                            DataColumn(label: Text('Description')),
+                            DataColumn(label: Text('Actions')),
+                          ],
+                          rows: _notifier.equipmentModels.map((m) {
+                            return DataRow(
+                              cells: [
+                                DataCell(Text(m.name, style: const TextStyle(fontWeight: FontWeight.bold))),
+                                DataCell(Text(m.category)),
+                                DataCell(Text(m.description)),
+                                DataCell(
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      IconButton(
+                                        icon: const Icon(Icons.link, color: Colors.blue, size: 18),
+                                        tooltip: 'Link Supplier',
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(),
+                                        onPressed: () {
+                                          showDialog(
+                                            context: context,
+                                            builder: (context) => _LinkSupplierDialog(
+                                              notifier: _notifier,
+                                              modelId: m.id,
+                                              isEquipment: true,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                      const SizedBox(width: 8),
+                                      IconButton(
+                                        icon: const Icon(Icons.edit, color: Colors.orange, size: 18),
+                                        tooltip: 'Edit Model',
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(),
+                                        onPressed: () {
+                                          showDialog(
+                                            context: context,
+                                            builder: (context) => _ModelFormDialog(
+                                              notifier: _notifier,
+                                              modelId: m.id,
+                                              initialType: 'EQUIPMENT',
+                                              initialName: m.name,
+                                              initialCategory: m.category,
+                                              initialDescription: m.description,
+                                              initialPartRequirements: m.partRequirements.map((r) => {'part_model_id': r.partModelId, 'quantity': r.quantity}).toList(),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                      const SizedBox(width: 8),
+                                      IconButton(
+                                        icon: const Icon(Icons.bar_chart, color: Colors.purple, size: 18),
+                                        tooltip: 'Manage Thresholds',
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(),
+                                        onPressed: () {
+                                          showDialog(
+                                            context: context,
+                                            builder: (context) => ThresholdsDialog(
+                                              notifier: _notifier,
+                                              title: m.name,
+                                              initialThresholds: m.thresholds,
+                                              equipmentModelId: m.id,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                      const SizedBox(width: 8),
+                                      IconButton(
+                                        icon: const Icon(Icons.info_outline, color: Colors.grey, size: 18),
+                                        tooltip: 'View Details',
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(),
+                                        onPressed: () {
+                                          showDialog(
+                                            context: context,
+                                            builder: (context) => _ModelDetailsDialog(
+                                              modelName: m.name,
+                                              modelCategory: m.category,
+                                              suppliers: m.suppliers,
+                                              partRequirements: m.partRequirements,
+                                              notifier: _notifier,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            );
+                          }).toList(),
                         ),
-                      ],
-                    );
-                  }).toList(),
+                      ),
+                      // Part Models Tab
+                      Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: DataTableCard(
+                          title: 'Part Models',
+                          subtitle: 'Global spare inventory',
+                          isLoading: _notifier.state == AssetState.loading,
+                          errorMessage: _notifier.errorMessage,
+                          onRetry: _notifier.fetchAll,
+                          columns: const [
+                            DataColumn(label: Text('Name')),
+                            DataColumn(label: Text('Category')),
+                            DataColumn(label: Text('Spare Qty')),
+                            DataColumn(label: Text('Actions')),
+                          ],
+                          rows: _notifier.partModels.map((m) {
+                            return DataRow(
+                              cells: [
+                                DataCell(Text(m.name, style: const TextStyle(fontWeight: FontWeight.bold))),
+                                DataCell(Text(m.category)),
+                                DataCell(Text(m.spareQuantity.toString())),
+                                DataCell(
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      IconButton(
+                                        icon: const Icon(Icons.link, color: Colors.blue, size: 18),
+                                        tooltip: 'Link Supplier',
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(),
+                                        onPressed: () {
+                                          showDialog(
+                                            context: context,
+                                            builder: (context) => _LinkSupplierDialog(
+                                              notifier: _notifier,
+                                              modelId: m.id,
+                                              isEquipment: false,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                      const SizedBox(width: 8),
+                                      IconButton(
+                                        icon: const Icon(Icons.edit, color: Colors.orange, size: 18),
+                                        tooltip: 'Edit Model',
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(),
+                                        onPressed: () {
+                                          showDialog(
+                                            context: context,
+                                            builder: (context) => _ModelFormDialog(
+                                              notifier: _notifier,
+                                              modelId: m.id,
+                                              initialType: 'PART',
+                                              initialName: m.name,
+                                              initialCategory: m.category,
+                                              initialSpareQty: m.spareQuantity,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                      const SizedBox(width: 8),
+                                      IconButton(
+                                        icon: const Icon(Icons.bar_chart, color: Colors.purple, size: 18),
+                                        tooltip: 'Manage Thresholds',
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(),
+                                        onPressed: () {
+                                          showDialog(
+                                            context: context,
+                                            builder: (context) => ThresholdsDialog(
+                                              notifier: _notifier,
+                                              title: m.name,
+                                              initialThresholds: m.thresholds,
+                                              partModelId: m.id,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                      const SizedBox(width: 8),
+                                      IconButton(
+                                        icon: const Icon(Icons.info_outline, color: Colors.grey, size: 18),
+                                        tooltip: 'View Details',
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(),
+                                        onPressed: () {
+                                          showDialog(
+                                            context: context,
+                                            builder: (context) => _ModelDetailsDialog(
+                                              modelName: m.name,
+                                              modelCategory: m.category,
+                                              suppliers: m.suppliers,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],
@@ -399,28 +420,46 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
       return;
     }
     
-    // Aggregation of models with remaining stock (-1 for equipment), supplier, supplier reference, model category, model name.
-    final header = "Model Name,Category,Remaining Stock,Supplier Name,Supplier Reference\n";
-    final buffer = StringBuffer(header);
+    // Dynamically gather all global suppliers to form the dynamic columns
+    final Map<String, String> supplierCols = {}; // name -> name
+    for (var model in _notifier.equipmentModels) {
+      for (var sup in model.suppliers) {
+        supplierCols[sup.name] = sup.name;
+      }
+    }
+    for (var model in _notifier.partModels) {
+      for (var sup in model.suppliers) {
+        supplierCols[sup.name] = sup.name;
+      }
+    }
+
+    final supplierNames = supplierCols.keys.toList();
+    
+    // Aggregation of models with remaining stock (-1 for equipment), supplier reference for each column.
+    final headerBuffer = StringBuffer("Model Name,Category,Remaining Stock");
+    for (var s in supplierNames) {
+      headerBuffer.write(',"$s (Reference)"');
+    }
+    headerBuffer.writeln();
+    
+    final buffer = StringBuffer(headerBuffer.toString());
     
     for (var model in _notifier.equipmentModels) {
-      if (model.suppliers.isEmpty) {
-        buffer.writeln('"${model.name}","${model.category}",-1,,');
-      } else {
-        for (var sup in model.suppliers) {
-          buffer.writeln('"${model.name}","${model.category}",-1,"${sup.name}",""');
-        }
+      buffer.write('"${model.name}","${model.category}",-1');
+      for (var s in supplierNames) {
+        final supplier = model.suppliers.where((sup) => sup.name == s).firstOrNull;
+        buffer.write(supplier != null ? ',"${supplier.referenceCode ?? ""}"' : ',""');
       }
+      buffer.writeln();
     }
     
     for (var model in _notifier.partModels) {
-      if (model.suppliers.isEmpty) {
-        buffer.writeln('"${model.name}","${model.category}",${model.spareQuantity},,');
-      } else {
-        for (var sup in model.suppliers) {
-          buffer.writeln('"${model.name}","${model.category}",${model.spareQuantity},"${sup.name}",""');
-        }
+      buffer.write('"${model.name}","${model.category}",${model.spareQuantity}');
+      for (var s in supplierNames) {
+        final supplier = model.suppliers.where((sup) => sup.name == s).firstOrNull;
+        buffer.write(supplier != null ? ',"${supplier.referenceCode ?? ""}"' : ',""');
       }
+      buffer.writeln();
     }
     
     final bytes = utf8.encode(buffer.toString());
