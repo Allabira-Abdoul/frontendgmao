@@ -24,6 +24,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
   List<Measurement> _measurements = [];
   bool _isLoading = true;
   String? _error;
+  String? _selectedMetricName;
   late final TabController _tabController;
 
   @override
@@ -47,6 +48,9 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
         setState(() {
           _equipment = eq;
           _measurements = meas;
+          if (_measurements.isNotEmpty && _selectedMetricName == null) {
+            _selectedMetricName = _measurements.first.metricName;
+          }
           _isLoading = false;
         });
       }
@@ -144,8 +148,6 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
             _buildInfoRow('Code', _equipment!.code),
             _buildInfoRow('Status', _equipment!.status),
             _buildInfoRow('Location', _equipment!.location),
-            _buildInfoRow('Purchase Date', DateFormat('MMM dd, yyyy').format(_equipment!.purchaseDate)),
-            _buildInfoRow('Purchase Value', '\$${_equipment!.purchaseValue.toStringAsFixed(2)}'),
           ],
         ),
         const SizedBox(height: 16),
@@ -271,9 +273,12 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
 
     if (grouped.isEmpty) return const SizedBox();
 
-    // Just show the first metric for simplicity in this example
-    final firstMetricName = grouped.keys.first;
-    final data = grouped[firstMetricName]!;
+    final metrics = grouped.keys.toList();
+    if (_selectedMetricName == null || !metrics.contains(_selectedMetricName)) {
+      _selectedMetricName = metrics.first;
+    }
+
+    final data = grouped[_selectedMetricName!]!;
     data.sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
 
     final spots = data.asMap().entries.map((e) {
@@ -283,7 +288,15 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(firstMetricName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        DropdownButton<String>(
+          value: _selectedMetricName,
+          items: metrics.map((m) => DropdownMenuItem(value: m, child: Text(m, style: const TextStyle(fontWeight: FontWeight.bold)))).toList(),
+          onChanged: (val) {
+            setState(() {
+              _selectedMetricName = val;
+            });
+          },
+        ),
         const SizedBox(height: 16),
         Expanded(
           child: LineChart(

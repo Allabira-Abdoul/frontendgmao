@@ -156,8 +156,6 @@ class AssetApiClient {
     required String code,
     required String equipmentModelId,
     required String location,
-    double purchaseValue = 0.0,
-    required String purchaseDate,
   }) async {
     final response = await networkClient.post(
       '/asset/instances/equipment',
@@ -165,8 +163,6 @@ class AssetApiClient {
         'code': code,
         'equipment_model_id': equipmentModelId,
         'location': location,
-        'purchase_value': purchaseValue,
-        'purchase_date': purchaseDate,
       },
     );
     if (response.statusCode == 201) {

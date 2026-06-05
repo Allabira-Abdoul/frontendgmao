@@ -87,15 +87,11 @@ class AssetNotifier extends ChangeNotifier {
     required String code,
     required String equipmentModelId,
     required String location,
-    double purchaseValue = 0.0,
-    required String purchaseDate,
   }) async {
     final newInstance = await _repository.createEquipmentInstance(
       code: code,
       equipmentModelId: equipmentModelId,
       location: location,
-      purchaseValue: purchaseValue,
-      purchaseDate: purchaseDate,
     );
     _equipmentInstances = [newInstance, ..._equipmentInstances];
     notifyListeners();

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
+// ignore: avoid_web_libraries_in_flutter
+import 'dart:html' as html;
 
 import '../../../../core/theme.dart';
 import '../../../../core/widgets/data_table_card.dart';
@@ -119,7 +123,6 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
               DataColumn(label: Text('Category')),
               DataColumn(label: Text('Status')),
               DataColumn(label: Text('Location')),
-              DataColumn(label: Text('Purchase Date')),
               DataColumn(label: Text('Actions')),
             ],
             rows: _notifier.equipmentInstances.map((inst) {
@@ -130,7 +133,6 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
                   DataCell(Text(inst.equipmentModel?.category ?? '')),
                   DataCell(_buildStatusPill(inst.status)),
                   DataCell(Text(inst.location)),
-                  DataCell(Text(DateFormat('MMM dd, yyyy').format(inst.purchaseDate))),
                   DataCell(
                     IconButton(
                       icon: const Icon(Icons.visibility, color: Colors.blue, size: 18),
@@ -160,6 +162,13 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
                 onPressed: () => _showModelForm(),
                 icon: const Icon(Icons.add, size: 18),
                 label: const Text('Add Model'),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton.icon(
+                onPressed: _exportPartModelsCsv,
+                icon: const Icon(Icons.download, size: 18),
+                label: const Text('Export Parts Inventory'),
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white),
               ),
             ],
           ),
@@ -259,6 +268,24 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
     );
   }
 
+  void _exportPartModelsCsv() {
+    if (!kIsWeb) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('CSV Export is only supported on Web.')));
+      return;
+    }
+    final header = "Name,Category,Spare Quantity\n";
+    final rows = _notifier.partModels.map((m) => '"${m.name}","${m.category}",${m.spareQuantity}').join("\n");
+    final csvData = header + rows;
+    
+    final bytes = utf8.encode(csvData);
+    final blob = html.Blob([bytes]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute("download", "part_inventory.csv")
+      ..click();
+    html.Url.revokeObjectUrl(url);
+  }
+
   Widget _buildSuppliersTab(ThemeData theme) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -347,8 +374,6 @@ class _EquipmentInstanceFormDialogState extends State<_EquipmentInstanceFormDial
   String _code = '';
   String? _equipmentModelId;
   String _location = '';
-  double _purchaseValue = 0.0;
-  DateTime _purchaseDate = DateTime.now();
   bool _isLoading = false;
 
   @override
@@ -370,8 +395,6 @@ class _EquipmentInstanceFormDialogState extends State<_EquipmentInstanceFormDial
         code: _code,
         equipmentModelId: _equipmentModelId!,
         location: _location,
-        purchaseValue: _purchaseValue,
-        purchaseDate: _purchaseDate.toIso8601String(),
       );
       if (mounted) Navigator.pop(context);
     } catch (e) {
@@ -415,12 +438,6 @@ class _EquipmentInstanceFormDialogState extends State<_EquipmentInstanceFormDial
                 decoration: const InputDecoration(labelText: 'Location'),
                 validator: (v) => v == null || v.isEmpty ? 'Required' : null,
                 onSaved: (v) => _location = v!,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                decoration: const InputDecoration(labelText: 'Purchase Value'),
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                onSaved: (v) => _purchaseValue = double.tryParse(v ?? '0.0') ?? 0.0,
               ),
             ],
           ),

@@ -8,8 +8,6 @@ class EquipmentInstance {
   final EquipmentModel? equipmentModel;
   final String status;
   final String location;
-  final double purchaseValue;
-  final DateTime purchaseDate;
   final List<PartInstance> parts;
 
   EquipmentInstance({
@@ -19,8 +17,6 @@ class EquipmentInstance {
     this.equipmentModel,
     required this.status,
     required this.location,
-    required this.purchaseValue,
-    required this.purchaseDate,
     this.parts = const [],
   });
 
@@ -34,10 +30,6 @@ class EquipmentInstance {
           : null,
       status: json['status'] as String? ?? 'OPERATIONAL',
       location: json['location'] as String? ?? 'UNKNOWN',
-      purchaseValue: (json['purchase_value'] as num?)?.toDouble() ?? 0.0,
-      purchaseDate: json['purchase_date'] != null 
-          ? DateTime.parse(json['purchase_date'] as String) 
-          : DateTime.now(),
       parts: (json['parts'] as List<dynamic>?)
               ?.map((p) => PartInstance.fromJson(p as Map<String, dynamic>))
               .toList() ??

@@ -27,8 +27,6 @@ abstract class AssetRepositoryPort {
     required String code,
     required String equipmentModelId,
     required String location,
-    double purchaseValue = 0.0,
-    required String purchaseDate,
   });
 
   Future<PartInstance> createPartInstance({

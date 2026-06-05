@@ -52,15 +52,11 @@ class AssetRepositoryImpl implements AssetRepositoryPort {
     required String code,
     required String equipmentModelId,
     required String location,
-    double purchaseValue = 0.0,
-    required String purchaseDate,
   }) {
     return apiClient.createEquipmentInstance(
       code: code,
       equipmentModelId: equipmentModelId,
       location: location,
-      purchaseValue: purchaseValue,
-      purchaseDate: purchaseDate,
     );
   }
 
