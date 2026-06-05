@@ -23,11 +23,30 @@ class AssetRepositoryImpl implements AssetRepositoryPort {
     required String name,
     required String category,
     required String description,
+    List<Map<String, dynamic>> partRequirements = const [],
   }) {
     return apiClient.createEquipmentModel(
       name: name,
       category: category,
       description: description,
+      partRequirements: partRequirements,
+    );
+  }
+
+  @override
+  Future<EquipmentModel> updateEquipmentModel(
+    String id, {
+    String? name,
+    String? category,
+    String? description,
+    List<Map<String, dynamic>>? partRequirements,
+  }) {
+    return apiClient.updateEquipmentModel(
+      id,
+      name: name,
+      category: category,
+      description: description,
+      partRequirements: partRequirements,
     );
   }
 
@@ -45,6 +64,23 @@ class AssetRepositoryImpl implements AssetRepositoryPort {
   }
 
   @override
+  Future<PartModel> updatePartModel(
+    String id, {
+    String? name,
+    String? category,
+    int? spareQuantity,
+    bool? isSerialized,
+  }) {
+    return apiClient.updatePartModel(
+      id,
+      name: name,
+      category: category,
+      spareQuantity: spareQuantity,
+      isSerialized: isSerialized,
+    );
+  }
+
+  @override
   Future<List<EquipmentInstance>> getEquipmentInstances() => apiClient.getEquipmentInstances();
 
   @override
@@ -52,22 +88,30 @@ class AssetRepositoryImpl implements AssetRepositoryPort {
     required String code,
     required String equipmentModelId,
     required String location,
+    String? supplierId,
   }) {
     return apiClient.createEquipmentInstance(
       code: code,
       equipmentModelId: equipmentModelId,
       location: location,
+      supplierId: supplierId,
     );
   }
 
   @override
   Future<PartInstance> createPartInstance({
-    required String equipmentInstanceId,
+    String? equipmentInstanceId,
     required String partModelId,
+    required String serialNumber,
+    required String currentLocation,
+    String? supplierId,
   }) {
     return apiClient.createPartInstance(
       equipmentInstanceId: equipmentInstanceId,
       partModelId: partModelId,
+      serialNumber: serialNumber,
+      currentLocation: currentLocation,
+      supplierId: supplierId,
     );
   }
 
@@ -82,6 +126,20 @@ class AssetRepositoryImpl implements AssetRepositoryPort {
     String contactInfo = '',
   }) {
     return apiClient.createSupplier(name: name, contactInfo: contactInfo);
+  }
+
+  @override
+  Future<Supplier> updateSupplier(
+    String id, {
+    String? name,
+    String? contactInfo,
+  }) {
+    return apiClient.updateSupplier(id, name: name, contactInfo: contactInfo);
+  }
+
+  @override
+  Future<void> deleteSupplier(String id) {
+    return apiClient.deleteSupplier(id);
   }
 
   @override
@@ -179,5 +237,51 @@ class AssetRepositoryImpl implements AssetRepositoryPort {
     required String targetId,
   }) {
     return apiClient.getMeasurements(targetType: targetType, targetId: targetId);
+  }
+
+  // --- Thresholds ---
+  @override
+  Future<void> createMetricThreshold({
+    String? equipmentModelId,
+    String? partModelId,
+    String? equipmentInstanceId,
+    String? partInstanceId,
+    required String metricName,
+    double? minValue,
+    double? maxValue,
+    required String unit,
+  }) {
+    return apiClient.createMetricThreshold(
+      equipmentModelId: equipmentModelId,
+      partModelId: partModelId,
+      equipmentInstanceId: equipmentInstanceId,
+      partInstanceId: partInstanceId,
+      metricName: metricName,
+      minValue: minValue,
+      maxValue: maxValue,
+      unit: unit,
+    );
+  }
+
+  @override
+  Future<void> updateMetricThreshold(
+    String id, {
+    String? metricName,
+    double? minValue,
+    double? maxValue,
+    String? unit,
+  }) {
+    return apiClient.updateMetricThreshold(
+      id,
+      metricName: metricName,
+      minValue: minValue,
+      maxValue: maxValue,
+      unit: unit,
+    );
+  }
+
+  @override
+  Future<void> deleteMetricThreshold(String id) {
+    return apiClient.deleteMetricThreshold(id);
   }
 }

@@ -59,14 +59,37 @@ class AssetNotifier extends ChangeNotifier {
     required String name,
     required String category,
     required String description,
+    List<Map<String, dynamic>> partRequirements = const [],
   }) async {
     final newModel = await _repository.createEquipmentModel(
       name: name,
       category: category,
       description: description,
+      partRequirements: partRequirements,
     );
     _equipmentModels = [newModel, ..._equipmentModels];
     notifyListeners();
+  }
+
+  Future<void> updateEquipmentModel(
+    String id, {
+    String? name,
+    String? category,
+    String? description,
+    List<Map<String, dynamic>>? partRequirements,
+  }) async {
+    final updatedModel = await _repository.updateEquipmentModel(
+      id,
+      name: name,
+      category: category,
+      description: description,
+      partRequirements: partRequirements,
+    );
+    final idx = _equipmentModels.indexWhere((m) => m.id == id);
+    if (idx != -1) {
+      _equipmentModels[idx] = updatedModel;
+      notifyListeners();
+    }
   }
 
   Future<void> createPartModel({
@@ -83,15 +106,38 @@ class AssetNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> updatePartModel(
+    String id, {
+    String? name,
+    String? category,
+    int? spareQuantity,
+    bool? isSerialized,
+  }) async {
+    final updatedModel = await _repository.updatePartModel(
+      id,
+      name: name,
+      category: category,
+      spareQuantity: spareQuantity,
+      isSerialized: isSerialized,
+    );
+    final idx = _partModels.indexWhere((m) => m.id == id);
+    if (idx != -1) {
+      _partModels[idx] = updatedModel;
+      notifyListeners();
+    }
+  }
+
   Future<void> createEquipmentInstance({
     required String code,
     required String equipmentModelId,
     required String location,
+    String? supplierId,
   }) async {
     final newInstance = await _repository.createEquipmentInstance(
       code: code,
       equipmentModelId: equipmentModelId,
       location: location,
+      supplierId: supplierId,
     );
     _equipmentInstances = [newInstance, ..._equipmentInstances];
     notifyListeners();
@@ -100,6 +146,21 @@ class AssetNotifier extends ChangeNotifier {
   Future<void> createSupplier({required String name, String contactInfo = ''}) async {
     final newSupplier = await _repository.createSupplier(name: name, contactInfo: contactInfo);
     _suppliers = [newSupplier, ..._suppliers];
+    notifyListeners();
+  }
+
+  Future<void> updateSupplier(String id, {String? name, String? contactInfo}) async {
+    final updatedSupplier = await _repository.updateSupplier(id, name: name, contactInfo: contactInfo);
+    final idx = _suppliers.indexWhere((s) => s.id == id);
+    if (idx != -1) {
+      _suppliers[idx] = updatedSupplier;
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteSupplier(String id) async {
+    await _repository.deleteSupplier(id);
+    _suppliers.removeWhere((s) => s.id == id);
     notifyListeners();
   }
 
@@ -145,12 +206,18 @@ class AssetNotifier extends ChangeNotifier {
   }
 
   Future<void> createPartInstance({
-    required String equipmentInstanceId,
+    String? equipmentInstanceId,
     required String partModelId,
+    required String serialNumber,
+    required String currentLocation,
+    String? supplierId,
   }) async {
     await _repository.createPartInstance(
       equipmentInstanceId: equipmentInstanceId,
       partModelId: partModelId,
+      serialNumber: serialNumber,
+      currentLocation: currentLocation,
+      supplierId: supplierId,
     );
     // Might want to refresh equipment instances to show new part
     _equipmentInstances = await _repository.getEquipmentInstances();
@@ -204,5 +271,52 @@ class AssetNotifier extends ChangeNotifier {
     // Refresh part models to update spare quantity
     _partModels = await _repository.getPartModels();
     notifyListeners();
+  }
+
+  // --- Thresholds ---
+  Future<void> createMetricThreshold({
+    String? equipmentModelId,
+    String? partModelId,
+    String? equipmentInstanceId,
+    String? partInstanceId,
+    required String metricName,
+    double? minValue,
+    double? maxValue,
+    required String unit,
+  }) async {
+    await _repository.createMetricThreshold(
+      equipmentModelId: equipmentModelId,
+      partModelId: partModelId,
+      equipmentInstanceId: equipmentInstanceId,
+      partInstanceId: partInstanceId,
+      metricName: metricName,
+      minValue: minValue,
+      maxValue: maxValue,
+      unit: unit,
+    );
+    // Ideally we would update the specific model/instance locally, or just fetch all
+    await fetchAll(); 
+  }
+
+  Future<void> updateMetricThreshold(
+    String id, {
+    String? metricName,
+    double? minValue,
+    double? maxValue,
+    String? unit,
+  }) async {
+    await _repository.updateMetricThreshold(
+      id,
+      metricName: metricName,
+      minValue: minValue,
+      maxValue: maxValue,
+      unit: unit,
+    );
+    await fetchAll();
+  }
+
+  Future<void> deleteMetricThreshold(String id) async {
+    await _repository.deleteMetricThreshold(id);
+    await fetchAll();
   }
 }

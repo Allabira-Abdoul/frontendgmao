@@ -10,6 +10,8 @@ import '../../../../core/theme.dart';
 import '../../../../core/widgets/data_table_card.dart';
 import '../../../../core/widgets/form_dialog.dart';
 import '../adapters/driving/state/asset_notifier.dart';
+import '../domain/models/part_model.dart';
+import 'widgets/thresholds_dialog.dart';
 import 'package:go_router/go_router.dart';
 
 class AssetsScreen extends StatefulWidget {
@@ -165,9 +167,9 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
               ),
               const SizedBox(width: 8),
               ElevatedButton.icon(
-                onPressed: _exportPartModelsCsv,
+                onPressed: _exportModelsCsv,
                 icon: const Icon(Icons.download, size: 18),
-                label: const Text('Export Parts Inventory'),
+                label: const Text('Export Models CSV'),
                 style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white),
               ),
             ],
@@ -197,21 +199,84 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
                         DataCell(Text(model.category)),
                         DataCell(Text(model.description)),
                         DataCell(
-                          IconButton(
-                            icon: const Icon(Icons.link, color: Colors.blue, size: 18),
-                            tooltip: 'Link Supplier',
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(),
-                            onPressed: () {
-                              showDialog(
-                                context: context,
-                                builder: (context) => _LinkSupplierDialog(
-                                  notifier: _notifier,
-                                  modelId: model.id,
-                                  isEquipment: true,
-                                ),
-                              );
-                            },
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.link, color: Colors.blue, size: 18),
+                                tooltip: 'Link Supplier',
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                                onPressed: () {
+                                  showDialog(
+                                    context: context,
+                                    builder: (context) => _LinkSupplierDialog(
+                                      notifier: _notifier,
+                                      modelId: model.id,
+                                      isEquipment: true,
+                                    ),
+                                  );
+                                },
+                              ),
+                              const SizedBox(width: 8),
+                              IconButton(
+                                icon: const Icon(Icons.edit, color: Colors.orange, size: 18),
+                                tooltip: 'Edit Model',
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                                onPressed: () {
+                                  showDialog(
+                                    context: context,
+                                    builder: (context) => _ModelFormDialog(
+                                      notifier: _notifier,
+                                      modelId: model.id,
+                                      initialType: 'EQUIPMENT',
+                                      initialName: model.name,
+                                      initialCategory: model.category,
+                                      initialDescription: model.description,
+                                      initialPartRequirements: model.partRequirements.map((r) => {'part_model_id': r.partModelId, 'quantity': r.quantity}).toList(),
+                                    ),
+                                  );
+                                },
+                              ),
+                              const SizedBox(width: 8),
+                              IconButton(
+                                icon: const Icon(Icons.bar_chart, color: Colors.purple, size: 18),
+                                tooltip: 'Manage Thresholds',
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                                onPressed: () {
+                                  showDialog(
+                                    context: context,
+                                    builder: (context) => ThresholdsDialog(
+                                      notifier: _notifier,
+                                      title: model.name,
+                                      initialThresholds: model.thresholds,
+                                      equipmentModelId: model.id,
+                                    ),
+                                  );
+                                },
+                              ),
+                              const SizedBox(width: 8),
+                              IconButton(
+                                icon: const Icon(Icons.info_outline, color: Colors.grey, size: 18),
+                                tooltip: 'View Details',
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                                onPressed: () {
+                                  showDialog(
+                                    context: context,
+                                    builder: (context) => _ModelDetailsDialog(
+                                      modelName: model.name,
+                                      modelCategory: model.category,
+                                      suppliers: model.suppliers,
+                                      partRequirements: model.partRequirements,
+                                      notifier: _notifier,
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -239,21 +304,81 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
                         DataCell(Text(model.category)),
                         DataCell(Text(model.spareQuantity.toString())),
                         DataCell(
-                          IconButton(
-                            icon: const Icon(Icons.link, color: Colors.blue, size: 18),
-                            tooltip: 'Link Supplier',
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(),
-                            onPressed: () {
-                              showDialog(
-                                context: context,
-                                builder: (context) => _LinkSupplierDialog(
-                                  notifier: _notifier,
-                                  modelId: model.id,
-                                  isEquipment: false,
-                                ),
-                              );
-                            },
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.link, color: Colors.blue, size: 18),
+                                tooltip: 'Link Supplier',
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                                onPressed: () {
+                                  showDialog(
+                                    context: context,
+                                    builder: (context) => _LinkSupplierDialog(
+                                      notifier: _notifier,
+                                      modelId: model.id,
+                                      isEquipment: false,
+                                    ),
+                                  );
+                                },
+                              ),
+                              const SizedBox(width: 8),
+                              IconButton(
+                                icon: const Icon(Icons.edit, color: Colors.orange, size: 18),
+                                tooltip: 'Edit Model',
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                                onPressed: () {
+                                  showDialog(
+                                    context: context,
+                                    builder: (context) => _ModelFormDialog(
+                                      notifier: _notifier,
+                                      modelId: model.id,
+                                      initialType: 'PART',
+                                      initialName: model.name,
+                                      initialCategory: model.category,
+                                      initialSpareQty: model.spareQuantity,
+                                    ),
+                                  );
+                                },
+                              ),
+                              const SizedBox(width: 8),
+                              IconButton(
+                                icon: const Icon(Icons.bar_chart, color: Colors.purple, size: 18),
+                                tooltip: 'Manage Thresholds',
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                                onPressed: () {
+                                  showDialog(
+                                    context: context,
+                                    builder: (context) => ThresholdsDialog(
+                                      notifier: _notifier,
+                                      title: model.name,
+                                      initialThresholds: model.thresholds,
+                                      partModelId: model.id,
+                                    ),
+                                  );
+                                },
+                              ),
+                              const SizedBox(width: 8),
+                              IconButton(
+                                icon: const Icon(Icons.info_outline, color: Colors.grey, size: 18),
+                                tooltip: 'View Details',
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                                onPressed: () {
+                                  showDialog(
+                                    context: context,
+                                    builder: (context) => _ModelDetailsDialog(
+                                      modelName: model.name,
+                                      modelCategory: model.category,
+                                      suppliers: model.suppliers,
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -268,20 +393,41 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
     );
   }
 
-  void _exportPartModelsCsv() {
+  void _exportModelsCsv() {
     if (!kIsWeb) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('CSV Export is only supported on Web.')));
       return;
     }
-    final header = "Name,Category,Spare Quantity\n";
-    final rows = _notifier.partModels.map((m) => '"${m.name}","${m.category}",${m.spareQuantity}').join("\n");
-    final csvData = header + rows;
     
-    final bytes = utf8.encode(csvData);
+    // Aggregation of models with remaining stock (-1 for equipment), supplier, supplier reference, model category, model name.
+    final header = "Model Name,Category,Remaining Stock,Supplier Name,Supplier Reference\n";
+    final buffer = StringBuffer(header);
+    
+    for (var model in _notifier.equipmentModels) {
+      if (model.suppliers.isEmpty) {
+        buffer.writeln('"${model.name}","${model.category}",-1,,');
+      } else {
+        for (var sup in model.suppliers) {
+          buffer.writeln('"${model.name}","${model.category}",-1,"${sup.name}",""');
+        }
+      }
+    }
+    
+    for (var model in _notifier.partModels) {
+      if (model.suppliers.isEmpty) {
+        buffer.writeln('"${model.name}","${model.category}",${model.spareQuantity},,');
+      } else {
+        for (var sup in model.suppliers) {
+          buffer.writeln('"${model.name}","${model.category}",${model.spareQuantity},"${sup.name}",""');
+        }
+      }
+    }
+    
+    final bytes = utf8.encode(buffer.toString());
     final blob = html.Blob([bytes]);
     final url = html.Url.createObjectUrlFromBlob(blob);
     final anchor = html.AnchorElement(href: url)
-      ..setAttribute("download", "part_inventory.csv")
+      ..setAttribute("download", "models_inventory.csv")
       ..click();
     html.Url.revokeObjectUrl(url);
   }
@@ -318,12 +464,59 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
             columns: const [
               DataColumn(label: Text('Name')),
               DataColumn(label: Text('Contact Info')),
+              DataColumn(label: Text('Actions')),
             ],
             rows: _notifier.suppliers.map((supplier) {
               return DataRow(
                 cells: [
                   DataCell(Text(supplier.name, style: const TextStyle(fontWeight: FontWeight.bold))),
                   DataCell(Text(supplier.contactInfo)),
+                  DataCell(
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.edit, color: Colors.blue, size: 18),
+                          onPressed: () {
+                            showDialog(
+                              context: context,
+                              builder: (context) => _SupplierFormDialog(
+                                notifier: _notifier,
+                                supplierId: supplier.id,
+                                initialName: supplier.name,
+                                initialContact: supplier.contactInfo,
+                              ),
+                            );
+                          },
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete, color: Colors.red, size: 18),
+                          onPressed: () async {
+                            final confirm = await showDialog<bool>(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                title: const Text('Delete Supplier?'),
+                                content: const Text('Are you sure you want to delete this supplier?'),
+                                actions: [
+                                  TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+                                  TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete', style: TextStyle(color: Colors.red))),
+                                ],
+                              ),
+                            );
+                            if (confirm == true) {
+                              try {
+                                await _notifier.deleteSupplier(supplier.id);
+                              } catch (e) {
+                                if (mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+                                }
+                              }
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               );
             }).toList(),
@@ -373,8 +566,19 @@ class _EquipmentInstanceFormDialogState extends State<_EquipmentInstanceFormDial
   final _formKey = GlobalKey<FormState>();
   String _code = '';
   String? _equipmentModelId;
-  String _location = '';
+  String? _supplierId;
+  String _location = 'DLA'; // Default
   bool _isLoading = false;
+
+  final List<Map<String, String>> _airports = [
+    {'code': 'DLA', 'name': 'Douala'},
+    {'code': 'NSI', 'name': 'Yaoundé'},
+    {'code': 'GOU', 'name': 'Garoua'},
+    {'code': 'MVR', 'name': 'Maroua'},
+    {'code': 'NGE', 'name': 'Ngaoundéré'},
+    {'code': 'BPC', 'name': 'Bamenda'},
+    {'code': 'BTA', 'name': 'Bertoua'},
+  ];
 
   @override
   void initState() {
@@ -395,6 +599,7 @@ class _EquipmentInstanceFormDialogState extends State<_EquipmentInstanceFormDial
         code: _code,
         equipmentModelId: _equipmentModelId!,
         location: _location,
+        supplierId: _supplierId,
       );
       if (mounted) Navigator.pop(context);
     } catch (e) {
@@ -434,10 +639,23 @@ class _EquipmentInstanceFormDialogState extends State<_EquipmentInstanceFormDial
                 validator: (v) => v == null ? 'Please select a model' : null,
               ),
               const SizedBox(height: 12),
-              TextFormField(
+              DropdownButtonFormField<String>(
+                value: _supplierId,
+                decoration: const InputDecoration(labelText: 'Purchased From (Optional)'),
+                items: widget.notifier.suppliers.map((s) {
+                  return DropdownMenuItem(value: s.id, child: Text(s.name));
+                }).toList(),
+                onChanged: (v) => setState(() => _supplierId = v),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                value: _location,
                 decoration: const InputDecoration(labelText: 'Location'),
-                validator: (v) => v == null || v.isEmpty ? 'Required' : null,
-                onSaved: (v) => _location = v!,
+                items: _airports.map((a) {
+                  return DropdownMenuItem(value: a['code']!, child: Text("${a['name']} (${a['code']})"));
+                }).toList(),
+                onChanged: (v) => setState(() => _location = v!),
+                validator: (v) => v == null ? 'Please select a location' : null,
               ),
             ],
           ),
@@ -450,8 +668,24 @@ class _EquipmentInstanceFormDialogState extends State<_EquipmentInstanceFormDial
 // Form to create a Model (Equipment or Part)
 class _ModelFormDialog extends StatefulWidget {
   final AssetNotifier notifier;
+  final String? modelId;
+  final String? initialType;
+  final String? initialName;
+  final String? initialCategory;
+  final String? initialDescription;
+  final int? initialSpareQty;
+  final List<Map<String, dynamic>>? initialPartRequirements;
 
-  const _ModelFormDialog({required this.notifier});
+  const _ModelFormDialog({
+    required this.notifier,
+    this.modelId,
+    this.initialType,
+    this.initialName,
+    this.initialCategory,
+    this.initialDescription,
+    this.initialSpareQty,
+    this.initialPartRequirements,
+  });
 
   @override
   State<_ModelFormDialog> createState() => _ModelFormDialogState();
@@ -459,12 +693,28 @@ class _ModelFormDialog extends StatefulWidget {
 
 class _ModelFormDialogState extends State<_ModelFormDialog> {
   final _formKey = GlobalKey<FormState>();
-  String _modelType = 'EQUIPMENT';
-  String _name = '';
-  String _category = '';
-  String _description = '';
-  int _spareQty = 0;
+  late String _modelType;
+  late String _name;
+  late String _category;
+  late String _description;
+  late int _spareQty;
   bool _isLoading = false;
+  
+  // List of required parts for equipment model
+  late List<Map<String, dynamic>> _partRequirements;
+
+  @override
+  void initState() {
+    super.initState();
+    _modelType = widget.initialType ?? 'EQUIPMENT';
+    _name = widget.initialName ?? '';
+    _category = widget.initialCategory ?? '';
+    _description = widget.initialDescription ?? '';
+    _spareQty = widget.initialSpareQty ?? 0;
+    _partRequirements = widget.initialPartRequirements != null 
+        ? List<Map<String, dynamic>>.from(widget.initialPartRequirements!.map((e) => Map<String, dynamic>.from(e))) 
+        : [];
+  }
 
   void _submit() async {
     if (!_formKey.currentState!.validate()) return;
@@ -473,17 +723,36 @@ class _ModelFormDialogState extends State<_ModelFormDialog> {
     setState(() => _isLoading = true);
     try {
       if (_modelType == 'EQUIPMENT') {
-        await widget.notifier.createEquipmentModel(
-          name: _name,
-          category: _category,
-          description: _description,
-        );
+        if (widget.modelId != null) {
+          await widget.notifier.updateEquipmentModel(
+            widget.modelId!,
+            name: _name,
+            category: _category,
+            description: _description,
+            partRequirements: _partRequirements,
+          );
+        } else {
+          await widget.notifier.createEquipmentModel(
+            name: _name,
+            category: _category,
+            description: _description,
+            partRequirements: _partRequirements,
+          );
+        }
       } else {
-        await widget.notifier.createPartModel(
-          name: _name,
-          category: _category,
-          spareQuantity: _spareQty,
-        );
+        if (widget.modelId != null) {
+          await widget.notifier.updatePartModel(
+            widget.modelId!,
+            name: _name,
+            category: _category,
+          );
+        } else {
+          await widget.notifier.createPartModel(
+            name: _name,
+            category: _category,
+            spareQuantity: _spareQty,
+          );
+        }
       }
       if (mounted) Navigator.pop(context);
     } catch (e) {
@@ -514,31 +783,83 @@ class _ModelFormDialogState extends State<_ModelFormDialog> {
                   DropdownMenuItem(value: 'EQUIPMENT', child: Text('Equipment Blueprint')),
                   DropdownMenuItem(value: 'PART', child: Text('Part / Spare Blueprint')),
                 ],
-                onChanged: (v) => setState(() => _modelType = v!),
+                onChanged: widget.modelId == null ? (v) => setState(() => _modelType = v!) : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
+                initialValue: _name,
                 decoration: const InputDecoration(labelText: 'Model Name'),
                 validator: (v) => v == null || v.isEmpty ? 'Required' : null,
                 onSaved: (v) => _name = v!,
               ),
               const SizedBox(height: 12),
               TextFormField(
+                initialValue: _category,
                 decoration: const InputDecoration(labelText: 'Category'),
                 validator: (v) => v == null || v.isEmpty ? 'Required' : null,
                 onSaved: (v) => _category = v!,
               ),
               const SizedBox(height: 12),
-              if (_modelType == 'EQUIPMENT')
+              if (_modelType == 'EQUIPMENT') ...[
                 TextFormField(
+                  initialValue: _description,
                   decoration: const InputDecoration(labelText: 'Description'),
                   onSaved: (v) => _description = v ?? '',
                 ),
+                const SizedBox(height: 16),
+                const Text('Part Requirements', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                ..._partRequirements.asMap().entries.map((entry) {
+                  int idx = entry.key;
+                  Map<String, dynamic> req = entry.value;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8.0),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: DropdownButtonFormField<String>(
+                            value: req['part_model_id'],
+                            decoration: const InputDecoration(labelText: 'Part Model', isDense: true),
+                            items: widget.notifier.partModels.map((p) {
+                              return DropdownMenuItem(value: p.id, child: Text(p.name));
+                            }).toList(),
+                            onChanged: (v) => setState(() => _partRequirements[idx]['part_model_id'] = v),
+                            validator: (v) => v == null ? 'Required' : null,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          flex: 1,
+                          child: TextFormField(
+                            initialValue: req['quantity'].toString(),
+                            decoration: const InputDecoration(labelText: 'Qty', isDense: true),
+                            keyboardType: TextInputType.number,
+                            onChanged: (v) => _partRequirements[idx]['quantity'] = int.tryParse(v) ?? 1,
+                            validator: (v) => (int.tryParse(v ?? '') ?? 0) <= 0 ? '>0' : null,
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.remove_circle, color: Colors.red),
+                          onPressed: () => setState(() => _partRequirements.removeAt(idx)),
+                        )
+                      ],
+                    ),
+                  );
+                }),
+                TextButton.icon(
+                  onPressed: () => setState(() => _partRequirements.add({'part_model_id': null, 'quantity': 1})),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Add Part Requirement'),
+                ),
+              ],
               if (_modelType == 'PART')
                 TextFormField(
+                  initialValue: _spareQty.toString(),
                   decoration: const InputDecoration(labelText: 'Initial Spare Quantity'),
                   keyboardType: TextInputType.number,
                   onSaved: (v) => _spareQty = int.tryParse(v ?? '0') ?? 0,
+                  readOnly: widget.modelId != null, // Typically qty isn't edited directly this way, use consume
                 ),
             ],
           ),
@@ -550,8 +871,16 @@ class _ModelFormDialogState extends State<_ModelFormDialog> {
 
 class _SupplierFormDialog extends StatefulWidget {
   final AssetNotifier notifier;
+  final String? supplierId;
+  final String? initialName;
+  final String? initialContact;
 
-  const _SupplierFormDialog({required this.notifier});
+  const _SupplierFormDialog({
+    required this.notifier,
+    this.supplierId,
+    this.initialName,
+    this.initialContact,
+  });
 
   @override
   State<_SupplierFormDialog> createState() => _SupplierFormDialogState();
@@ -563,13 +892,24 @@ class _SupplierFormDialogState extends State<_SupplierFormDialog> {
   String _contactInfo = '';
   bool _isLoading = false;
 
+  @override
+  void initState() {
+    super.initState();
+    _name = widget.initialName ?? '';
+    _contactInfo = widget.initialContact ?? '';
+  }
+
   void _submit() async {
     if (!_formKey.currentState!.validate()) return;
     _formKey.currentState!.save();
 
     setState(() => _isLoading = true);
     try {
-      await widget.notifier.createSupplier(name: _name, contactInfo: _contactInfo);
+      if (widget.supplierId != null) {
+        await widget.notifier.updateSupplier(widget.supplierId!, name: _name, contactInfo: _contactInfo);
+      } else {
+        await widget.notifier.createSupplier(name: _name, contactInfo: _contactInfo);
+      }
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) {
@@ -582,7 +922,7 @@ class _SupplierFormDialogState extends State<_SupplierFormDialog> {
   @override
   Widget build(BuildContext context) {
     return FormDialog(
-      title: 'Add Supplier',
+      title: widget.supplierId == null ? 'Add Supplier' : 'Edit Supplier',
       isLoading: _isLoading,
       onCancel: () => Navigator.pop(context),
       onSubmit: _submit,
@@ -593,12 +933,14 @@ class _SupplierFormDialogState extends State<_SupplierFormDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               TextFormField(
+                initialValue: _name,
                 decoration: const InputDecoration(labelText: 'Supplier Name'),
                 validator: (v) => v == null || v.isEmpty ? 'Required' : null,
                 onSaved: (v) => _name = v!,
               ),
               const SizedBox(height: 12),
               TextFormField(
+                initialValue: _contactInfo,
                 decoration: const InputDecoration(labelText: 'Contact Info'),
                 onSaved: (v) => _contactInfo = v ?? '',
               ),
@@ -718,6 +1060,71 @@ class _LinkSupplierDialogState extends State<_LinkSupplierDialog> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ModelDetailsDialog extends StatelessWidget {
+  final String modelName;
+  final String modelCategory;
+  final List<dynamic> suppliers;
+  final List<dynamic>? partRequirements;
+  final AssetNotifier? notifier;
+
+  const _ModelDetailsDialog({
+    required this.modelName,
+    required this.modelCategory,
+    required this.suppliers,
+    this.partRequirements,
+    this.notifier,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('Model Details: $modelName'),
+      content: SizedBox(
+        width: 500,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Category: $modelCategory', style: const TextStyle(fontWeight: FontWeight.bold)),
+              const Divider(),
+              const Text('Suppliers:', style: TextStyle(fontWeight: FontWeight.bold)),
+              if (suppliers.isEmpty) const Text('No linked suppliers.'),
+              ...suppliers.map((s) => ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    leading: const Icon(Icons.business),
+                    title: Text(s.name),
+                    subtitle: Text(s.contactInfo.isNotEmpty ? s.contactInfo : 'No contact info'),
+                  )),
+              if (partRequirements != null && partRequirements!.isNotEmpty && notifier != null) ...[
+                const Divider(),
+                const Text('Part Requirements:', style: TextStyle(fontWeight: FontWeight.bold)),
+                ...partRequirements!.map((req) {
+                  final partModel = notifier!.partModels.firstWhere(
+                    (p) => p.id == req.partModelId,
+                    orElse: () => PartModel(id: '', name: 'Unknown Part', category: ''),
+                  );
+                  return ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    leading: const Icon(Icons.build),
+                    title: Text(partModel.name),
+                    trailing: Text('Qty: ${req.quantity}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  );
+                }),
+              ],
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
+      ],
     );
   }
 }

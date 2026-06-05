@@ -13,6 +13,15 @@ abstract class AssetRepositoryPort {
     required String name,
     required String category,
     required String description,
+    List<Map<String, dynamic>> partRequirements = const [],
+  });
+
+  Future<EquipmentModel> updateEquipmentModel(
+    String id, {
+    String? name,
+    String? category,
+    String? description,
+    List<Map<String, dynamic>>? partRequirements,
   });
 
   Future<PartModel> createPartModel({
@@ -21,17 +30,29 @@ abstract class AssetRepositoryPort {
     int spareQuantity = 0,
   });
 
+  Future<PartModel> updatePartModel(
+    String id, {
+    String? name,
+    String? category,
+    int? spareQuantity,
+    bool? isSerialized,
+  });
+
   Future<List<EquipmentInstance>> getEquipmentInstances();
 
   Future<EquipmentInstance> createEquipmentInstance({
     required String code,
     required String equipmentModelId,
     required String location,
+    String? supplierId,
   });
 
   Future<PartInstance> createPartInstance({
-    required String equipmentInstanceId,
+    String? equipmentInstanceId,
     required String partModelId,
+    required String serialNumber,
+    required String currentLocation,
+    String? supplierId,
   });
 
   // --- Suppliers ---
@@ -41,6 +62,14 @@ abstract class AssetRepositoryPort {
     required String name,
     String contactInfo = '',
   });
+
+  Future<Supplier> updateSupplier(
+    String id, {
+    String? name,
+    String? contactInfo,
+  });
+
+  Future<void> deleteSupplier(String id);
 
   Future<void> linkSupplierToEquipmentModel({
     required String modelId,
@@ -86,4 +115,26 @@ abstract class AssetRepositoryPort {
     required String targetType,
     required String targetId,
   });
+
+  // --- Thresholds ---
+  Future<void> createMetricThreshold({
+    String? equipmentModelId,
+    String? partModelId,
+    String? equipmentInstanceId,
+    String? partInstanceId,
+    required String metricName,
+    double? minValue,
+    double? maxValue,
+    required String unit,
+  });
+
+  Future<void> updateMetricThreshold(
+    String id, {
+    String? metricName,
+    double? minValue,
+    double? maxValue,
+    String? unit,
+  });
+
+  Future<void> deleteMetricThreshold(String id);
 }

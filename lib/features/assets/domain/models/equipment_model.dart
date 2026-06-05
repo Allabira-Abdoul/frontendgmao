@@ -1,4 +1,22 @@
 import 'supplier.dart';
+import 'threshold.dart';
+
+class PartRequirement {
+  final String partModelId;
+  final int quantity;
+
+  PartRequirement({
+    required this.partModelId,
+    required this.quantity,
+  });
+
+  factory PartRequirement.fromJson(Map<String, dynamic> json) {
+    return PartRequirement(
+      partModelId: json['part_model_id'] as String,
+      quantity: json['quantity'] as int,
+    );
+  }
+}
 
 class EquipmentModel {
   final String id;
@@ -6,6 +24,8 @@ class EquipmentModel {
   final String category;
   final String description;
   final List<Supplier> suppliers;
+  final List<PartRequirement> partRequirements;
+  final List<MetricThreshold> thresholds;
 
   EquipmentModel({
     required this.id,
@@ -13,6 +33,8 @@ class EquipmentModel {
     required this.category,
     this.description = '',
     this.suppliers = const [],
+    this.partRequirements = const [],
+    this.thresholds = const [],
   });
 
   factory EquipmentModel.fromJson(Map<String, dynamic> json) {
@@ -22,7 +44,21 @@ class EquipmentModel {
       category: json['category'] as String,
       description: json['description'] as String? ?? '',
       suppliers: (json['suppliers'] as List?)
-              ?.map((e) => Supplier.fromJson(e as Map<String, dynamic>))
+              ?.map((e) {
+                // If it's a ModelSupplier format, extract the nested supplier object
+                if (e.containsKey('supplier') && e['supplier'] != null) {
+                  return Supplier.fromJson(e['supplier'] as Map<String, dynamic>);
+                }
+                return Supplier.fromJson(e as Map<String, dynamic>);
+              })
+              .toList() ??
+          [],
+      partRequirements: (json['part_requirements'] as List?)
+              ?.map((e) => PartRequirement.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
+      thresholds: (json['thresholds'] as List?)
+              ?.map((e) => MetricThreshold.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
     );

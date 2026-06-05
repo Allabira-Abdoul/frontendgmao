@@ -6,6 +6,9 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme.dart';
 import '../adapters/driving/state/asset_notifier.dart';
 import '../domain/models/equipment_instance.dart';
+import '../domain/models/part_instance.dart';
+import 'widgets/consume_part_dialog.dart';
+import 'widgets/thresholds_dialog.dart';
 import '../domain/models/measurement.dart';
 import 'widgets/ingest_measurement_dialog.dart';
 
@@ -70,17 +73,23 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
     super.dispose();
   }
 
-  void _showIngestMeasurementDialog() async {
-    final result = await showDialog(
+  void _showIngestMeasurementDialog() {
+    final modelThresholds = _equipment?.equipmentModel?.thresholds ?? [];
+    final instanceThresholds = _equipment?.thresholds ?? [];
+    final combinedThresholds = [...modelThresholds, ...instanceThresholds];
+
+    showDialog(
       context: context,
       builder: (context) => IngestMeasurementDialog(
         notifier: _notifier,
         equipmentInstanceId: widget.equipmentId,
+        predefinedThresholds: combinedThresholds,
       ),
-    );
-    if (result == true) {
-      _loadData(); // Reload to get new measurement
-    }
+    ).then((result) {
+      if (result == true) {
+        _loadData(); // Reload to get new measurement
+      }
+    });
   }
 
   @override
@@ -111,6 +120,25 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
       appBar: AppBar(
         title: Text('${_equipment!.equipmentModel?.name ?? 'Asset'} - ${_equipment!.code}'),
         backgroundColor: theme.scaffoldBackgroundColor,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.bar_chart, color: Colors.purple),
+            tooltip: 'Manage Thresholds',
+            onPressed: () {
+              showDialog(
+                context: context,
+                builder: (context) => ThresholdsDialog(
+                  notifier: _notifier,
+                  title: _equipment!.code,
+                  initialThresholds: _equipment!.thresholds,
+                  equipmentInstanceId: _equipment!.id,
+                ),
+              ).then((res) {
+                if (res == true) _loadData();
+              });
+            },
+          ),
+        ],
         bottom: TabBar(
           controller: _tabController,
           labelColor: theme.primaryColor,
@@ -201,6 +229,12 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
                   child: ListTile(
                     title: Text(part.partModel?.name ?? 'Unknown Part'),
                     subtitle: Text('S/N: ${part.serialNumber} | Loc: ${part.currentLocation}'),
+                    onTap: () {
+                      showDialog(
+                        context: context,
+                        builder: (context) => _PartDetailsDialog(part: part),
+                      );
+                    },
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -398,6 +432,9 @@ class _InstallPartDialog extends StatefulWidget {
 class _InstallPartDialogState extends State<_InstallPartDialog> {
   final _formKey = GlobalKey<FormState>();
   String? _partModelId;
+  String _serialNumber = '';
+  String _currentLocation = 'DLA';
+  String? _supplierId;
   bool _isLoading = false;
 
   @override
@@ -418,6 +455,9 @@ class _InstallPartDialogState extends State<_InstallPartDialog> {
       await widget.notifier.createPartInstance(
         equipmentInstanceId: widget.equipmentInstanceId,
         partModelId: _partModelId!,
+        serialNumber: _serialNumber,
+        currentLocation: _currentLocation,
+        supplierId: _supplierId,
       );
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
@@ -450,10 +490,41 @@ class _InstallPartDialogState extends State<_InstallPartDialog> {
             DropdownButtonFormField<String>(
               value: _partModelId,
               decoration: const InputDecoration(labelText: 'Part Model'),
-              items: widget.notifier.partModels.map((m) {
-                return DropdownMenuItem(value: m.id, child: Text(m.name));
+              items: widget.notifier.partModels.map((p) {
+                return DropdownMenuItem(value: p.id, child: Text(p.name));
               }).toList(),
               onChanged: (v) => setState(() => _partModelId = v),
+              validator: (v) => v == null ? 'Please select a part model' : null,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              decoration: const InputDecoration(labelText: 'Serial Number'),
+              validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+              onSaved: (v) => _serialNumber = v!,
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: _currentLocation,
+              decoration: const InputDecoration(labelText: 'Location'),
+              items: const [
+                DropdownMenuItem(value: 'DLA', child: Text('Douala (DLA)')),
+                DropdownMenuItem(value: 'NSI', child: Text('Yaoundé (NSI)')),
+                DropdownMenuItem(value: 'GOU', child: Text('Garoua (GOU)')),
+                DropdownMenuItem(value: 'MVR', child: Text('Maroua (MVR)')),
+                DropdownMenuItem(value: 'NGE', child: Text('Ngaoundéré (NGE)')),
+                DropdownMenuItem(value: 'BPC', child: Text('Bamenda (BPC)')),
+                DropdownMenuItem(value: 'BTA', child: Text('Bertoua (BTA)')),
+              ],
+              onChanged: (v) => setState(() => _currentLocation = v!),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: _supplierId,
+              decoration: const InputDecoration(labelText: 'Supplier (Optional)'),
+              items: widget.notifier.suppliers.map((s) {
+                return DropdownMenuItem(value: s.id, child: Text(s.name));
+              }).toList(),
+              onChanged: (v) => setState(() => _supplierId = v),
             ),
           ],
         ),
@@ -571,6 +642,45 @@ class _MovePartDialogState extends State<_MovePartDialog> {
           onPressed: _isLoading ? null : _submit,
           child: _isLoading ? const CircularProgressIndicator() : const Text('Move'),
         ),
+      ],
+    );
+  }
+}
+
+class _PartDetailsDialog extends StatelessWidget {
+  final PartInstance part;
+
+  const _PartDetailsDialog({required this.part});
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('Part: ${part.partModel?.name ?? 'Unknown'}'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Serial Number: ${part.serialNumber}', style: const TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            Text('Status: ${part.status}'),
+            const SizedBox(height: 8),
+            Text('Current Location: ${part.currentLocation}'),
+            if (part.supplier != null) ...[
+              const SizedBox(height: 8),
+              Text('Supplier: ${part.supplier!.name}'),
+            ],
+            const Divider(),
+            const Text('Model Info', style: TextStyle(fontWeight: FontWeight.bold)),
+            if (part.partModel != null) ...[
+              Text('Category: ${part.partModel!.category}'),
+            ] else
+              const Text('No model details available.'),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
       ],
     );
   }

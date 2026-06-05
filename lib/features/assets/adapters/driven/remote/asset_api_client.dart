@@ -99,10 +99,16 @@ class AssetApiClient {
     required String name,
     required String category,
     required String description,
+    List<Map<String, dynamic>> partRequirements = const [],
   }) async {
     final response = await networkClient.post(
       '/asset/models/equipment',
-      data: {'name': name, 'category': category, 'description': description},
+      data: {
+        'name': name,
+        'category': category,
+        'description': description,
+        'part_requirements': partRequirements,
+      },
     );
     if (response.statusCode == 201) {
       return EquipmentModel.fromJson(json.decode(response.body) as Map<String, dynamic>);
@@ -156,6 +162,7 @@ class AssetApiClient {
     required String code,
     required String equipmentModelId,
     required String location,
+    String? supplierId,
   }) async {
     final response = await networkClient.post(
       '/asset/instances/equipment',
@@ -163,6 +170,7 @@ class AssetApiClient {
         'code': code,
         'equipment_model_id': equipmentModelId,
         'location': location,
+        if (supplierId != null) 'supplier_id': supplierId,
       },
     );
     if (response.statusCode == 201) {
@@ -172,14 +180,20 @@ class AssetApiClient {
   }
 
   Future<PartInstance> createPartInstance({
-    required String equipmentInstanceId,
+    String? equipmentInstanceId,
     required String partModelId,
+    required String serialNumber,
+    required String currentLocation,
+    String? supplierId,
   }) async {
     final response = await networkClient.post(
       '/asset/instances/parts',
       data: {
-        'equipment_instance_id': equipmentInstanceId,
+        if (equipmentInstanceId != null) 'equipment_instance_id': equipmentInstanceId,
         'part_model_id': partModelId,
+        'serial_number': serialNumber,
+        'current_location': currentLocation,
+        if (supplierId != null) 'supplier_id': supplierId,
       },
     );
     if (response.statusCode == 201) {
@@ -265,5 +279,136 @@ class AssetApiClient {
     if (decoded is List) return decoded;
     if (decoded is Map && decoded.containsKey('data')) return decoded['data'] as List<dynamic>;
     return [];
+  }
+
+  // --- Updates & Deletes ---
+
+  Future<EquipmentModel> updateEquipmentModel(
+    String id, {
+    String? name,
+    String? category,
+    String? description,
+    List<Map<String, dynamic>>? partRequirements,
+  }) async {
+    final response = await networkClient.put(
+      '/asset/models/equipment/$id',
+      data: {
+        if (name != null) 'name': name,
+        if (category != null) 'category': category,
+        if (description != null) 'description': description,
+        if (partRequirements != null) 'part_requirements': partRequirements,
+      },
+    );
+    if (response.statusCode == 200) {
+      return EquipmentModel.fromJson(json.decode(response.body) as Map<String, dynamic>);
+    }
+    throw Exception('Failed to update equipment model');
+  }
+
+  Future<PartModel> updatePartModel(
+    String id, {
+    String? name,
+    String? category,
+    int? spareQuantity,
+    bool? isSerialized,
+  }) async {
+    final response = await networkClient.put(
+      '/asset/models/parts/$id',
+      data: {
+        if (name != null) 'name': name,
+        if (category != null) 'category': category,
+        if (spareQuantity != null) 'spare_quantity': spareQuantity,
+        if (isSerialized != null) 'is_serialized': isSerialized,
+      },
+    );
+    if (response.statusCode == 200) {
+      return PartModel.fromJson(json.decode(response.body) as Map<String, dynamic>);
+    }
+    throw Exception('Failed to update part model');
+  }
+
+  Future<Supplier> updateSupplier(
+    String id, {
+    String? name,
+    String? contactInfo,
+  }) async {
+    final response = await networkClient.put(
+      '/asset/suppliers/$id',
+      data: {
+        if (name != null) 'name': name,
+        if (contactInfo != null) 'contact_info': contactInfo,
+      },
+    );
+    if (response.statusCode == 200) {
+      return Supplier.fromJson(json.decode(response.body) as Map<String, dynamic>);
+    }
+    throw Exception('Failed to update supplier');
+  }
+
+  Future<void> deleteSupplier(String id) async {
+    final response = await networkClient.delete('/asset/suppliers/$id');
+    if (response.statusCode != 200) {
+      throw Exception('Failed to delete supplier');
+    }
+  }
+
+  // --- Thresholds ---
+
+  Future<Map<String, dynamic>> createMetricThreshold({
+    String? equipmentModelId,
+    String? partModelId,
+    String? equipmentInstanceId,
+    String? partInstanceId,
+    required String metricName,
+    double? minValue,
+    double? maxValue,
+    required String unit,
+  }) async {
+    final response = await networkClient.post(
+      '/asset/thresholds',
+      data: {
+        if (equipmentModelId != null) 'equipment_model_id': equipmentModelId,
+        if (partModelId != null) 'part_model_id': partModelId,
+        if (equipmentInstanceId != null) 'equipment_instance_id': equipmentInstanceId,
+        if (partInstanceId != null) 'part_instance_id': partInstanceId,
+        'metric_name': metricName,
+        if (minValue != null) 'min_value': minValue,
+        if (maxValue != null) 'max_value': maxValue,
+        'unit': unit,
+      },
+    );
+    if (response.statusCode == 201) {
+      return json.decode(response.body) as Map<String, dynamic>;
+    }
+    throw Exception('Failed to create threshold');
+  }
+
+  Future<Map<String, dynamic>> updateMetricThreshold(
+    String id, {
+    String? metricName,
+    double? minValue,
+    double? maxValue,
+    String? unit,
+  }) async {
+    final response = await networkClient.put(
+      '/asset/thresholds/$id',
+      data: {
+        if (metricName != null) 'metric_name': metricName,
+        if (minValue != null) 'min_value': minValue,
+        if (maxValue != null) 'max_value': maxValue,
+        if (unit != null) 'unit': unit,
+      },
+    );
+    if (response.statusCode == 200) {
+      return json.decode(response.body) as Map<String, dynamic>;
+    }
+    throw Exception('Failed to update threshold');
+  }
+
+  Future<void> deleteMetricThreshold(String id) async {
+    final response = await networkClient.delete('/asset/thresholds/$id');
+    if (response.statusCode != 200) {
+      throw Exception('Failed to delete threshold');
+    }
   }
 }
