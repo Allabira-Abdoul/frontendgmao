@@ -3,7 +3,7 @@ import '../../../domain/models/part_model.dart';
 import '../../../domain/models/equipment_instance.dart';
 import '../../../domain/models/part_instance.dart';
 import '../../../domain/models/supplier.dart';
-import '../../../domain/models/measurement.dart';
+
 import '../../../domain/ports/asset_repository_port.dart';
 import '../remote/asset_api_client.dart';
 
@@ -215,75 +215,15 @@ class AssetRepositoryImpl implements AssetRepositoryPort {
   // --- Measurements ---
 
   @override
-  Future<void> ingestMeasurement({
-    String? equipmentInstanceId,
-    String? partInstanceId,
-    required String metricName,
-    required double value,
-    required String unit,
-  }) async {
-    return apiClient.ingestMeasurement(
-      equipmentInstanceId: equipmentInstanceId,
-      partInstanceId: partInstanceId,
-      metricName: metricName,
-      value: value,
-      unit: unit,
-    );
-  }
 
   @override
-  Future<List<Measurement>> getMeasurements({
-    required String targetType,
-    required String targetId,
-  }) {
-    return apiClient.getMeasurements(targetType: targetType, targetId: targetId);
-  }
 
   // --- Thresholds ---
   @override
-  Future<void> createMetricThreshold({
-    String? equipmentModelId,
-    String? partModelId,
-    String? equipmentInstanceId,
-    String? partInstanceId,
-    required String metricName,
-    double? minValue,
-    double? maxValue,
-    required String unit,
-  }) {
-    return apiClient.createMetricThreshold(
-      equipmentModelId: equipmentModelId,
-      partModelId: partModelId,
-      equipmentInstanceId: equipmentInstanceId,
-      partInstanceId: partInstanceId,
-      metricName: metricName,
-      minValue: minValue,
-      maxValue: maxValue,
-      unit: unit,
-    );
-  }
 
   @override
-  Future<void> updateMetricThreshold(
-    String id, {
-    String? metricName,
-    double? minValue,
-    double? maxValue,
-    String? unit,
-  }) {
-    return apiClient.updateMetricThreshold(
-      id,
-      metricName: metricName,
-      minValue: minValue,
-      maxValue: maxValue,
-      unit: unit,
-    );
-  }
 
   @override
-  Future<void> deleteMetricThreshold(String id) {
-    return apiClient.deleteMetricThreshold(id);
-  }
 
   @override
   Future<PartInstance> getPartInstanceById(String id) {

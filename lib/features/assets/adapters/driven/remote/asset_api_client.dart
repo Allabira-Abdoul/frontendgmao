@@ -249,39 +249,7 @@ class AssetApiClient {
 
   // --- Measurements ---
 
-  Future<void> ingestMeasurement({
-    String? equipmentInstanceId,
-    String? partInstanceId,
-    required String metricName,
-    required double value,
-    required String unit,
-  }) async {
-    final response = await networkClient.post(
-      '/asset/measurements',
-      data: {
-        if (equipmentInstanceId != null) 'equipment_instance_id': equipmentInstanceId,
-        if (partInstanceId != null) 'part_instance_id': partInstanceId,
-        'metric_name': metricName,
-        'value': value,
-        'unit': unit,
-      },
-    );
-    if (response.statusCode != 201) {
-      throw Exception('Failed to ingest measurement');
-    }
-  }
 
-  Future<List<Measurement>> getMeasurements({
-    required String targetType,
-    required String targetId,
-  }) async {
-    final response = await networkClient.get('/asset/measurements/$targetType/$targetId');
-    if (response.statusCode == 200) {
-      final List<dynamic> data = _extractList(json.decode(response.body));
-      return data.map((item) => Measurement.fromJson(item as Map<String, dynamic>)).toList();
-    }
-    throw Exception('Failed to load measurements');
-  }
 
   List<dynamic> _extractList(dynamic decoded) {
     if (decoded is List) return decoded;
@@ -362,61 +330,6 @@ class AssetApiClient {
 
   // --- Thresholds ---
 
-  Future<Map<String, dynamic>> createMetricThreshold({
-    String? equipmentModelId,
-    String? partModelId,
-    String? equipmentInstanceId,
-    String? partInstanceId,
-    required String metricName,
-    double? minValue,
-    double? maxValue,
-    required String unit,
-  }) async {
-    final response = await networkClient.post(
-      '/asset/thresholds',
-      data: {
-        if (equipmentModelId != null) 'equipment_model_id': equipmentModelId,
-        if (partModelId != null) 'part_model_id': partModelId,
-        if (equipmentInstanceId != null) 'equipment_instance_id': equipmentInstanceId,
-        if (partInstanceId != null) 'part_instance_id': partInstanceId,
-        'metric_name': metricName,
-        if (minValue != null) 'min_value': minValue,
-        if (maxValue != null) 'max_value': maxValue,
-        'unit': unit,
-      },
-    );
-    if (response.statusCode == 201) {
-      return json.decode(response.body) as Map<String, dynamic>;
-    }
-    throw Exception('Failed to create threshold');
-  }
 
-  Future<Map<String, dynamic>> updateMetricThreshold(
-    String id, {
-    String? metricName,
-    double? minValue,
-    double? maxValue,
-    String? unit,
-  }) async {
-    final response = await networkClient.put(
-      '/asset/thresholds/$id',
-      data: {
-        if (metricName != null) 'metric_name': metricName,
-        if (minValue != null) 'min_value': minValue,
-        if (maxValue != null) 'max_value': maxValue,
-        if (unit != null) 'unit': unit,
-      },
-    );
-    if (response.statusCode == 200) {
-      return json.decode(response.body) as Map<String, dynamic>;
-    }
-    throw Exception('Failed to update threshold');
-  }
 
-  Future<void> deleteMetricThreshold(String id) async {
-    final response = await networkClient.delete('/asset/thresholds/$id');
-    if (response.statusCode != 200) {
-      throw Exception('Failed to delete threshold');
-    }
-  }
 }

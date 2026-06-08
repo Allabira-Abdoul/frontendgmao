@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme.dart';
@@ -8,9 +7,6 @@ import '../adapters/driving/state/asset_notifier.dart';
 import '../domain/models/equipment_instance.dart';
 import '../domain/models/part_instance.dart';
 import 'widgets/consume_part_dialog.dart';
-import 'widgets/thresholds_dialog.dart';
-import '../domain/models/measurement.dart';
-import 'widgets/ingest_measurement_dialog.dart';
 
 class EquipmentDetailScreen extends StatefulWidget {
   final String equipmentId;
@@ -24,17 +20,15 @@ class EquipmentDetailScreen extends StatefulWidget {
 class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with SingleTickerProviderStateMixin {
   late final AssetNotifier _notifier;
   EquipmentInstance? _equipment;
-  List<Measurement> _measurements = [];
   bool _isLoading = true;
   String? _error;
-  String? _selectedMetricName;
   late final TabController _tabController;
 
   @override
   void initState() {
     super.initState();
     _notifier = GetIt.I<AssetNotifier>();
-    _tabController = TabController(length: 4, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
     _loadData();
   }
 
@@ -45,15 +39,10 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
     });
     try {
       final eq = await _notifier.getEquipmentInstanceDetails(widget.equipmentId);
-      final meas = await _notifier.getEquipmentMeasurements(widget.equipmentId);
       
       if (mounted) {
         setState(() {
           _equipment = eq;
-          _measurements = meas;
-          if (_measurements.isNotEmpty && _selectedMetricName == null) {
-            _selectedMetricName = _measurements.first.metricName;
-          }
           _isLoading = false;
         });
       }
@@ -73,24 +62,6 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
     super.dispose();
   }
 
-  void _showIngestMeasurementDialog() {
-    final modelThresholds = _equipment?.equipmentModel?.thresholds ?? [];
-    final instanceThresholds = _equipment?.thresholds ?? [];
-    final combinedThresholds = [...modelThresholds, ...instanceThresholds];
-
-    showDialog(
-      context: context,
-      builder: (context) => IngestMeasurementDialog(
-        notifier: _notifier,
-        equipmentInstanceId: widget.equipmentId,
-        predefinedThresholds: combinedThresholds,
-      ),
-    ).then((result) {
-      if (result == true) {
-        _loadData(); // Reload to get new measurement
-      }
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -120,25 +91,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
       appBar: AppBar(
         title: Text('${_equipment!.equipmentModel?.name ?? 'Asset'} - ${_equipment!.code}'),
         backgroundColor: theme.scaffoldBackgroundColor,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.bar_chart, color: Colors.purple),
-            tooltip: 'Manage Thresholds',
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (context) => ThresholdsDialog(
-                  notifier: _notifier,
-                  title: _equipment!.code,
-                  initialThresholds: _equipment!.thresholds,
-                  equipmentInstanceId: _equipment!.id,
-                ),
-              ).then((res) {
-                if (res == true) _loadData();
-              });
-            },
-          ),
-        ],
+        actions: [],
         bottom: TabBar(
           controller: _tabController,
           labelColor: theme.primaryColor,
@@ -147,7 +100,6 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
           tabs: const [
             Tab(text: 'Overview'),
             Tab(text: 'Installed Parts'),
-            Tab(text: 'Telemetry (Measurements)'),
             Tab(text: 'Suppliers'),
           ],
         ),
@@ -159,7 +111,6 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
           children: [
             _buildOverviewTab(theme),
             _buildPartsTab(theme),
-            _buildTelemetryTab(theme),
             _buildSuppliersTab(theme),
           ],
         ),
@@ -269,107 +220,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
     );
   }
 
-  Widget _buildTelemetryTab(ThemeData theme) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            ElevatedButton.icon(
-              onPressed: _showIngestMeasurementDialog,
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text('Log Measurement'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        if (_measurements.isEmpty)
-          const Expanded(child: Center(child: Text('No telemetry data available.')))
-        else
-          Expanded(
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: _buildChart(),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
 
-  Widget _buildChart() {
-    // Group measurements by metric name
-    final grouped = <String, List<Measurement>>{};
-    for (var m in _measurements) {
-      grouped.putIfAbsent(m.metricName, () => []).add(m);
-    }
-
-    if (grouped.isEmpty) return const SizedBox();
-
-    final metrics = grouped.keys.toList();
-    if (_selectedMetricName == null || !metrics.contains(_selectedMetricName)) {
-      _selectedMetricName = metrics.first;
-    }
-
-    final data = grouped[_selectedMetricName!]!;
-    data.sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
-
-    final spots = data.asMap().entries.map((e) {
-      return FlSpot(e.key.toDouble(), e.value.value);
-    }).toList();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        DropdownButton<String>(
-          value: _selectedMetricName,
-          items: metrics.map((m) => DropdownMenuItem(value: m, child: Text(m, style: const TextStyle(fontWeight: FontWeight.bold)))).toList(),
-          onChanged: (val) {
-            setState(() {
-              _selectedMetricName = val;
-            });
-          },
-        ),
-        const SizedBox(height: 16),
-        Expanded(
-          child: LineChart(
-            LineChartData(
-              lineBarsData: [
-                LineChartBarData(
-                  spots: spots,
-                  isCurved: true,
-                  color: AppTheme.primaryGreen,
-                  barWidth: 3,
-                  dotData: const FlDotData(show: true),
-                ),
-              ],
-              titlesData: FlTitlesData(
-                bottomTitles: AxisTitles(
-                  sideTitles: SideTitles(
-                    showTitles: true,
-                    getTitlesWidget: (value, meta) {
-                      if (value.toInt() >= 0 && value.toInt() < data.length) {
-                        return Padding(
-                          padding: const EdgeInsets.only(top: 8.0),
-                          child: Text(DateFormat('MM/dd').format(data[value.toInt()].recordedAt), style: const TextStyle(fontSize: 10)),
-                        );
-                      }
-                      return const SizedBox();
-                    },
-                    reservedSize: 30,
-                  ),
-                ),
-              ),
-              borderData: FlBorderData(show: true, border: Border.all(color: Colors.grey.withOpacity(0.2))),
-              gridData: const FlGridData(show: true),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 
   Widget _buildSuppliersTab(ThemeData theme) {
     final suppliers = _equipment?.equipmentModel?.suppliers ?? [];
@@ -680,25 +531,6 @@ class _PartDetailsDialog extends StatelessWidget {
               const Text('No model details available.'),
             const SizedBox(height: 16),
             Center(
-              child: ElevatedButton.icon(
-                icon: const Icon(Icons.add_chart),
-                label: const Text('Log Measurement'),
-                onPressed: () {
-                  Navigator.pop(context); // Close the details dialog
-                  final combinedThresholds = [
-                    if (part.partModel != null) ...part.partModel!.thresholds,
-                    ...part.thresholds,
-                  ];
-                  showDialog(
-                    context: context,
-                    builder: (context) => IngestMeasurementDialog(
-                      notifier: notifier,
-                      partInstanceId: part.id,
-                      predefinedThresholds: combinedThresholds,
-                    ),
-                  );
-                },
-              ),
             ),
           ],
         ),

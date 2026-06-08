@@ -11,7 +11,7 @@ import '../../../../core/widgets/data_table_card.dart';
 import '../../../../core/widgets/form_dialog.dart';
 import '../adapters/driving/state/asset_notifier.dart';
 import '../domain/models/part_model.dart';
-import 'widgets/thresholds_dialog.dart';
+
 import 'package:go_router/go_router.dart';
 
 class AssetsScreen extends StatefulWidget {
@@ -254,24 +254,7 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
                                           );
                                         },
                                       ),
-                                      const SizedBox(width: 8),
-                                      IconButton(
-                                        icon: const Icon(Icons.bar_chart, color: Colors.purple, size: 18),
-                                        tooltip: 'Manage Thresholds',
-                                        padding: EdgeInsets.zero,
-                                        constraints: const BoxConstraints(),
-                                        onPressed: () {
-                                          showDialog(
-                                            context: context,
-                                            builder: (context) => ThresholdsDialog(
-                                              notifier: _notifier,
-                                              title: m.name,
-                                              initialThresholds: m.thresholds,
-                                              equipmentModelId: m.id,
-                                            ),
-                                          );
-                                        },
-                                      ),
+
                                       const SizedBox(width: 8),
                                       IconButton(
                                         icon: const Icon(Icons.info_outline, color: Colors.grey, size: 18),
@@ -360,24 +343,7 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
                                           );
                                         },
                                       ),
-                                      const SizedBox(width: 8),
-                                      IconButton(
-                                        icon: const Icon(Icons.bar_chart, color: Colors.purple, size: 18),
-                                        tooltip: 'Manage Thresholds',
-                                        padding: EdgeInsets.zero,
-                                        constraints: const BoxConstraints(),
-                                        onPressed: () {
-                                          showDialog(
-                                            context: context,
-                                            builder: (context) => ThresholdsDialog(
-                                              notifier: _notifier,
-                                              title: m.name,
-                                              initialThresholds: m.thresholds,
-                                              partModelId: m.id,
-                                            ),
-                                          );
-                                        },
-                                      ),
+
                                       const SizedBox(width: 8),
                                       IconButton(
                                         icon: const Icon(Icons.info_outline, color: Colors.grey, size: 18),

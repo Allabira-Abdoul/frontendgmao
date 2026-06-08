@@ -1,5 +1,4 @@
 import 'supplier.dart';
-import 'threshold.dart';
 
 class PartRequirement {
   final String partModelId;
@@ -25,7 +24,6 @@ class EquipmentModel {
   final String description;
   final List<Supplier> suppliers;
   final List<PartRequirement> partRequirements;
-  final List<MetricThreshold> thresholds;
 
   EquipmentModel({
     required this.id,
@@ -34,7 +32,6 @@ class EquipmentModel {
     this.description = '',
     this.suppliers = const [],
     this.partRequirements = const [],
-    this.thresholds = const [],
   });
 
   factory EquipmentModel.fromJson(Map<String, dynamic> json) {
@@ -62,10 +59,7 @@ class EquipmentModel {
               ?.map((e) => PartRequirement.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
-      thresholds: (json['thresholds'] as List?)
-              ?.map((e) => MetricThreshold.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          [],
+
     );
   }
 }

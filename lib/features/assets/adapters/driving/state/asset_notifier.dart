@@ -4,7 +4,7 @@ import '../../../domain/models/part_model.dart';
 import '../../../domain/models/equipment_instance.dart';
 import '../../../domain/models/part_instance.dart';
 import '../../../domain/models/supplier.dart';
-import '../../../domain/models/measurement.dart';
+
 import '../../../domain/ports/asset_repository_port.dart';
 
 enum AssetState { initial, loading, loaded, error }
@@ -243,29 +243,7 @@ class AssetNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<List<Measurement>> getEquipmentMeasurements(String equipmentId) async {
-    return await _repository.getMeasurements(targetType: 'equipment', targetId: equipmentId);
-  }
 
-  Future<List<Measurement>> getMeasurements(String partId) async {
-    return await _repository.getMeasurements(targetType: 'part', targetId: partId);
-  }
-
-  Future<void> ingestMeasurement({
-    String? equipmentInstanceId,
-    String? partInstanceId,
-    required String metricName,
-    required double value,
-    required String unit,
-  }) async {
-    await _repository.ingestMeasurement(
-      equipmentInstanceId: equipmentInstanceId,
-      partInstanceId: partInstanceId,
-      metricName: metricName,
-      value: value,
-      unit: unit,
-    );
-  }
 
   Future<void> consumePart({
     required String partModelId,
@@ -284,50 +262,5 @@ class AssetNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
-  // --- Thresholds ---
-  Future<void> createMetricThreshold({
-    String? equipmentModelId,
-    String? partModelId,
-    String? equipmentInstanceId,
-    String? partInstanceId,
-    required String metricName,
-    double? minValue,
-    double? maxValue,
-    required String unit,
-  }) async {
-    await _repository.createMetricThreshold(
-      equipmentModelId: equipmentModelId,
-      partModelId: partModelId,
-      equipmentInstanceId: equipmentInstanceId,
-      partInstanceId: partInstanceId,
-      metricName: metricName,
-      minValue: minValue,
-      maxValue: maxValue,
-      unit: unit,
-    );
-    // Ideally we would update the specific model/instance locally, or just fetch all
-    await fetchAll(); 
-  }
 
-  Future<void> updateMetricThreshold(
-    String id, {
-    String? metricName,
-    double? minValue,
-    double? maxValue,
-    String? unit,
-  }) async {
-    await _repository.updateMetricThreshold(
-      id,
-      metricName: metricName,
-      minValue: minValue,
-      maxValue: maxValue,
-      unit: unit,
-    );
-    await fetchAll();
-  }
-
-  Future<void> deleteMetricThreshold(String id) async {
-    await _repository.deleteMetricThreshold(id);
-    await fetchAll();
-  }
 }
