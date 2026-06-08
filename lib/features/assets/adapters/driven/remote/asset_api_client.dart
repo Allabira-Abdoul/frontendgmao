@@ -158,6 +158,14 @@ class AssetApiClient {
     throw Exception('Failed to load equipment instance by code');
   }
 
+  Future<PartInstance> getPartInstanceById(String id) async {
+    final response = await networkClient.get('/asset/instances/parts/$id');
+    if (response.statusCode == 200) {
+      return PartInstance.fromJson(json.decode(response.body) as Map<String, dynamic>);
+    }
+    throw Exception('Failed to load part instance');
+  }
+
   Future<EquipmentInstance> createEquipmentInstance({
     required String code,
     required String equipmentModelId,

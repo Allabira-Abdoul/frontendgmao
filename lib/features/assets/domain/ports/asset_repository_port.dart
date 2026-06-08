@@ -88,6 +88,7 @@ abstract class AssetRepositoryPort {
   // --- Instances Additions ---
   Future<EquipmentInstance> getEquipmentInstanceById(String id);
   Future<EquipmentInstance> getEquipmentInstanceByCode(String code);
+  Future<PartInstance> getPartInstanceById(String id);
 
   Future<void> movePartInstance({
     required String partInstanceId,

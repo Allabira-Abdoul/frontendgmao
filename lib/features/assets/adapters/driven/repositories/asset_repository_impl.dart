@@ -284,4 +284,9 @@ class AssetRepositoryImpl implements AssetRepositoryPort {
   Future<void> deleteMetricThreshold(String id) {
     return apiClient.deleteMetricThreshold(id);
   }
+
+  @override
+  Future<PartInstance> getPartInstanceById(String id) {
+    return apiClient.getPartInstanceById(id);
+  }
 }

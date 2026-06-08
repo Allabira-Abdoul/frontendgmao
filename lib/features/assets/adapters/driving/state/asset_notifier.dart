@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../domain/models/equipment_model.dart';
 import '../../../domain/models/part_model.dart';
 import '../../../domain/models/equipment_instance.dart';
+import '../../../domain/models/part_instance.dart';
 import '../../../domain/models/supplier.dart';
 import '../../../domain/models/measurement.dart';
 import '../../../domain/ports/asset_repository_port.dart';
@@ -172,6 +173,10 @@ class AssetNotifier extends ChangeNotifier {
     return await _repository.getEquipmentInstanceByCode(code);
   }
 
+  Future<PartInstance> getPartInstance(String id) async {
+    return await _repository.getPartInstanceById(id);
+  }
+
   Future<void> linkSupplierToEquipmentModel({
     required String modelId,
     required String supplierId,
@@ -240,6 +245,10 @@ class AssetNotifier extends ChangeNotifier {
 
   Future<List<Measurement>> getEquipmentMeasurements(String equipmentId) async {
     return await _repository.getMeasurements(targetType: 'equipment', targetId: equipmentId);
+  }
+
+  Future<List<Measurement>> getMeasurements(String partId) async {
+    return await _repository.getMeasurements(targetType: 'part', targetId: partId);
   }
 
   Future<void> ingestMeasurement({
