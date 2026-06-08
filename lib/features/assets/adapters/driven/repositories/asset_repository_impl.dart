@@ -180,6 +180,11 @@ class AssetRepositoryImpl implements AssetRepositoryPort {
   }
 
   @override
+  Future<void> updateEquipmentLocation(String id, String newLocation) {
+    return apiClient.updateEquipmentLocation(id, newLocation);
+  }
+
+  @override
   Future<EquipmentInstance> getEquipmentInstanceByCode(String code) {
     return apiClient.getEquipmentInstanceByCode(code);
   }

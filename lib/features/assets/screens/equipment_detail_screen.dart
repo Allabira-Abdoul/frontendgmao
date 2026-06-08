@@ -39,6 +39,9 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
     });
     try {
       final eq = await _notifier.getEquipmentInstanceDetails(widget.equipmentId);
+      if (_notifier.partModels.isEmpty || _notifier.suppliers.isEmpty) {
+        await _notifier.fetchAll();
+      }
       
       if (mounted) {
         setState(() {
@@ -100,7 +103,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
           tabs: const [
             Tab(text: 'Overview'),
             Tab(text: 'Installed Parts'),
-            Tab(text: 'Suppliers'),
+            Tab(text: 'Supplier'),
           ],
         ),
       ),
@@ -126,7 +129,11 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
           children: [
             _buildInfoRow('Code', _equipment!.code),
             _buildInfoRow('Status', _equipment!.status),
-            _buildInfoRow('Location', _equipment!.location),
+            _buildInfoRow('Location', _equipment!.location, trailing: IconButton(
+              icon: const Icon(Icons.edit, size: 16),
+              tooltip: 'Change Location',
+              onPressed: _showLocationEditDialog,
+            )),
             _buildInfoRow('Purchased From', _equipment!.supplier?.name ?? 'Unknown'),
           ],
         ),
@@ -158,9 +165,11 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
                   builder: (context) => _InstallPartDialog(
                     notifier: _notifier,
                     equipmentInstanceId: widget.equipmentId,
+                    equipmentLocation: _equipment!.location,
+                    initialSupplierId: _equipment!.supplier?.id,
                   ),
-                ).then((res) {
-                  if (res == true) _loadData();
+                ).then((v) {
+                  if (v == true) _loadData();
                 });
               },
               icon: const Icon(Icons.add, size: 18),
@@ -192,22 +201,28 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
                       children: [
                         Text(part.status, style: const TextStyle(fontWeight: FontWeight.bold)),
                         const SizedBox(width: 8),
-                        IconButton(
-                          icon: const Icon(Icons.compare_arrows, color: Colors.blue),
-                          tooltip: 'Move Part',
-                          onPressed: () {
-                            showDialog(
-                              context: context,
-                              builder: (context) => _MovePartDialog(
-                                notifier: _notifier,
-                                partInstanceId: part.id,
-                                currentEquipmentId: widget.equipmentId,
-                                currentLocation: part.currentLocation,
-                              ),
-                            ).then((res) {
-                              if (res == true) _loadData();
-                            });
-                          },
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.autorenew, color: Colors.orange, size: 18),
+                              tooltip: 'Replace Part',
+                              onPressed: () {
+                                showDialog(
+                                  context: context,
+                                  builder: (context) => _InstallPartDialog(
+                                    notifier: _notifier,
+                                    equipmentInstanceId: widget.equipmentId,
+                                    equipmentLocation: _equipment!.location,
+                                    partToReplaceId: part.id,
+                                    initialSupplierId: _equipment!.supplier?.id,
+                                  ),
+                                ).then((v) {
+                                  if (v == true) _loadData();
+                                });
+                              },
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -223,21 +238,19 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
 
 
   Widget _buildSuppliersTab(ThemeData theme) {
-    final suppliers = _equipment?.equipmentModel?.suppliers ?? [];
-    if (suppliers.isEmpty) {
-      return const Center(child: Text('No suppliers linked to this equipment model.'));
+    final supplier = _equipment?.supplier;
+    if (supplier == null) {
+      return const Center(child: Text('No supplier linked to this equipment instance.'));
     }
-    return ListView.builder(
-      itemCount: suppliers.length,
-      itemBuilder: (context, index) {
-        final supplier = suppliers[index];
-        return Card(
+    return ListView(
+      children: [
+        Card(
           child: ListTile(
             title: Text(supplier.name),
             subtitle: Text(supplier.contactInfo),
           ),
-        );
-      },
+        ),
+      ],
     );
   }
 
@@ -257,16 +270,62 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
     );
   }
 
-  Widget _buildInfoRow(String label, String value) {
+  Widget _buildInfoRow(String label, String value, {Widget? trailing}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(flex: 2, child: Text(label, style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.w500))),
-          Expanded(flex: 3, child: Text(value, style: const TextStyle(fontWeight: FontWeight.w500))),
+          Expanded(flex: 3, child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(value, style: const TextStyle(fontWeight: FontWeight.w500)),
+              if (trailing != null) ...[const SizedBox(width: 8), trailing]
+            ],
+          )),
         ],
       ),
+    );
+  }
+
+  void _showLocationEditDialog() {
+    String selectedLocation = _equipment!.location;
+    final locations = ['DLA', 'NSI', 'CDG', 'ORY', 'LHR', 'JFK', 'DXB'];
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(builder: (context, setDialogState) {
+          return AlertDialog(
+            title: const Text('Update Location'),
+            content: DropdownButtonFormField<String>(
+              value: locations.contains(selectedLocation) ? selectedLocation : locations.first,
+              items: locations.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+              onChanged: (v) => setDialogState(() => selectedLocation = v!),
+              decoration: const InputDecoration(labelText: 'Location'),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+              ElevatedButton(
+                onPressed: () async {
+                  Navigator.pop(context);
+                  setState(() => _isLoading = true);
+                  try {
+                    await _notifier.updateEquipmentLocation(widget.equipmentId, selectedLocation);
+                    await _loadData();
+                  } catch (e) {
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+                      setState(() => _isLoading = false);
+                    }
+                  }
+                },
+                child: const Text('Save'),
+              ),
+            ],
+          );
+        });
+      },
     );
   }
 }
@@ -274,8 +333,17 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
 class _InstallPartDialog extends StatefulWidget {
   final AssetNotifier notifier;
   final String equipmentInstanceId;
+  final String equipmentLocation;
+  final String? initialSupplierId;
+  final String? partToReplaceId;
 
-  const _InstallPartDialog({required this.notifier, required this.equipmentInstanceId});
+  const _InstallPartDialog({
+    required this.notifier, 
+    required this.equipmentInstanceId,
+    required this.equipmentLocation,
+    this.initialSupplierId,
+    this.partToReplaceId,
+  });
 
   @override
   State<_InstallPartDialog> createState() => _InstallPartDialogState();
@@ -285,7 +353,6 @@ class _InstallPartDialogState extends State<_InstallPartDialog> {
   final _formKey = GlobalKey<FormState>();
   String? _partModelId;
   String _serialNumber = '';
-  String _currentLocation = 'DLA';
   String? _supplierId;
   bool _isLoading = false;
 
@@ -295,6 +362,7 @@ class _InstallPartDialogState extends State<_InstallPartDialog> {
     if (widget.notifier.partModels.isNotEmpty) {
       _partModelId = widget.notifier.partModels.first.id;
     }
+    _supplierId = widget.initialSupplierId;
   }
 
   void _submit() async {
@@ -304,11 +372,18 @@ class _InstallPartDialogState extends State<_InstallPartDialog> {
 
     setState(() => _isLoading = true);
     try {
+      if (widget.partToReplaceId != null) {
+        await widget.notifier.movePartInstance(
+          partInstanceId: widget.partToReplaceId!,
+          equipmentInstanceId: null,
+          currentLocation: 'REPLACED',
+        );
+      }
       await widget.notifier.createPartInstance(
         equipmentInstanceId: widget.equipmentInstanceId,
         partModelId: _partModelId!,
         serialNumber: _serialNumber,
-        currentLocation: _currentLocation,
+        currentLocation: widget.equipmentLocation,
         supplierId: _supplierId,
       );
       if (mounted) Navigator.pop(context, true);
@@ -333,7 +408,7 @@ class _InstallPartDialogState extends State<_InstallPartDialog> {
     }
 
     return AlertDialog(
-      title: const Text('Install Part'),
+      title: Text(widget.partToReplaceId != null ? 'Replace Part' : 'Install Part'),
       content: Form(
         key: _formKey,
         child: Column(
@@ -356,21 +431,6 @@ class _InstallPartDialogState extends State<_InstallPartDialog> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
-              value: _currentLocation,
-              decoration: const InputDecoration(labelText: 'Location'),
-              items: const [
-                DropdownMenuItem(value: 'DLA', child: Text('Douala (DLA)')),
-                DropdownMenuItem(value: 'NSI', child: Text('Yaoundé (NSI)')),
-                DropdownMenuItem(value: 'GOU', child: Text('Garoua (GOU)')),
-                DropdownMenuItem(value: 'MVR', child: Text('Maroua (MVR)')),
-                DropdownMenuItem(value: 'NGE', child: Text('Ngaoundéré (NGE)')),
-                DropdownMenuItem(value: 'BPC', child: Text('Bamenda (BPC)')),
-                DropdownMenuItem(value: 'BTA', child: Text('Bertoua (BTA)')),
-              ],
-              onChanged: (v) => setState(() => _currentLocation = v!),
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
               value: _supplierId,
               decoration: const InputDecoration(labelText: 'Supplier (Optional)'),
               items: widget.notifier.suppliers.map((s) {
@@ -385,119 +445,16 @@ class _InstallPartDialogState extends State<_InstallPartDialog> {
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
         ElevatedButton(
           onPressed: _isLoading ? null : _submit,
-          child: _isLoading ? const CircularProgressIndicator() : const Text('Install'),
+          child: _isLoading 
+              ? const CircularProgressIndicator() 
+              : Text(widget.partToReplaceId != null ? 'Replace' : 'Install'),
         ),
       ],
     );
   }
 }
 
-class _MovePartDialog extends StatefulWidget {
-  final AssetNotifier notifier;
-  final String partInstanceId;
-  final String currentEquipmentId;
-  final String currentLocation;
 
-  const _MovePartDialog({
-    required this.notifier,
-    required this.partInstanceId,
-    required this.currentEquipmentId,
-    required this.currentLocation,
-  });
-
-  @override
-  State<_MovePartDialog> createState() => _MovePartDialogState();
-}
-
-class _MovePartDialogState extends State<_MovePartDialog> {
-  final _formKey = GlobalKey<FormState>();
-  bool _moveToAnotherEq = false;
-  String? _targetEqId;
-  late String _newLocation;
-  bool _isLoading = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _newLocation = widget.currentLocation;
-    final otherEqs = widget.notifier.equipmentInstances.where((e) => e.id != widget.currentEquipmentId).toList();
-    if (otherEqs.isNotEmpty) {
-      _targetEqId = otherEqs.first.id;
-    }
-  }
-
-  void _submit() async {
-    if (!_formKey.currentState!.validate()) return;
-    _formKey.currentState!.save();
-
-    setState(() => _isLoading = true);
-    try {
-      await widget.notifier.movePartInstance(
-        partInstanceId: widget.partInstanceId,
-        equipmentInstanceId: _moveToAnotherEq ? _targetEqId : widget.currentEquipmentId,
-        currentLocation: _newLocation,
-      );
-      if (mounted) Navigator.pop(context, true);
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
-        setState(() => _isLoading = false);
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final otherEqs = widget.notifier.equipmentInstances.where((e) => e.id != widget.currentEquipmentId).toList();
-
-    return AlertDialog(
-      title: const Text('Move Part'),
-      content: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SwitchListTile(
-              title: const Text('Move to another Equipment'),
-              value: _moveToAnotherEq,
-              onChanged: (v) {
-                setState(() => _moveToAnotherEq = v);
-              },
-            ),
-            if (_moveToAnotherEq) ...[
-              if (otherEqs.isEmpty)
-                const Text('No other equipment available.', style: TextStyle(color: Colors.red))
-              else
-                DropdownButtonFormField<String>(
-                  value: _targetEqId,
-                  decoration: const InputDecoration(labelText: 'Target Equipment'),
-                  items: otherEqs.map((e) {
-                    return DropdownMenuItem(value: e.id, child: Text(e.code));
-                  }).toList(),
-                  onChanged: (v) => setState(() => _targetEqId = v),
-                ),
-              const SizedBox(height: 12),
-            ],
-            TextFormField(
-              initialValue: _newLocation,
-              decoration: const InputDecoration(labelText: 'New Location'),
-              validator: (v) => v == null || v.isEmpty ? 'Required' : null,
-              onSaved: (v) => _newLocation = v!,
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-        ElevatedButton(
-          onPressed: _isLoading ? null : _submit,
-          child: _isLoading ? const CircularProgressIndicator() : const Text('Move'),
-        ),
-      ],
-    );
-  }
-}
 
 class _PartDetailsDialog extends StatelessWidget {
   final PartInstance part;

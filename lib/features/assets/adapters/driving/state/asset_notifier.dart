@@ -107,6 +107,12 @@ class AssetNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> updateEquipmentLocation(String id, String newLocation) async {
+    await _repository.updateEquipmentLocation(id, newLocation);
+    _equipmentInstances = await _repository.getEquipmentInstances();
+    notifyListeners();
+  }
+
   Future<void> updatePartModel(
     String id, {
     String? name,
@@ -140,7 +146,8 @@ class AssetNotifier extends ChangeNotifier {
       location: location,
       supplierId: supplierId,
     );
-    _equipmentInstances = [newInstance, ..._equipmentInstances];
+    final fullyLoaded = await _repository.getEquipmentInstanceById(newInstance.id);
+    _equipmentInstances = [fullyLoaded, ..._equipmentInstances];
     notifyListeners();
   }
 

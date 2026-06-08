@@ -150,6 +150,16 @@ class AssetApiClient {
     throw Exception('Failed to load equipment instance');
   }
 
+  Future<void> updateEquipmentLocation(String id, String newLocation) async {
+    final response = await networkClient.put(
+      '/asset/instances/equipment/$id/location',
+      data: {'location': newLocation},
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to update equipment location');
+    }
+  }
+
   Future<EquipmentInstance> getEquipmentInstanceByCode(String code) async {
     final response = await networkClient.get('/asset/instances/equipment/code/$code');
     if (response.statusCode == 200) {
