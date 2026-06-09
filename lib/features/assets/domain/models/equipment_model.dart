@@ -1,5 +1,28 @@
 import 'supplier.dart';
 
+class EquipmentModelMaintenanceRule {
+  final String id;
+  final String ruleName;
+  final double? intervalHours;
+  final int? intervalMonths;
+
+  EquipmentModelMaintenanceRule({
+    required this.id,
+    required this.ruleName,
+    this.intervalHours,
+    this.intervalMonths,
+  });
+
+  factory EquipmentModelMaintenanceRule.fromJson(Map<String, dynamic> json) {
+    return EquipmentModelMaintenanceRule(
+      id: json['id'] as String,
+      ruleName: json['rule_name'] as String,
+      intervalHours: (json['interval_hours'] as num?)?.toDouble(),
+      intervalMonths: json['interval_months'] as int?,
+    );
+  }
+}
+
 class PartRequirement {
   final String partModelId;
   final int quantity;
@@ -24,6 +47,7 @@ class EquipmentModel {
   final String description;
   final List<Supplier> suppliers;
   final List<PartRequirement> partRequirements;
+  final List<EquipmentModelMaintenanceRule> maintenanceRules;
 
   EquipmentModel({
     required this.id,
@@ -32,6 +56,7 @@ class EquipmentModel {
     this.description = '',
     this.suppliers = const [],
     this.partRequirements = const [],
+    this.maintenanceRules = const [],
   });
 
   factory EquipmentModel.fromJson(Map<String, dynamic> json) {
@@ -59,7 +84,10 @@ class EquipmentModel {
               ?.map((e) => PartRequirement.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
-
+      maintenanceRules: (json['maintenance_rules'] as List?)
+              ?.map((e) => EquipmentModelMaintenanceRule.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
     );
   }
 }

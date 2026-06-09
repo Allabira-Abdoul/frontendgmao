@@ -5,7 +5,6 @@ import '../../../domain/models/part_model.dart';
 import '../../../domain/models/equipment_instance.dart';
 import '../../../domain/models/part_instance.dart';
 import '../../../domain/models/supplier.dart';
-import '../../../domain/models/measurement.dart';
 
 class AssetApiClient {
   final NetworkClient networkClient;

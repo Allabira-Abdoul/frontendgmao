@@ -44,6 +44,7 @@ class WorkOrder {
   final String status;
   final ResourceRef? assignedTo;
   final List<Intervention> interventions;
+  final String? maintenanceCategory;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -56,6 +57,7 @@ class WorkOrder {
     required this.status,
     this.assignedTo,
     required this.interventions,
+    this.maintenanceCategory,
     this.createdAt,
     this.updatedAt,
   });
@@ -74,6 +76,7 @@ class WorkOrder {
       status: json['status'] as String,
       assignedTo: json['assigned_to'] != null ? ResourceRef.fromJson(json['assigned_to'] as Map<String, dynamic>) : null,
       interventions: parsedInterventions,
+      maintenanceCategory: json['maintenance_category'] as String?,
       createdAt: json['created_at'] != null ? DateTime.parse(json['created_at'] as String) : null,
       updatedAt: json['updated_at'] != null ? DateTime.parse(json['updated_at'] as String) : null,
     );

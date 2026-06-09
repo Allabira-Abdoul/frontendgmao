@@ -251,36 +251,57 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Column(
                   children: [
                     // Alerts
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(20.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    ListenableBuilder(
+                      listenable: _workOrderNotifier,
+                      builder: (context, _) {
+                        final workOrders = _workOrderNotifier.workOrders;
+                        final alerts = workOrders.where((wo) => 
+                            (wo.priority == 'CRITICAL' && wo.status != 'COMPLETED') || 
+                            (wo.maintenanceCategory == 'PREVENTIVE' && wo.status == 'PENDING')
+                        ).take(5).toList();
+
+                        return Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(20.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    const Icon(Icons.warning_amber_rounded, color: AppTheme.statusCritical),
-                                    const SizedBox(width: 8),
-                                    Text('Critical Alerts', style: theme.textTheme.titleLarge),
+                                    Row(
+                                      children: [
+                                        const Icon(Icons.warning_amber_rounded, color: AppTheme.statusCritical),
+                                        const SizedBox(width: 8),
+                                        Text('Pending Alerts', style: theme.textTheme.titleLarge),
+                                      ],
+                                    ),
+                                    if (alerts.isNotEmpty)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                        decoration: BoxDecoration(color: AppTheme.statusCritical, borderRadius: BorderRadius.circular(12)),
+                                        child: Text('${alerts.length} NEW', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                                      ),
                                   ],
                                 ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                  decoration: BoxDecoration(color: AppTheme.statusCritical, borderRadius: BorderRadius.circular(12)),
-                                  child: const Text('3 NEW', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
-                                ),
+                                const SizedBox(height: 16),
+                                if (alerts.isEmpty)
+                                  const Text('No critical anomalies or preventive maintenance due.', style: TextStyle(color: Colors.grey))
+                                else
+                                  ...alerts.map((alert) => Padding(
+                                    padding: const EdgeInsets.only(bottom: 12.0),
+                                    child: _buildAlertItem(
+                                      'WO-${alert.id.split('-').first.toUpperCase()}', 
+                                      alert.title, 
+                                      'Asset: ${alert.asset.name}', 
+                                      alert.priority == 'CRITICAL' ? 'ANOMALY/URGENT' : 'PREVENTIVE DUE'
+                                    ),
+                                  )).toList(),
                               ],
                             ),
-                            const SizedBox(height: 16),
-                            _buildAlertItem('WO-8842-HYD', 'Replace Hydraulic Pump Seals', 'Gate B12 Jet Bridge', 'URGENT'),
-                            const SizedBox(height: 12),
-                            _buildAlertItem('WO-8845-HVAC', 'Compressor Pressure Drop', 'Terminal A Roof', 'HIGH'),
-                          ],
-                        ),
-                      ),
+                          ),
+                        );
+                      }
                     ),
                     const SizedBox(height: 24),
                     

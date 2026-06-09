@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../state/auth_notifier.dart';
 import '../../shared/custom_button.dart';
 
@@ -78,22 +79,37 @@ class _DesktopLoginScreenState extends State<DesktopLoginScreen> {
                             style: TextStyle(color: Colors.grey),
                           ),
                           const SizedBox(height: 36),
-                          TextField(
-                            controller: _emailController,
-                            decoration: InputDecoration(
-                              labelText: 'Email Address',
-                              prefixIcon: const Icon(Icons.email_outlined),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          TextField(
-                            controller: _passwordController,
-                            obscureText: true,
-                            decoration: InputDecoration(
-                              labelText: 'Password',
-                              prefixIcon: const Icon(Icons.lock_outline),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                          AutofillGroup(
+                            child: Column(
+                              children: [
+                                TextField(
+                                  controller: _emailController,
+                                  keyboardType: TextInputType.emailAddress,
+                                  autofillHints: const [AutofillHints.email],
+                                  textInputAction: TextInputAction.next,
+                                  decoration: InputDecoration(
+                                    labelText: 'Email Address',
+                                    prefixIcon: const Icon(Icons.email_outlined),
+                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                  ),
+                                ),
+                                const SizedBox(height: 20),
+                                TextField(
+                                  controller: _passwordController,
+                                  obscureText: true,
+                                  autofillHints: const [AutofillHints.password],
+                                  textInputAction: TextInputAction.done,
+                                  onSubmitted: (_) {
+                                    TextInput.finishAutofillContext();
+                                    widget.notifier.login(_emailController.text, _passwordController.text);
+                                  },
+                                  decoration: InputDecoration(
+                                    labelText: 'Password',
+                                    prefixIcon: const Icon(Icons.lock_outline),
+                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           const SizedBox(height: 24),
@@ -120,6 +136,7 @@ class _DesktopLoginScreenState extends State<DesktopLoginScreen> {
                                 text: 'Sign In',
                                 isLoading: widget.notifier.status == AuthStatus.loading,
                                 onPressed: () {
+                                  TextInput.finishAutofillContext();
                                   widget.notifier.login(
                                     _emailController.text,
                                     _passwordController.text,

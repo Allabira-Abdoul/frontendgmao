@@ -4,14 +4,18 @@ import 'package:go_router/go_router.dart';
 import '../features/authentication/adapters/driving/state/auth_notifier.dart';
 import '../features/authentication/adapters/driving/desktop/screens/login_screen.dart' as desktop;
 import '../features/authentication/adapters/driving/mobile/screens/login_screen.dart' as mobile;
-import '../features/work_orders/screens/work_orders_screen.dart';
-import '../features/users/screens/users_screen.dart';
-import '../features/audit/screens/audit_screen.dart';
+import '../features/dashboard/screens/dashboard_screen.dart';
+import '../features/work_orders/screens/work_orders_screen.dart' as old_work_orders;
+import '../features/maintenance/screens/work_orders_screen.dart';
+import '../features/maintenance/screens/maintenance_execution_screen.dart';
+import '../features/assets/screens/assets_screen.dart';
 import '../features/insights/screens/insights_screen.dart';
 import '../features/responsive/responsive_layout_shell.dart';
 import '../features/assets/screens/assets_screen.dart';
 import '../features/assets/screens/equipment_detail_screen.dart';
 import '../features/authentication/adapters/driving/shared/change_password_screen.dart';
+import '../features/users/screens/users_screen.dart';
+import '../features/audit/screens/audit_screen.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 final GlobalKey<NavigatorState> _shellNavigatorKey = GlobalKey<NavigatorState>();
@@ -94,6 +98,13 @@ GoRouter createRouter(AuthNotifier authNotifier) {
           GoRoute(
             path: '/work-orders',
             builder: (context, state) => const WorkOrdersScreen(),
+          ),
+          GoRoute(
+            path: '/work-orders/:id/execute',
+            builder: (context, state) {
+              final id = state.pathParameters['id']!;
+              return InterventionExecutionScreen(workOrderId: id);
+            },
           ),
           GoRoute(
             path: '/insights',

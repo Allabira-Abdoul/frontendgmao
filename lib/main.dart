@@ -21,7 +21,14 @@ import 'features/assets/domain/ports/asset_repository_port.dart';
 import 'features/work_orders/adapters/driven/remote/work_order_api_client.dart';
 import 'features/work_orders/adapters/driven/repositories/work_order_repository_impl.dart';
 import 'features/work_orders/adapters/driving/state/work_order_notifier.dart';
+import 'features/work_orders/adapters/driving/state/work_order_notifier.dart';
 import 'features/work_orders/domain/ports/work_order_repository_port.dart';
+
+import 'features/maintenance/adapters/driven/remote/maintenance_api_client.dart';
+import 'features/maintenance/adapters/driven/persistence/maintenance_local_db.dart';
+import 'features/maintenance/adapters/driven/repositories/maintenance_repository_impl.dart';
+import 'features/maintenance/adapters/driving/state/maintenance_notifier.dart';
+import 'features/maintenance/domain/ports/maintenance_repository_port.dart';
 
 import 'features/dashboard/adapters/driven/remote/dashboard_api_client.dart';
 import 'features/dashboard/adapters/driven/repositories/dashboard_repository_impl.dart';
@@ -96,6 +103,20 @@ void setupDependencyInjection() {
   );
   sl.registerFactory<WorkOrderNotifier>(
     () => WorkOrderNotifier(repository: sl<WorkOrderRepositoryPort>()),
+  );
+
+  // --- Maintenance Dependencies ---
+  sl.registerLazySingleton<MaintenanceApiClient>(
+    () => MaintenanceApiClient(networkClient: sl<NetworkClient>()),
+  );
+  sl.registerLazySingleton<MaintenanceLocalDb>(
+    () => MaintenanceLocalDb(),
+  );
+  sl.registerLazySingleton<MaintenanceRepositoryPort>(
+    () => MaintenanceRepositoryImpl(sl<MaintenanceApiClient>(), sl<MaintenanceLocalDb>()),
+  );
+  sl.registerFactory<MaintenanceNotifier>(
+    () => MaintenanceNotifier(sl<MaintenanceRepositoryPort>()),
   );
 
   // --- Dashboard Dependencies ---

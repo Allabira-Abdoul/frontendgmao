@@ -48,7 +48,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
       body: SafeArea(
         child: _notifier.status == InsightsStatus.error
             ? ErrorRetryWidget(
-                message: _notifier.error ?? 'Failed to load predictions.',
+                message: _notifier.error.isEmpty ? 'Failed to load predictions.' : _notifier.error,
                 onRetry: () => _notifier.loadPredictions(),
                 icon: Icons.auto_graph_outlined,
               )
@@ -289,7 +289,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   child: Text('No predictions yet.',
                       style: TextStyle(color: Colors.grey)))
             else
-              ...top.map((p) => _RiskAssetRow(prediction: p)).toList(),
+              ...top.map((p) => _RiskAssetRow(prediction: p)),
           ],
         ),
       ),
@@ -439,7 +439,7 @@ class _ModelAccuracyCard extends StatelessWidget {
             style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
-          ...categories.map((c) => _AccuracyBar(label: c.$1, value: c.$2)).toList(),
+          ...categories.map((c) => _AccuracyBar(label: c.$1, value: c.$2)),
         ],
       ),
     );
