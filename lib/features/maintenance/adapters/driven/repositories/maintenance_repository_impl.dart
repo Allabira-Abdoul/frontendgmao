@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:connectivity_plus/connectivity_plus.dart';
 
 import '../../../domain/models/work_order.dart';
@@ -18,7 +19,7 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
   void _listenToConnectivity() {
     Connectivity().onConnectivityChanged.listen((List<ConnectivityResult> results) {
       if (results.isNotEmpty && results.first != ConnectivityResult.none) {
-        syncOfflineActions();
+        if (!kIsWeb) syncOfflineActions();
       }
     });
   }
@@ -27,11 +28,16 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
   Future<List<WorkOrder>> getWorkOrders() async {
     try {
       final workOrders = await _apiClient.getWorkOrders();
-      await _localDb.cacheWorkOrders(workOrders);
+      if (!kIsWeb) {
+        await _localDb.cacheWorkOrders(workOrders);
+      }
       return workOrders;
-    } catch (e) {
-      // Fallback to local DB if offline
-      return await _localDb.getCachedWorkOrders();
+    } catch (e, st) {
+      print('FAILED TO FETCH WORK ORDERS: $e\n$st');
+      if (!kIsWeb) {
+        return await _localDb.getCachedWorkOrders();
+      }
+      return []; // Return empty list instead of rethrowing to prevent UI crashes if offline on web
     }
   }
 
@@ -46,6 +52,20 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
     String? maintenanceCategory,
     String? maintenanceType,
   }) async {
+    if (kIsWeb) {
+      await _apiClient.createWorkOrder(
+        title: title,
+        description: description,
+        assetId: assetId,
+        priority: priority,
+        assignedTo: assignedTo,
+        type: type,
+        maintenanceCategory: maintenanceCategory,
+        maintenanceType: maintenanceType,
+      );
+      return;
+    }
+
     final action = SyncAction(
       workOrderId: 'temp-${DateTime.now().millisecondsSinceEpoch}',
       actionType: 'CREATE_WORK_ORDER',
@@ -67,6 +87,7 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
 
   @override
   Future<void> syncOfflineActions() async {
+    if (kIsWeb) return;
     final actions = await _localDb.getPendingSyncActions();
     for (var action in actions) {
       try {
@@ -109,6 +130,10 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
 
   @override
   Future<void> startIntervention(String workOrderId, String interventionId) async {
+    if (kIsWeb) {
+      await _apiClient.startIntervention(workOrderId, interventionId);
+      return;
+    }
     final action = SyncAction(
       workOrderId: workOrderId,
       actionType: 'START_INTERVENTION',
@@ -120,6 +145,10 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
   }
 
   Future<void> submitMeasurement(String workOrderId, String interventionId, Map<String, dynamic> payload) async {
+    if (kIsWeb) {
+      await _apiClient.submitMeasurement(workOrderId, interventionId, payload);
+      return;
+    }
     final action = SyncAction(
       workOrderId: workOrderId,
       actionType: 'SUBMIT_MEASUREMENT',
@@ -132,6 +161,10 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
 
   @override
   Future<void> createInspection(String workOrderId, Map<String, dynamic> payload) async {
+    if (kIsWeb) {
+      await _apiClient.createInspection(workOrderId, payload);
+      return;
+    }
     final action = SyncAction(
       workOrderId: workOrderId,
       actionType: 'CREATE_INSPECTION',
@@ -144,6 +177,10 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
 
   @override
   Future<void> updateWorkOrderStatus(String workOrderId, String status) async {
+    if (kIsWeb) {
+      await _apiClient.updateWorkOrderStatus(workOrderId, status);
+      return;
+    }
     final action = SyncAction(
       workOrderId: workOrderId,
       actionType: 'UPDATE_STATUS',
