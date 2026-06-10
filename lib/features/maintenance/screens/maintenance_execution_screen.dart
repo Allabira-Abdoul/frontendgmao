@@ -45,6 +45,15 @@ class _InterventionExecutionScreenState extends State<InterventionExecutionScree
     final index = wos.indexWhere((w) => w.id == widget.workOrderId);
     if (index != -1) {
       _workOrder = wos[index];
+      
+      // Restore executionId if already in progress
+      if (_workOrder!.status == 'IN_PROGRESS' && _executionId == null) {
+        if (_workOrder!.type == 'INTERVENTION' && _workOrder!.interventions.isNotEmpty) {
+          _executionId = _workOrder!.interventions.last['id'];
+        } else if (_workOrder!.type == 'INSPECTION' && _workOrder!.inspections.isNotEmpty) {
+          _executionId = _workOrder!.inspections.last['id'];
+        }
+      }
     }
   }
 
@@ -92,7 +101,8 @@ class _InterventionExecutionScreenState extends State<InterventionExecutionScree
       );
     }
 
-    final isStarted = _workOrder!.status == 'IN_PROGRESS';
+    // If it's IN_PROGRESS but we have no executionId, treat it as not started so user can create one
+    final isStarted = _workOrder!.status == 'IN_PROGRESS' && _executionId != null;
     final isDone = _workOrder!.status == 'COMPLETED';
     final isInspection = _workOrder!.type == 'INSPECTION';
 
