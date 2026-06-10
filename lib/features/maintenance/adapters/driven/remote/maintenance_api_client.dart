@@ -25,6 +25,8 @@ class MaintenanceApiClient {
     String? type,
     String? maintenanceCategory,
     String? maintenanceType,
+    DateTime? scheduledAt,
+    bool? isMetricMeasurement,
   }) async {
     final response = await networkClient.post(
       '/maintenance/work-orders',
@@ -37,11 +39,34 @@ class MaintenanceApiClient {
         if (type != null) 'type': type,
         if (maintenanceCategory != null) 'maintenance_category': maintenanceCategory,
         if (maintenanceType != null) 'maintenance_type': maintenanceType,
+        if (scheduledAt != null) 'scheduled_at': scheduledAt.toUtc().toIso8601String(),
+        if (isMetricMeasurement != null) 'is_metric_measurement': isMetricMeasurement,
       },
     );
     if (response.statusCode != 200 && response.statusCode != 201) {
       throw Exception('Failed to create work order: ${response.body}');
     }
+  }
+
+  Future<void> startWorkOrder(String workOrderId) async {
+    final response = await networkClient.post(
+      '/maintenance/work-orders/$workOrderId/start',
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to start work order: ${response.body}');
+    }
+  }
+
+  Future<String> createIntervention(String workOrderId, Map<String, dynamic> data) async {
+    final response = await networkClient.post(
+      '/maintenance/work-orders/$workOrderId/interventions',
+      data: data,
+    );
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      throw Exception('Failed to create intervention: ${response.body}');
+    }
+    final body = jsonDecode(response.body);
+    return body['id'];
   }
 
   Future<void> startIntervention(String workOrderId, String interventionId) async {
@@ -53,23 +78,62 @@ class MaintenanceApiClient {
     }
   }
 
-  Future<void> submitMeasurement(String workOrderId, String interventionId, Map<String, dynamic> payload) async {
-    final response = await networkClient.post(
-      '/maintenance/work-orders/$workOrderId/interventions/$interventionId/end',
-      data: payload,
+  Future<void> updateIntervention(String workOrderId, String interventionId, Map<String, dynamic> data) async {
+    final response = await networkClient.put(
+      '/maintenance/work-orders/$workOrderId/interventions/$interventionId',
+      data: data,
     );
-    if (response.statusCode != 200 && response.statusCode != 201) {
-      throw Exception('Failed to submit measurement: ${response.body}');
+    if (response.statusCode != 200) {
+      throw Exception('Failed to update intervention: ${response.body}');
     }
   }
 
-  Future<void> createInspection(String workOrderId, Map<String, dynamic> payload) async {
+  Future<void> endIntervention(String workOrderId, String interventionId) async {
+    final response = await networkClient.post(
+      '/maintenance/work-orders/$workOrderId/interventions/$interventionId/end',
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to end intervention: ${response.body}');
+    }
+  }
+
+  Future<String> createInspection(String workOrderId, Map<String, dynamic> data) async {
     final response = await networkClient.post(
       '/maintenance/work-orders/$workOrderId/inspections',
-      data: payload,
+      data: data,
     );
     if (response.statusCode != 200 && response.statusCode != 201) {
       throw Exception('Failed to create inspection: ${response.body}');
+    }
+    final body = jsonDecode(response.body);
+    return body['id'];
+  }
+
+  Future<void> startInspection(String workOrderId, String inspectionId) async {
+    final response = await networkClient.post(
+      '/maintenance/work-orders/$workOrderId/inspections/$inspectionId/start',
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to start inspection: ${response.body}');
+    }
+  }
+
+  Future<void> updateInspection(String workOrderId, String inspectionId, Map<String, dynamic> data) async {
+    final response = await networkClient.put(
+      '/maintenance/work-orders/$workOrderId/inspections/$inspectionId',
+      data: data,
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to update inspection: ${response.body}');
+    }
+  }
+
+  Future<void> endInspection(String workOrderId, String inspectionId) async {
+    final response = await networkClient.post(
+      '/maintenance/work-orders/$workOrderId/inspections/$inspectionId/end',
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to end inspection: ${response.body}');
     }
   }
 

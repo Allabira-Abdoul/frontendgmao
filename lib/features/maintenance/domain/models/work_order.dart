@@ -12,6 +12,7 @@ class WorkOrder {
   final String maintenanceCategory;
   final String maintenanceType;
   final DateTime? scheduledAt;
+  final bool isMetricMeasurement;
   final String? assignedToId;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -30,6 +31,7 @@ class WorkOrder {
     required this.maintenanceCategory,
     required this.maintenanceType,
     this.scheduledAt,
+    this.isMetricMeasurement = false,
     this.assignedToId,
     required this.createdAt,
     required this.updatedAt,
@@ -50,6 +52,7 @@ class WorkOrder {
       'maintenanceCategory': maintenanceCategory,
       'maintenanceType': maintenanceType,
       'scheduledAt': scheduledAt?.toIso8601String(),
+      'isMetricMeasurement': isMetricMeasurement,
       'assignedToId': assignedToId,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
@@ -68,10 +71,11 @@ class WorkOrder {
       type: map['type'] ?? '',
       priority: map['priority'] ?? '',
       status: map['status'] ?? '',
-      maintenanceCategory: map['maintenanceCategory'] ?? map['maintenance_category'] ?? '',
-      maintenanceType: map['maintenanceType'] ?? map['maintenance_type'] ?? '',
-      scheduledAt: map['scheduledAt'] != null ? DateTime.parse(map['scheduledAt']) : (map['scheduled_at'] != null ? DateTime.parse(map['scheduled_at']) : null),
-      assignedToId: map['assignedToId'] ?? (map['assigned_to'] is Map ? map['assigned_to']['id'] : map['assigned_to']),
+      maintenanceCategory: map['maintenance_category'] ?? map['maintenanceCategory'] ?? 'CORRECTIVE',
+      maintenanceType: map['maintenance_type'] ?? map['maintenanceType'] ?? 'CURATIVE',
+      scheduledAt: map['scheduled_at'] != null ? DateTime.parse(map['scheduled_at']) : (map['scheduledAt'] != null ? DateTime.parse(map['scheduledAt']) : null),
+      isMetricMeasurement: map['is_metric_measurement'] ?? map['isMetricMeasurement'] ?? false,
+      assignedToId: map['assigned_to'] != null ? (map['assigned_to'] is Map ? map['assigned_to']['id'] : map['assigned_to']) : map['assignedToId'],
       createdAt: map['createdAt'] != null ? DateTime.parse(map['createdAt']) : (map['created_at'] != null ? DateTime.parse(map['created_at']) : DateTime.now()),
       updatedAt: map['updatedAt'] != null ? DateTime.parse(map['updatedAt']) : (map['updated_at'] != null ? DateTime.parse(map['updated_at']) : DateTime.now()),
       interventions: map['interventionsJson'] != null ? jsonDecode(map['interventionsJson']) : (map['interventions'] ?? []),
@@ -95,6 +99,7 @@ class WorkOrder {
       maintenanceCategory: maintenanceCategory,
       maintenanceType: maintenanceType,
       scheduledAt: scheduledAt,
+      isMetricMeasurement: isMetricMeasurement,
       assignedToId: assignedToId,
       createdAt: createdAt,
       updatedAt: updatedAt,

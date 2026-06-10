@@ -39,6 +39,8 @@ class MaintenanceNotifier extends ChangeNotifier {
     String? type,
     String? maintenanceCategory,
     String? maintenanceType,
+    DateTime? scheduledAt,
+    bool? isMetricMeasurement,
   }) async {
     // Optimistic Update
     final newWo = WorkOrder(
@@ -52,6 +54,8 @@ class MaintenanceNotifier extends ChangeNotifier {
       status: 'PENDING',
       maintenanceCategory: maintenanceCategory ?? 'CORRECTIVE',
       maintenanceType: maintenanceType ?? 'CURATIVE',
+      scheduledAt: scheduledAt,
+      isMetricMeasurement: isMetricMeasurement ?? false,
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
     );
@@ -68,6 +72,8 @@ class MaintenanceNotifier extends ChangeNotifier {
         type: type,
         maintenanceCategory: maintenanceCategory,
         maintenanceType: maintenanceType,
+        scheduledAt: scheduledAt,
+        isMetricMeasurement: isMetricMeasurement,
       );
       // Fetch fresh to get actual IDs
       fetchWorkOrders();
@@ -97,26 +103,43 @@ class MaintenanceNotifier extends ChangeNotifier {
     }
   }
 
-  Future<void> startIntervention(String workOrderId, String interventionId) async {
+  Future<String?> startWork(String workOrderId) async {
     final index = _workOrders.indexWhere((w) => w.id == workOrderId);
-    if (index == -1) return;
+    if (index == -1) return null;
 
-    // Optimistic Update: Mark the intervention as IN_PROGRESS or similar inside the JSON payload.
-    // For simplicity, we just mark the parent work order as IN_PROGRESS.
     final originalStatus = _workOrders[index].status;
     _workOrders[index] = _workOrders[index].copyWith(status: 'IN_PROGRESS');
     notifyListeners();
 
     try {
-      await _repository.startIntervention(workOrderId, interventionId);
+      await _repository.startWorkOrder(workOrderId);
+      
+      final type = _workOrders[index].type;
+      
+      if (type == 'INTERVENTION') {
+        final invId = await _repository.createIntervention(workOrderId, {
+          'description': 'Started intervention',
+          'performed_by': '00000000-0000-0000-0000-000000000000', // Mock UUID
+        });
+        await _repository.startIntervention(workOrderId, invId);
+        return invId;
+      } else {
+        final insId = await _repository.createInspection(workOrderId, {
+          'observations': 'Started inspection',
+          'performed_by': '00000000-0000-0000-0000-000000000000', // Mock UUID
+        });
+        await _repository.startInspection(workOrderId, insId);
+        return insId;
+      }
     } catch (e) {
       _workOrders[index] = _workOrders[index].copyWith(status: originalStatus);
-      _error = 'Failed to start intervention.';
+      _error = 'Failed to start work.';
       notifyListeners();
+      return null;
     }
   }
 
-  Future<void> endIntervention(String workOrderId, String interventionId, Map<String, dynamic> data) async {
+  Future<void> completeIntervention(String workOrderId, String interventionId, Map<String, dynamic> data) async {
     final index = _workOrders.indexWhere((w) => w.id == workOrderId);
     if (index == -1) return;
 
@@ -125,11 +148,8 @@ class MaintenanceNotifier extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // First submit measurements
-      await _repository.submitMeasurement(workOrderId, interventionId, data);
-      // Backend automatically marks it COMPLETED if it's an end intervention endpoint.
-      // Or we manually update the order:
-      await _repository.updateWorkOrderStatus(workOrderId, 'COMPLETED');
+      await _repository.updateIntervention(workOrderId, interventionId, data);
+      await _repository.endIntervention(workOrderId, interventionId);
     } catch (e) {
       _workOrders[index] = _workOrders[index].copyWith(status: originalStatus);
       _error = 'Failed to end intervention.';
@@ -137,7 +157,7 @@ class MaintenanceNotifier extends ChangeNotifier {
     }
   }
 
-  Future<void> createInspection(String workOrderId, Map<String, dynamic> data) async {
+  Future<void> completeInspection(String workOrderId, String inspectionId, Map<String, dynamic> data) async {
     final index = _workOrders.indexWhere((w) => w.id == workOrderId);
     if (index == -1) return;
 
@@ -146,23 +166,13 @@ class MaintenanceNotifier extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await _repository.createInspection(workOrderId, data);
-      await _repository.updateWorkOrderStatus(workOrderId, 'COMPLETED');
+      await _repository.updateInspection(workOrderId, inspectionId, data);
+      await _repository.endInspection(workOrderId, inspectionId);
     } catch (e) {
       _workOrders[index] = _workOrders[index].copyWith(status: originalStatus);
-      _error = 'Failed to create inspection.';
+      _error = 'Failed to end inspection.';
       notifyListeners();
     }
   }
 
-  Future<void> submitMeasurement(String workOrderId, String interventionId, Map<String, dynamic> data) async {
-    try {
-      // Measurement is queued. We don't necessarily update the local UI list immediately for measurements, 
-      // but we could if we wanted to show it as "Pending Sync".
-      await _repository.submitMeasurement(workOrderId, interventionId, data);
-    } catch (e) {
-      _error = 'Failed to queue measurement.';
-      notifyListeners();
-    }
-  }
 }

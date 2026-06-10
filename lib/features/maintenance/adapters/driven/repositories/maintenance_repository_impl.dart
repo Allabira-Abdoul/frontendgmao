@@ -51,6 +51,8 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
     String? type,
     String? maintenanceCategory,
     String? maintenanceType,
+    DateTime? scheduledAt,
+    bool? isMetricMeasurement,
   }) async {
     if (kIsWeb) {
       await _apiClient.createWorkOrder(
@@ -62,6 +64,8 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
         type: type,
         maintenanceCategory: maintenanceCategory,
         maintenanceType: maintenanceType,
+        scheduledAt: scheduledAt,
+        isMetricMeasurement: isMetricMeasurement,
       );
       return;
     }
@@ -78,6 +82,8 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
         'type': type,
         'maintenanceCategory': maintenanceCategory,
         'maintenanceType': maintenanceType,
+        'scheduledAt': scheduledAt?.toIso8601String(),
+        'isMetricMeasurement': isMetricMeasurement,
       }),
       createdAt: DateTime.now(),
     );
@@ -105,13 +111,27 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
             type: payload['type'],
             maintenanceCategory: payload['maintenanceCategory'],
             maintenanceType: payload['maintenanceType'],
+            scheduledAt: payload['scheduledAt'] != null ? DateTime.parse(payload['scheduledAt']) : null,
+            isMetricMeasurement: payload['isMetricMeasurement'],
           );
-        } else if (action.actionType == 'SUBMIT_MEASUREMENT') {
-          final payload = jsonDecode(action.payloadJson);
-          await _apiClient.submitMeasurement(action.workOrderId, payload['interventionId'], payload['data']);
         } else if (action.actionType == 'CREATE_INSPECTION') {
           final payload = jsonDecode(action.payloadJson);
           await _apiClient.createInspection(action.workOrderId, payload['data']);
+        } else if (action.actionType == 'UPDATE_INTERVENTION') {
+          final payload = jsonDecode(action.payloadJson);
+          await _apiClient.updateIntervention(action.workOrderId, payload['interventionId'], payload['data']);
+        } else if (action.actionType == 'END_INTERVENTION') {
+          final payload = jsonDecode(action.payloadJson);
+          await _apiClient.endIntervention(action.workOrderId, payload['interventionId']);
+        } else if (action.actionType == 'START_INSPECTION') {
+          final payload = jsonDecode(action.payloadJson);
+          await _apiClient.startInspection(action.workOrderId, payload['inspectionId']);
+        } else if (action.actionType == 'UPDATE_INSPECTION') {
+          final payload = jsonDecode(action.payloadJson);
+          await _apiClient.updateInspection(action.workOrderId, payload['inspectionId'], payload['data']);
+        } else if (action.actionType == 'END_INSPECTION') {
+          final payload = jsonDecode(action.payloadJson);
+          await _apiClient.endInspection(action.workOrderId, payload['inspectionId']);
         } else if (action.actionType == 'UPDATE_STATUS') {
           final payload = jsonDecode(action.payloadJson);
           await _apiClient.updateWorkOrderStatus(action.workOrderId, payload['status']);
@@ -129,6 +149,16 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
   }
 
   @override
+  Future<void> startWorkOrder(String workOrderId) async {
+    await _apiClient.startWorkOrder(workOrderId);
+  }
+
+  @override
+  Future<String> createIntervention(String workOrderId, Map<String, dynamic> data) async {
+    return await _apiClient.createIntervention(workOrderId, data);
+  }
+
+  @override
   Future<void> startIntervention(String workOrderId, String interventionId) async {
     if (kIsWeb) {
       await _apiClient.startIntervention(workOrderId, interventionId);
@@ -141,34 +171,88 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
       createdAt: DateTime.now(),
     );
     await _localDb.addSyncAction(action);
-    syncOfflineActions(); // Try syncing immediately
-  }
-
-  Future<void> submitMeasurement(String workOrderId, String interventionId, Map<String, dynamic> payload) async {
-    if (kIsWeb) {
-      await _apiClient.submitMeasurement(workOrderId, interventionId, payload);
-      return;
-    }
-    final action = SyncAction(
-      workOrderId: workOrderId,
-      actionType: 'SUBMIT_MEASUREMENT',
-      payloadJson: jsonEncode({'interventionId': interventionId, 'data': payload}),
-      createdAt: DateTime.now(),
-    );
-    await _localDb.addSyncAction(action);
-    syncOfflineActions(); // Try syncing immediately
+    syncOfflineActions();
   }
 
   @override
-  Future<void> createInspection(String workOrderId, Map<String, dynamic> payload) async {
+  Future<void> updateIntervention(String workOrderId, String interventionId, Map<String, dynamic> data) async {
     if (kIsWeb) {
-      await _apiClient.createInspection(workOrderId, payload);
+      await _apiClient.updateIntervention(workOrderId, interventionId, data);
       return;
     }
     final action = SyncAction(
       workOrderId: workOrderId,
-      actionType: 'CREATE_INSPECTION',
-      payloadJson: jsonEncode({'data': payload}),
+      actionType: 'UPDATE_INTERVENTION',
+      payloadJson: jsonEncode({'interventionId': interventionId, 'data': data}),
+      createdAt: DateTime.now(),
+    );
+    await _localDb.addSyncAction(action);
+    syncOfflineActions();
+  }
+
+  @override
+  Future<void> endIntervention(String workOrderId, String interventionId) async {
+    if (kIsWeb) {
+      await _apiClient.endIntervention(workOrderId, interventionId);
+      return;
+    }
+    final action = SyncAction(
+      workOrderId: workOrderId,
+      actionType: 'END_INTERVENTION',
+      payloadJson: jsonEncode({'interventionId': interventionId}),
+      createdAt: DateTime.now(),
+    );
+    await _localDb.addSyncAction(action);
+    syncOfflineActions();
+  }
+
+  @override
+  Future<String> createInspection(String workOrderId, Map<String, dynamic> data) async {
+    return await _apiClient.createInspection(workOrderId, data);
+  }
+
+  @override
+  Future<void> startInspection(String workOrderId, String inspectionId) async {
+    if (kIsWeb) {
+      await _apiClient.startInspection(workOrderId, inspectionId);
+      return;
+    }
+    final action = SyncAction(
+      workOrderId: workOrderId,
+      actionType: 'START_INSPECTION',
+      payloadJson: jsonEncode({'inspectionId': inspectionId}),
+      createdAt: DateTime.now(),
+    );
+    await _localDb.addSyncAction(action);
+    syncOfflineActions();
+  }
+
+  @override
+  Future<void> updateInspection(String workOrderId, String inspectionId, Map<String, dynamic> data) async {
+    if (kIsWeb) {
+      await _apiClient.updateInspection(workOrderId, inspectionId, data);
+      return;
+    }
+    final action = SyncAction(
+      workOrderId: workOrderId,
+      actionType: 'UPDATE_INSPECTION',
+      payloadJson: jsonEncode({'inspectionId': inspectionId, 'data': data}),
+      createdAt: DateTime.now(),
+    );
+    await _localDb.addSyncAction(action);
+    syncOfflineActions();
+  }
+
+  @override
+  Future<void> endInspection(String workOrderId, String inspectionId) async {
+    if (kIsWeb) {
+      await _apiClient.endInspection(workOrderId, inspectionId);
+      return;
+    }
+    final action = SyncAction(
+      workOrderId: workOrderId,
+      actionType: 'END_INSPECTION',
+      payloadJson: jsonEncode({'inspectionId': inspectionId}),
       createdAt: DateTime.now(),
     );
     await _localDb.addSyncAction(action);

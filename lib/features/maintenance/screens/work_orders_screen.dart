@@ -334,6 +334,8 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
   late String _type;
   late String _maintenanceCategory;
   late String _maintenanceType;
+  DateTime? _scheduledAt;
+  bool _isMetricMeasurement = false;
   bool _isLoading = false;
   
   late AssetNotifier _assetNotifier;
@@ -360,6 +362,8 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
     _type = widget.workOrder?.type ?? 'INTERVENTION';
     _maintenanceCategory = widget.workOrder?.maintenanceCategory ?? 'CORRECTIVE';
     _maintenanceType = widget.workOrder?.maintenanceType ?? 'CURATIVE';
+    _scheduledAt = widget.workOrder?.scheduledAt;
+    _isMetricMeasurement = widget.workOrder?.isMetricMeasurement ?? false;
   }
 
   void _submit() async {
@@ -376,8 +380,10 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
           priority: _priority,
           assignedTo: _assignedTo.isNotEmpty ? _assignedTo : null,
           type: _type,
-          maintenanceCategory: _maintenanceCategory,
-          maintenanceType: _maintenanceType,
+          maintenanceCategory: _type == 'INSPECTION' ? null : _maintenanceCategory,
+          maintenanceType: _type == 'INSPECTION' ? null : _maintenanceType,
+          scheduledAt: _scheduledAt,
+          isMetricMeasurement: _isMetricMeasurement,
         );
       } else {
         await widget.notifier.updateWorkOrderStatus(
@@ -469,34 +475,71 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
                         onSaved: (v) => _type = v!,
                       ),
                     ),
+                    if (_type != 'INSPECTION') ...[
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: DropdownButtonFormField<String>(
+                          value: _maintenanceCategory,
+                          decoration: const InputDecoration(labelText: 'Category'),
+                          items: const [
+                            DropdownMenuItem(value: 'CORRECTIVE', child: Text('Corrective')),
+                            DropdownMenuItem(value: 'PREVENTIVE', child: Text('Preventive')),
+                          ],
+                          onChanged: (v) => setState(() => _maintenanceCategory = v!),
+                          onSaved: (v) => _maintenanceCategory = v!,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                if (_type != 'INSPECTION') ...[
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    value: _maintenanceType,
+                    decoration: const InputDecoration(labelText: 'Maintenance Type'),
+                    items: const [
+                      DropdownMenuItem(value: 'PALLIATIVE', child: Text('Palliative')),
+                      DropdownMenuItem(value: 'CURATIVE', child: Text('Curative')),
+                      DropdownMenuItem(value: 'SYSTEMATIC', child: Text('Systematic')),
+                      DropdownMenuItem(value: 'CONDITIONAL', child: Text('Conditional')),
+                      DropdownMenuItem(value: 'PREDICTIVE', child: Text('Predictive')),
+                    ],
+                    onChanged: (v) => setState(() => _maintenanceType = v!),
+                    onSaved: (v) => _maintenanceType = v!,
+                  ),
+                ],
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        onTap: () async {
+                          final date = await showDatePicker(
+                            context: context,
+                            initialDate: _scheduledAt ?? DateTime.now(),
+                            firstDate: DateTime(2000),
+                            lastDate: DateTime(2100),
+                          );
+                          if (date != null) {
+                            setState(() => _scheduledAt = date);
+                          }
+                        },
+                        child: InputDecorator(
+                          decoration: const InputDecoration(labelText: 'Scheduled At (Optional)'),
+                          child: Text(_scheduledAt?.toString().split(' ')[0] ?? 'Select Date'),
+                        ),
+                      ),
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: DropdownButtonFormField<String>(
-                        value: _maintenanceCategory,
-                        decoration: const InputDecoration(labelText: 'Category'),
-                        items: const [
-                          DropdownMenuItem(value: 'CORRECTIVE', child: Text('Corrective')),
-                          DropdownMenuItem(value: 'PREVENTIVE', child: Text('Preventive')),
-                        ],
-                        onChanged: (v) => setState(() => _maintenanceCategory = v!),
-                        onSaved: (v) => _maintenanceCategory = v!,
+                      child: SwitchListTile(
+                        title: const Text('Metric Measurement'),
+                        value: _isMetricMeasurement,
+                        onChanged: (v) => setState(() => _isMetricMeasurement = v),
+                        contentPadding: EdgeInsets.zero,
                       ),
                     ),
                   ],
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  value: _maintenanceType,
-                  decoration: const InputDecoration(labelText: 'Maintenance Type'),
-                  items: const [
-                    DropdownMenuItem(value: 'PALLIATIVE', child: Text('Palliative')),
-                    DropdownMenuItem(value: 'CURATIVE', child: Text('Curative')),
-                    DropdownMenuItem(value: 'SYSTEMATIC', child: Text('Systematic')),
-                    DropdownMenuItem(value: 'CONDITIONAL', child: Text('Conditional')),
-                    DropdownMenuItem(value: 'PREDICTIVE', child: Text('Predictive')),
-                  ],
-                  onChanged: (v) => setState(() => _maintenanceType = v!),
-                  onSaved: (v) => _maintenanceType = v!,
                 ),
                 const SizedBox(height: 12),
                 Row(

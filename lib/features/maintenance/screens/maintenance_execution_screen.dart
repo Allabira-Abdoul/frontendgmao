@@ -21,12 +21,22 @@ class _InterventionExecutionScreenState extends State<InterventionExecutionScree
   bool _requiresAttention = false;
   final TextEditingController _attentionReasonController = TextEditingController();
   final TextEditingController _usageHoursController = TextEditingController();
+  final TextEditingController _observationsController = TextEditingController();
+  final TextEditingController _descriptionController = TextEditingController();
+
+  String? _executionId; // Store the intervention/inspection ID
+  bool _isStarting = false;
 
   @override
   void initState() {
     super.initState();
     _notifier = GetIt.I<MaintenanceNotifier>();
     _notifier.addListener(_onStateChanged);
+    if (_notifier.workOrders.isEmpty && !_notifier.isLoading) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _notifier.fetchWorkOrders();
+      });
+    }
     _loadWorkOrder();
   }
 
@@ -39,9 +49,11 @@ class _InterventionExecutionScreenState extends State<InterventionExecutionScree
   }
 
   void _onStateChanged() {
-    setState(() {
-      _loadWorkOrder();
-    });
+    if (mounted) {
+      setState(() {
+        _loadWorkOrder();
+      });
+    }
   }
 
   @override
@@ -52,6 +64,8 @@ class _InterventionExecutionScreenState extends State<InterventionExecutionScree
     }
     _attentionReasonController.dispose();
     _usageHoursController.dispose();
+    _observationsController.dispose();
+    _descriptionController.dispose();
     super.dispose();
   }
 
@@ -64,15 +78,23 @@ class _InterventionExecutionScreenState extends State<InterventionExecutionScree
 
   @override
   Widget build(BuildContext context) {
+    if (_notifier.isLoading) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Work Execution')),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
     if (_workOrder == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Intervention Execution')),
+        appBar: AppBar(title: const Text('Work Execution')),
         body: const Center(child: Text('Work Order not found.')),
       );
     }
 
     final isStarted = _workOrder!.status == 'IN_PROGRESS';
     final isDone = _workOrder!.status == 'COMPLETED';
+    final isInspection = _workOrder!.type == 'INSPECTION';
 
     return Scaffold(
       appBar: AppBar(
@@ -104,6 +126,7 @@ class _InterventionExecutionScreenState extends State<InterventionExecutionScree
             Text('Asset: ${_workOrder!.assetName}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             Text('Description: ${_workOrder!.description}', style: const TextStyle(fontSize: 16)),
+            Text('Type: ${_workOrder!.type}', style: const TextStyle(fontSize: 16)),
             const SizedBox(height: 24),
 
             if (!isStarted && !isDone)
@@ -112,58 +135,79 @@ class _InterventionExecutionScreenState extends State<InterventionExecutionScree
                   padding: const EdgeInsets.symmetric(vertical: 24), // Massive tap target
                   backgroundColor: Colors.blue,
                 ),
-                onPressed: () {
-                  _notifier.startIntervention(_workOrder!.id, 'new-intervention-id'); // In a real app we'd map to actual intervention
+                onPressed: _isStarting ? null : () async {
+                  setState(() => _isStarting = true);
+                  final id = await _notifier.startWork(_workOrder!.id);
+                  setState(() {
+                    _executionId = id;
+                    _isStarting = false;
+                  });
                 },
-                child: const Text('START INTERVENTION', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
+                child: _isStarting 
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : Text('START ${isInspection ? "INSPECTION" : "INTERVENTION"}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
               ),
 
             if (isStarted) ...[
               const Divider(),
-              const Text('Measurements & Inspections', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              Text('${isInspection ? "Inspection" : "Intervention"} Details', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
               const SizedBox(height: 16),
               
-              // Mock Inspection Task form
-              _buildInspectionForm('Tread Depth', 'mm'),
-              _buildInspectionForm('Pressure', 'PSI'),
-
-              const SizedBox(height: 24),
-              const Divider(),
-              const Text('Daily Readings & Status', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 16),
-              
-              TextFormField(
-                controller: _usageHoursController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'Meter Reading (Usage Hours)',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.timer),
-                ),
-              ),
-              const SizedBox(height: 16),
-              
-              SwitchListTile(
-                title: const Text('Requires Attention / Anomaly Detected', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
-                value: _requiresAttention,
-                activeColor: Colors.red,
-                onChanged: (val) {
-                  setState(() {
-                    _requiresAttention = val;
-                  });
-                },
-              ),
-              
-              if (_requiresAttention) ...[
-                const SizedBox(height: 8),
+              if (isInspection) ...[
                 TextFormField(
-                  controller: _attentionReasonController,
+                  controller: _observationsController,
                   maxLines: 3,
                   decoration: const InputDecoration(
-                    labelText: 'Anomaly Details / Reason',
+                    labelText: 'Observations',
                     border: OutlineInputBorder(),
                   ),
                 ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _usageHoursController,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(
+                    labelText: 'Meter Reading (Usage Hours)',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.timer),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SwitchListTile(
+                  title: const Text('Requires Attention / Anomaly Detected', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
+                  value: _requiresAttention,
+                  activeColor: Colors.red,
+                  onChanged: (val) {
+                    setState(() {
+                      _requiresAttention = val;
+                    });
+                  },
+                ),
+                if (_requiresAttention) ...[
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _attentionReasonController,
+                    maxLines: 3,
+                    decoration: const InputDecoration(
+                      labelText: 'Anomaly Details / Reason',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ],
+              ] else ...[
+                TextFormField(
+                  controller: _descriptionController,
+                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    labelText: 'Intervention Description / Notes',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                const Text('Measurements', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 16),
+                _buildMeasurementForm('Tread Depth', 'mm'),
+                _buildMeasurementForm('Pressure', 'PSI'),
               ],
 
               const SizedBox(height: 32),
@@ -173,21 +217,42 @@ class _InterventionExecutionScreenState extends State<InterventionExecutionScree
                   backgroundColor: Colors.green,
                 ),
                 onPressed: () {
-                  // End intervention and save locally via SyncActionQueue
-                  final data = {
-                    'tread_depth': _controllers['Tread Depth']?.text,
-                    'pressure': _controllers['Pressure']?.text,
-                    'usage_hours': _usageHoursController.text.isNotEmpty ? double.tryParse(_usageHoursController.text) : null,
-                    'requires_attention': _requiresAttention,
-                    'attention_reason': _attentionReasonController.text,
-                    'observations': 'Inspection completed.', // Default observation
-                    'performed_by': '00000000-0000-0000-0000-000000000000', // Mock UUID for now
-                  };
-                  
-                  if (_workOrder!.type == 'INSPECTION') {
-                    _notifier.createInspection(_workOrder!.id, data);
+                  if (_executionId == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Error: Execution ID not found. Restart work.')));
+                    return;
+                  }
+
+                  if (isInspection) {
+                    final data = <String, dynamic>{};
+                    if (_observationsController.text.isNotEmpty) data['observations'] = _observationsController.text;
+                    if (_usageHoursController.text.isNotEmpty) data['usage_hours_recorded'] = double.tryParse(_usageHoursController.text);
+                    data['requires_attention'] = _requiresAttention;
+                    if (_attentionReasonController.text.isNotEmpty) data['attention_reason'] = _attentionReasonController.text;
+                    _notifier.completeInspection(_workOrder!.id, _executionId!, data);
                   } else {
-                    _notifier.endIntervention(_workOrder!.id, 'new-intervention-id', data);
+                    final List<Map<String, dynamic>> measurements = [];
+                    if (_controllers['Tread Depth']?.text.isNotEmpty == true) {
+                      measurements.add({
+                        'metric_name': 'Tread Depth',
+                        'value': double.tryParse(_controllers['Tread Depth']!.text) ?? 0.0,
+                        'unit': 'mm',
+                        'is_threshold_breached': false,
+                      });
+                    }
+                    if (_controllers['Pressure']?.text.isNotEmpty == true) {
+                      measurements.add({
+                        'metric_name': 'Pressure',
+                        'value': double.tryParse(_controllers['Pressure']!.text) ?? 0.0,
+                        'unit': 'PSI',
+                        'is_threshold_breached': false,
+                      });
+                    }
+
+                    final data = {
+                      'description': _descriptionController.text.isNotEmpty ? _descriptionController.text : 'Completed intervention',
+                      'measurements': measurements,
+                    };
+                    _notifier.completeIntervention(_workOrder!.id, _executionId!, data);
                   }
                 },
                 child: const Text('SUBMIT & COMPLETE', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
@@ -199,35 +264,16 @@ class _InterventionExecutionScreenState extends State<InterventionExecutionScree
     );
   }
 
-  Widget _buildInspectionForm(String metric, String unit) {
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Measure: $metric', style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    controller: _getController(metric),
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    style: const TextStyle(fontSize: 24), // Huge text for visibility
-                    decoration: InputDecoration(
-                      border: const OutlineInputBorder(),
-                      hintText: 'Enter value',
-                      contentPadding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16), // Large tap area
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Text(unit, style: Theme.of(context).textTheme.headlineSmall),
-              ],
-            ),
-          ],
+  Widget _buildMeasurementForm(String label, String unit) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: TextFormField(
+        controller: _getController(label),
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        decoration: InputDecoration(
+          labelText: '$label ($unit)',
+          border: const OutlineInputBorder(),
+          suffixText: unit,
         ),
       ),
     );
