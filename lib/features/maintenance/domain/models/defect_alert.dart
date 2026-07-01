@@ -36,8 +36,8 @@ class DefectAlert {
       description: json['description'] ?? '',
       imageUrl: json['image_url'] ?? '',
       status: json['status'] ?? 'PENDING',
-      createdAt: DateTime.parse(json['created_at']),
-      updatedAt: DateTime.parse(json['updated_at']),
+      createdAt: DateTime.parse(json['created_at']).toLocal(),
+      updatedAt: DateTime.parse(json['updated_at']).toLocal(),
     );
   }
 }

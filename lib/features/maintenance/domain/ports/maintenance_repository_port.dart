@@ -17,6 +17,20 @@ abstract class MaintenanceRepositoryPort {
     DateTime? scheduledAt,
     bool? isMetricMeasurement,
   });
+  Future<void> updateWorkOrder(
+    String workOrderId, {
+    required String title,
+    String? description,
+    required String assetId,
+    required String priority,
+    String? assignedTo,
+    String? type,
+    String? maintenanceCategory,
+    String? maintenanceType,
+    DateTime? scheduledAt,
+    bool? isMetricMeasurement,
+    required String status,
+  });
   Future<void> syncOfflineActions();
   Future<void> startWorkOrder(String workOrderId);
   

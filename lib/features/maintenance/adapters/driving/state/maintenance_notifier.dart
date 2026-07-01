@@ -96,6 +96,44 @@ class MaintenanceNotifier extends ChangeNotifier {
     }
   }
 
+  Future<void> updateWorkOrder(
+    String workOrderId, {
+    required String title,
+    String? description,
+    required String assetId,
+    required String priority,
+    String? assignedTo,
+    String? type,
+    String? maintenanceCategory,
+    String? maintenanceType,
+    DateTime? scheduledAt,
+    bool? isMetricMeasurement,
+    required String status,
+  }) async {
+    try {
+      await _repository.updateWorkOrder(
+        workOrderId,
+        title: title,
+        description: description,
+        assetId: assetId,
+        priority: priority,
+        assignedTo: assignedTo,
+        type: type,
+        maintenanceCategory: maintenanceCategory,
+        maintenanceType: maintenanceType,
+        scheduledAt: scheduledAt,
+        isMetricMeasurement: isMetricMeasurement,
+        status: status,
+      );
+      // Fetch fresh to get actual IDs
+      fetchWorkOrders();
+    } catch (e) {
+      _error = 'Failed to update work order.';
+      notifyListeners();
+      rethrow;
+    }
+  }
+
   Future<void> updateWorkOrderStatus(String workOrderId, String newStatus) async {
     // Optimistic Update
     final index = _workOrders.indexWhere((w) => w.id == workOrderId);

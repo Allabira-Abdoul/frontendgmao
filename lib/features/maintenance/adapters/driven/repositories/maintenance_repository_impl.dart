@@ -95,6 +95,61 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
   }
 
   @override
+  Future<void> updateWorkOrder(
+    String workOrderId, {
+    required String title,
+    String? description,
+    required String assetId,
+    required String priority,
+    String? assignedTo,
+    String? type,
+    String? maintenanceCategory,
+    String? maintenanceType,
+    DateTime? scheduledAt,
+    bool? isMetricMeasurement,
+    required String status,
+  }) async {
+    if (kIsWeb) {
+      await _apiClient.updateWorkOrder(
+        workOrderId,
+        title: title,
+        description: description,
+        assetId: assetId,
+        priority: priority,
+        assignedTo: assignedTo,
+        type: type,
+        maintenanceCategory: maintenanceCategory,
+        maintenanceType: maintenanceType,
+        scheduledAt: scheduledAt,
+        isMetricMeasurement: isMetricMeasurement,
+        status: status,
+      );
+      return;
+    }
+
+    final action = SyncAction(
+      workOrderId: workOrderId,
+      actionType: 'UPDATE_WORK_ORDER',
+      payloadJson: jsonEncode({
+        'title': title,
+        'description': description,
+        'assetId': assetId,
+        'priority': priority,
+        'assignedTo': assignedTo,
+        'type': type,
+        'maintenanceCategory': maintenanceCategory,
+        'maintenanceType': maintenanceType,
+        'scheduledAt': scheduledAt?.toIso8601String(),
+        'isMetricMeasurement': isMetricMeasurement,
+        'status': status,
+      }),
+      createdAt: DateTime.now(),
+    );
+    await _localDb.addSyncAction(action);
+    syncOfflineActions();
+  }
+
+  @override
   Future<void> syncOfflineActions() async {
     if (kIsWeb) return;
     final actions = await _localDb.getPendingSyncActions();
@@ -116,6 +171,22 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
             maintenanceType: payload['maintenanceType'],
             scheduledAt: payload['scheduledAt'] != null ? DateTime.parse(payload['scheduledAt']) : null,
             isMetricMeasurement: payload['isMetricMeasurement'],
+          );
+        } else if (action.actionType == 'UPDATE_WORK_ORDER') {
+          final payload = jsonDecode(action.payloadJson);
+          await _apiClient.updateWorkOrder(
+            action.workOrderId,
+            title: payload['title'],
+            description: payload['description'],
+            assetId: payload['assetId'],
+            priority: payload['priority'],
+            assignedTo: payload['assignedTo'],
+            type: payload['type'],
+            maintenanceCategory: payload['maintenanceCategory'],
+            maintenanceType: payload['maintenanceType'],
+            scheduledAt: payload['scheduledAt'] != null ? DateTime.parse(payload['scheduledAt']) : null,
+            isMetricMeasurement: payload['isMetricMeasurement'],
+            status: payload['status'],
           );
         } else if (action.actionType == 'CREATE_INSPECTION') {
           final payload = jsonDecode(action.payloadJson);

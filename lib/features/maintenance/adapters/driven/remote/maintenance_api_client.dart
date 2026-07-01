@@ -141,6 +141,41 @@ class MaintenanceApiClient {
     }
   }
 
+  Future<void> updateWorkOrder(
+    String workOrderId, {
+    required String title,
+    String? description,
+    required String assetId,
+    required String priority,
+    String? assignedTo,
+    String? type,
+    String? maintenanceCategory,
+    String? maintenanceType,
+    DateTime? scheduledAt,
+    bool? isMetricMeasurement,
+    required String status,
+  }) async {
+    final response = await networkClient.put(
+      '/maintenance/work-orders/$workOrderId',
+      data: {
+        'title': title,
+        if (description != null) 'description': description,
+        'asset_id': assetId,
+        'priority': priority,
+        if (assignedTo != null) 'assigned_to': assignedTo,
+        if (type != null) 'type': type,
+        if (maintenanceCategory != null) 'maintenance_category': maintenanceCategory,
+        if (maintenanceType != null) 'maintenance_type': maintenanceType,
+        if (scheduledAt != null) 'scheduled_at': scheduledAt.toUtc().toIso8601String(),
+        if (isMetricMeasurement != null) 'is_metric_measurement': isMetricMeasurement,
+        'status': status,
+      },
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to update work order: ${response.body}');
+    }
+  }
+
   Future<void> updateWorkOrderStatus(String workOrderId, String status) async {
     final response = await networkClient.put(
       '/maintenance/work-orders/$workOrderId',

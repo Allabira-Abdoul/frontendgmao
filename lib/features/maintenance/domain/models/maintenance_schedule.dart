@@ -43,15 +43,15 @@ class MaintenanceSchedule {
       intervalMonths: json['interval_months'] as int?,
       intervalHours: (json['interval_hours'] as num?)?.toDouble(),
       nextScheduledDate: json['next_scheduled_date'] != null
-          ? DateTime.parse(json['next_scheduled_date'] as String)
+          ? DateTime.parse(json['next_scheduled_date'] as String).toLocal()
           : null,
       nextScheduledUsage: (json['next_scheduled_usage'] as num?)?.toDouble(),
       maintenanceCategory: json['maintenance_category'] as String,
       maintenanceType: json['maintenance_type'] as String,
       isActive: json['is_active'] as bool? ?? true,
       requireCounterReading: json['require_counter_reading'] as bool? ?? false,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
+      createdAt: DateTime.parse(json['created_at'] as String).toLocal(),
+      updatedAt: DateTime.parse(json['updated_at'] as String).toLocal(),
     );
   }
 }

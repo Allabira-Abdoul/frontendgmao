@@ -518,9 +518,19 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
           isMetricMeasurement: _isMetricMeasurement,
         );
       } else {
-        await widget.notifier.updateWorkOrderStatus(
+        await widget.notifier.updateWorkOrder(
           widget.workOrder!.id,
-          _status,
+          title: _title,
+          description: _description.isNotEmpty ? _description : null,
+          assetId: _assetId,
+          priority: _priority,
+          assignedTo: _assignedTo.isNotEmpty ? _assignedTo : null,
+          type: _type,
+          maintenanceCategory: _type == 'INSPECTION' ? null : _maintenanceCategory,
+          maintenanceType: _type == 'INSPECTION' ? null : _maintenanceType,
+          scheduledAt: _scheduledAt,
+          isMetricMeasurement: _isMetricMeasurement,
+          status: _status,
         );
       }
       if (mounted) Navigator.pop(context);
