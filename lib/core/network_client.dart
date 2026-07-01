@@ -37,6 +37,11 @@ class _AuthInterceptorClient extends http.BaseClient {
         final success = await _attemptTokenRefresh(refreshToken);
         if (success) {
           final newToken = await secureStorage.getAccessToken();
+          if (request is http.MultipartRequest) {
+            // Cannot clone a finalized MultipartRequest.
+            // Return the 401 response. The UI will catch it and the user can simply retry the action manually.
+            return response;
+          }
           final retryRequest = _cloneRequest(request, newToken);
           response = await _inner.send(retryRequest);
         } else {
@@ -136,5 +141,14 @@ class NetworkClient {
   Future<http.Response> delete(String path) async {
     final url = Uri.parse('$baseUrl$path');
     return await _client.delete(url);
+  }
+
+  Future<http.StreamedResponse> sendMultipart(http.MultipartRequest request) async {
+    request.url.replace(scheme: Uri.parse(baseUrl).scheme, host: Uri.parse(baseUrl).host, port: Uri.parse(baseUrl).port);
+    final url = Uri.parse('$baseUrl${request.url.path}');
+    final newRequest = http.MultipartRequest(request.method, url)
+      ..fields.addAll(request.fields)
+      ..files.addAll(request.files);
+    return await _client.send(newRequest);
   }
 }

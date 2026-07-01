@@ -89,7 +89,7 @@ GoRouter createRouter(AuthNotifier authNotifier) {
         routes: [
           GoRoute(
             path: '/dashboard',
-            builder: (context, state) => const Center(child: Text('Dashboard (Pending Phase 3)')),
+            builder: (context, state) => const DashboardScreen(),
           ),
           GoRoute(
             path: '/assets',

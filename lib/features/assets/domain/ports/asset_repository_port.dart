@@ -14,6 +14,7 @@ abstract class AssetRepositoryPort {
     required String category,
     required String description,
     List<Map<String, dynamic>> partRequirements = const [],
+    List<Map<String, dynamic>> maintenanceRules = const [],
   });
 
   Future<EquipmentModel> updateEquipmentModel(
@@ -22,6 +23,7 @@ abstract class AssetRepositoryPort {
     String? category,
     String? description,
     List<Map<String, dynamic>>? partRequirements,
+    List<Map<String, dynamic>>? maintenanceRules,
   });
 
   Future<PartModel> createPartModel({

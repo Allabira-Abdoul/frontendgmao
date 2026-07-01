@@ -6,6 +6,7 @@ import '../adapters/driving/state/maintenance_notifier.dart';
 import '../../assets/adapters/driving/state/asset_notifier.dart';
 import '../../users/adapters/driving/state/user_notifier.dart';
 import 'calendar_view.dart';
+import '../domain/models/defect_alert.dart';
 
 class WorkOrdersScreen extends StatefulWidget {
   const WorkOrdersScreen({super.key});
@@ -24,6 +25,7 @@ class _WorkOrdersScreenState extends State<WorkOrdersScreen> {
     _notifier = GetIt.I<MaintenanceNotifier>();
     _notifier.addListener(_onStateChanged);
     _notifier.fetchWorkOrders();
+    _notifier.fetchDefectAlerts();
   }
 
   @override
@@ -43,7 +45,7 @@ class _WorkOrdersScreenState extends State<WorkOrdersScreen> {
         title: const Text('Maintenance & Work Orders'),
         actions: [
           ToggleButtons(
-            isSelected: [_viewIndex == 0, _viewIndex == 1],
+            isSelected: [_viewIndex == 0, _viewIndex == 1, _viewIndex == 2],
             onPressed: (index) {
               setState(() {
                 _viewIndex = index;
@@ -52,6 +54,7 @@ class _WorkOrdersScreenState extends State<WorkOrdersScreen> {
             children: const [
               Tooltip(message: 'Kanban View', child: Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Icon(Icons.view_kanban))),
               Tooltip(message: 'Calendar View', child: Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Icon(Icons.calendar_month))),
+              Tooltip(message: 'Defect Alerts', child: Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Icon(Icons.warning, color: Colors.orange))),
             ],
           ),
           const SizedBox(width: 16),
@@ -71,11 +74,15 @@ class _WorkOrdersScreenState extends State<WorkOrdersScreen> {
           ? const Center(child: CircularProgressIndicator())
           : LayoutBuilder(
               builder: (context, constraints) {
+                if (_viewIndex == 2) {
+                  return _buildDefectAlertsView();
+                }
                 // If width is > 800, render Desktop UI, else Mobile List
                 if (constraints.maxWidth > 800) {
                   if (_viewIndex == 1) {
                     return CalendarView(
                       workOrders: _notifier.workOrders,
+                      schedules: _notifier.allSchedules,
                       onWorkOrderTapped: (wo) => _showWorkOrderFormDialog(context, order: wo),
                     );
                   }
@@ -308,7 +315,132 @@ class _WorkOrdersScreenState extends State<WorkOrdersScreen> {
   void _showWorkOrderFormDialog(BuildContext context, {WorkOrder? order}) {
     showDialog(
       context: context,
-      builder: (ctx) => _WorkOrderFormDialog(notifier: _notifier, workOrder: order),
+      barrierDismissible: false,
+      builder: (context) => _WorkOrderFormDialog(notifier: _notifier, workOrder: order),
+    );
+  }
+
+  // --- Defect Alerts View ---
+  Widget _buildDefectAlertsView() {
+    final alerts = _notifier.defectAlerts;
+    if (alerts.isEmpty) {
+      return const Center(child: Text('No defect alerts found.'));
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: alerts.length,
+      itemBuilder: (context, index) {
+        final alert = alerts[index];
+        return Card(
+          elevation: 2,
+          margin: const EdgeInsets.only(bottom: 16),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (alert.imageUrl.isNotEmpty)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.network(
+                      alert.imageUrl,
+                      width: 150,
+                      height: 100,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          width: 150,
+                          height: 100,
+                          color: Colors.grey.shade200,
+                          child: const Icon(Icons.broken_image, color: Colors.grey),
+                        );
+                      },
+                    ),
+                  )
+                else
+                  Container(
+                    width: 150,
+                    height: 100,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade200,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(Icons.image_not_supported, color: Colors.grey),
+                  ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(alert.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                          Chip(
+                            label: Text(alert.status, style: const TextStyle(fontSize: 12, color: Colors.white)),
+                            backgroundColor: alert.status == 'PENDING' ? Colors.orange : (alert.status == 'APPROVED' ? Colors.green : Colors.red),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text('Asset: ${alert.assetName}', style: const TextStyle(fontWeight: FontWeight.w500)),
+                      Text('Reported By: ${alert.reportedByName} at ${alert.createdAt.toString().substring(0, 16)}'),
+                      const SizedBox(height: 8),
+                      Text(alert.description),
+                      const SizedBox(height: 16),
+                      if (alert.status == 'PENDING')
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            TextButton.icon(
+                              onPressed: () => _reviewDefect(alert.id, 'REJECTED'),
+                              icon: const Icon(Icons.close, color: Colors.red),
+                              label: const Text('Reject', style: TextStyle(color: Colors.red)),
+                            ),
+                            const SizedBox(width: 8),
+                            ElevatedButton.icon(
+                              onPressed: () => _reviewDefect(alert.id, 'APPROVED'),
+                              icon: const Icon(Icons.check),
+                              label: const Text('Approve -> Work Order'),
+                              style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _reviewDefect(String id, String status) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        String notes = '';
+        return AlertDialog(
+          title: Text(status == 'APPROVED' ? 'Approve Defect' : 'Reject Defect'),
+          content: TextField(
+            decoration: const InputDecoration(labelText: 'Review Notes (Optional)'),
+            onChanged: (v) => notes = v,
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context);
+                _notifier.reviewDefectAlert(id, status, reviewNotes: notes.isNotEmpty ? notes : null);
+              },
+              child: const Text('Confirm'),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -431,10 +563,11 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
                   listenable: _assetNotifier,
                   builder: (context, _) {
                     return DropdownButtonFormField<String>(
+                      isExpanded: true,
                       value: _assetId.isNotEmpty ? _assetId : null,
                       decoration: const InputDecoration(labelText: 'Asset'),
                       items: _assetNotifier.equipmentInstances.map((e) {
-                        return DropdownMenuItem(value: e.id, child: Text('${e.code} - ${e.equipmentModel?.name ?? 'Unknown'}'));
+                        return DropdownMenuItem(value: e.id, child: Text('${e.code} - ${e.equipmentModel?.name ?? 'Unknown'}', overflow: TextOverflow.ellipsis));
                       }).toList(),
                       onChanged: (v) => setState(() => _assetId = v!),
                       onSaved: (v) => _assetId = v!,
@@ -447,12 +580,13 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
                   listenable: _userNotifier,
                   builder: (context, _) {
                     return DropdownButtonFormField<String>(
+                      isExpanded: true,
                       value: _assignedTo.isNotEmpty ? _assignedTo : null,
                       decoration: const InputDecoration(labelText: 'Assigned To'),
                       items: [
                         const DropdownMenuItem(value: null, child: Text('None')),
                         ..._userNotifier.users.map((u) {
-                          return DropdownMenuItem(value: u.id, child: Text(u.fullName));
+                          return DropdownMenuItem(value: u.id, child: Text(u.fullName, overflow: TextOverflow.ellipsis));
                         }),
                       ],
                       onChanged: (v) => setState(() => _assignedTo = v ?? ''),
@@ -465,11 +599,12 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
                   children: [
                     Expanded(
                       child: DropdownButtonFormField<String>(
+                        isExpanded: true,
                         value: _type,
                         decoration: const InputDecoration(labelText: 'Type'),
                         items: const [
-                          DropdownMenuItem(value: 'INTERVENTION', child: Text('Intervention')),
-                          DropdownMenuItem(value: 'INSPECTION', child: Text('Inspection')),
+                          DropdownMenuItem(value: 'INTERVENTION', child: Text('Intervention', overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(value: 'INSPECTION', child: Text('Inspection', overflow: TextOverflow.ellipsis)),
                         ],
                         onChanged: (v) => setState(() => _type = v!),
                         onSaved: (v) => _type = v!,
@@ -479,11 +614,12 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           value: _maintenanceCategory,
                           decoration: const InputDecoration(labelText: 'Category'),
                           items: const [
-                            DropdownMenuItem(value: 'CORRECTIVE', child: Text('Corrective')),
-                            DropdownMenuItem(value: 'PREVENTIVE', child: Text('Preventive')),
+                            DropdownMenuItem(value: 'CORRECTIVE', child: Text('Corrective', overflow: TextOverflow.ellipsis)),
+                            DropdownMenuItem(value: 'PREVENTIVE', child: Text('Preventive', overflow: TextOverflow.ellipsis)),
                           ],
                           onChanged: (v) => setState(() => _maintenanceCategory = v!),
                           onSaved: (v) => _maintenanceCategory = v!,
@@ -495,6 +631,7 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
                 if (_type != 'INSPECTION') ...[
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     value: _maintenanceType,
                     decoration: const InputDecoration(labelText: 'Maintenance Type'),
                     items: const [
@@ -546,6 +683,7 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
                   children: [
                     Expanded(
                       child: DropdownButtonFormField<String>(
+                        isExpanded: true,
                         value: _priority,
                         decoration: const InputDecoration(labelText: 'Priority'),
                         items: const [

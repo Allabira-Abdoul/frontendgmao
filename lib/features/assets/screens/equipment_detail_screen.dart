@@ -7,6 +7,10 @@ import '../adapters/driving/state/asset_notifier.dart';
 import '../domain/models/equipment_instance.dart';
 import '../domain/models/part_instance.dart';
 import 'widgets/consume_part_dialog.dart';
+import '../../maintenance/adapters/driving/state/maintenance_notifier.dart';
+import '../../maintenance/domain/models/maintenance_schedule.dart';
+import '../../maintenance/domain/models/counter_reading.dart';
+import '../../maintenance/screens/widgets/report_defect_dialog.dart';
 
 class EquipmentDetailScreen extends StatefulWidget {
   final String equipmentId;
@@ -23,12 +27,14 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
   bool _isLoading = true;
   String? _error;
   late final TabController _tabController;
+  late final MaintenanceNotifier _maintenanceNotifier;
 
   @override
   void initState() {
     super.initState();
     _notifier = GetIt.I<AssetNotifier>();
-    _tabController = TabController(length: 3, vsync: this);
+    _maintenanceNotifier = GetIt.I<MaintenanceNotifier>();
+    _tabController = TabController(length: 5, vsync: this);
     _loadData();
   }
 
@@ -42,6 +48,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
       if (_notifier.partModels.isEmpty || _notifier.suppliers.isEmpty) {
         await _notifier.fetchAll();
       }
+      await _maintenanceNotifier.fetchAssetSchedulesAndReadings(widget.equipmentId);
       
       if (mounted) {
         setState(() {
@@ -104,6 +111,8 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
             Tab(text: 'Overview'),
             Tab(text: 'Installed Parts'),
             Tab(text: 'Supplier'),
+            Tab(text: 'Schedules'),
+            Tab(text: 'Readings'),
           ],
         ),
       ),
@@ -115,8 +124,24 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
             _buildOverviewTab(theme),
             _buildPartsTab(theme),
             _buildSuppliersTab(theme),
+            _buildSchedulesTab(theme),
+            _buildReadingsTab(theme),
           ],
         ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          showDialog(
+            context: context,
+            builder: (context) => ReportDefectDialog(
+              assetId: _equipment!.id,
+              assetName: '${_equipment!.equipmentModel?.name} - ${_equipment!.code}',
+            ),
+          );
+        },
+        icon: const Icon(Icons.warning),
+        label: const Text('Report Defect'),
+        backgroundColor: Colors.redAccent,
       ),
     );
   }
@@ -291,7 +316,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
 
   void _showLocationEditDialog() {
     String selectedLocation = _equipment!.location;
-    final locations = ['DLA', 'NSI', 'CDG', 'ORY', 'LHR', 'JFK', 'DXB'];
+    final locations = ['DLA', 'NSI', 'GOU', 'MVR', 'NGE', 'BPC', 'BTA'];
     showDialog(
       context: context,
       builder: (context) {
@@ -325,6 +350,226 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
             ],
           );
         });
+      },
+    );
+  }
+
+  Widget _buildSchedulesTab(ThemeData theme) {
+    return ListenableBuilder(
+      listenable: _maintenanceNotifier,
+      builder: (context, _) {
+        final schedules = _maintenanceNotifier.assetSchedules;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                ElevatedButton.icon(
+                  onPressed: () => _showAddScheduleDialog(),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Add Schedule'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            if (schedules.isEmpty)
+              const Expanded(child: Center(child: Text('No maintenance schedules found.')))
+            else
+              Expanded(
+                child: ListView.builder(
+                  itemCount: schedules.length,
+                  itemBuilder: (context, index) {
+                    final sch = schedules[index];
+                    return Card(
+                      child: ListTile(
+                        title: Text(sch.title),
+                        subtitle: Text('Frequency: ${sch.frequency} | Category: ${sch.maintenanceCategory} | Type: ${sch.maintenanceType}'),
+                        trailing: Icon(sch.isActive ? Icons.check_circle : Icons.cancel, color: sch.isActive ? Colors.green : Colors.red),
+                      ),
+                    );
+                  },
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildReadingsTab(ThemeData theme) {
+    return ListenableBuilder(
+      listenable: _maintenanceNotifier,
+      builder: (context, _) {
+        final readings = _maintenanceNotifier.assetReadings;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                ElevatedButton.icon(
+                  onPressed: () => _showAddReadingDialog(),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Log Reading'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            if (readings.isEmpty)
+              const Expanded(child: Center(child: Text('No counter readings found.')))
+            else
+              Expanded(
+                child: ListView.builder(
+                  itemCount: readings.length,
+                  itemBuilder: (context, index) {
+                    final r = readings[index];
+                    return Card(
+                      child: ListTile(
+                        title: Text('${r.value} ${r.unit}'),
+                        subtitle: Text('Recorded at: ${DateFormat('yyyy-MM-dd HH:mm').format(r.recordedAt.toLocal())}'),
+                      ),
+                    );
+                  },
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _showAddScheduleDialog() {
+    final formKey = GlobalKey<FormState>();
+    String title = '';
+    String description = '';
+    String frequency = 'DAILY';
+    String maintenanceCategory = 'PREVENTIVE';
+    String maintenanceType = 'SYSTEMATIC';
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Add Maintenance Schedule'),
+          content: Form(
+            key: formKey,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextFormField(
+                    decoration: const InputDecoration(labelText: 'Title'),
+                    validator: (v) => v!.isEmpty ? 'Required' : null,
+                    onSaved: (v) => title = v!,
+                  ),
+                  TextFormField(
+                    decoration: const InputDecoration(labelText: 'Description (Optional)'),
+                    onSaved: (v) => description = v ?? '',
+                  ),
+                  DropdownButtonFormField<String>(
+                    value: frequency,
+                    decoration: const InputDecoration(labelText: 'Frequency'),
+                    items: ['ONCE', 'DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY', 'USAGE_BASED']
+                        .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                        .toList(),
+                    onChanged: (v) => frequency = v!,
+                  ),
+                  DropdownButtonFormField<String>(
+                    value: maintenanceCategory,
+                    decoration: const InputDecoration(labelText: 'Category'),
+                    items: ['PREVENTIVE', 'CORRECTIVE', 'PREDICTIVE']
+                        .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                        .toList(),
+                    onChanged: (v) => maintenanceCategory = v!,
+                  ),
+                  DropdownButtonFormField<String>(
+                    value: maintenanceType,
+                    decoration: const InputDecoration(labelText: 'Type'),
+                    items: ['SYSTEMATIC', 'CONDITIONAL', 'CURATIVE', 'PALLIATIVE']
+                        .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                        .toList(),
+                    onChanged: (v) => maintenanceType = v!,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            ElevatedButton(
+              onPressed: () async {
+                if (!formKey.currentState!.validate()) return;
+                formKey.currentState!.save();
+                Navigator.pop(context);
+                setState(() => _isLoading = true);
+                await _maintenanceNotifier.createSchedule({
+                  'asset_id': widget.equipmentId,
+                  'title': title,
+                  'description': description,
+                  'frequency': frequency,
+                  'maintenance_category': maintenanceCategory,
+                  'maintenance_type': maintenanceType,
+                });
+                if (mounted) setState(() => _isLoading = false);
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _showAddReadingDialog() {
+    final formKey = GlobalKey<FormState>();
+    double value = 0;
+    String unit = 'HOURS';
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Log Counter Reading'),
+          content: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  decoration: const InputDecoration(labelText: 'Value'),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  validator: (v) => v!.isEmpty || double.tryParse(v) == null ? 'Invalid value' : null,
+                  onSaved: (v) => value = double.parse(v!),
+                ),
+                TextFormField(
+                  initialValue: unit,
+                  decoration: const InputDecoration(labelText: 'Unit (e.g. HOURS, CYCLES)'),
+                  validator: (v) => v!.isEmpty ? 'Required' : null,
+                  onSaved: (v) => unit = v!,
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            ElevatedButton(
+              onPressed: () async {
+                if (!formKey.currentState!.validate()) return;
+                formKey.currentState!.save();
+                Navigator.pop(context);
+                setState(() => _isLoading = true);
+                await _maintenanceNotifier.createReading({
+                  'asset_id': widget.equipmentId,
+                  'value': value,
+                  'unit': unit,
+                });
+                if (mounted) setState(() => _isLoading = false);
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        );
       },
     );
   }

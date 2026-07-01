@@ -484,7 +484,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
     _email = widget.user?.email ?? '';
     _status = widget.user?.status ?? 'ACTIVE';
     _roleId = widget.user?.role?.id;
-    _teamId = widget.user?.team?.id;
+    _teamId = widget.user?.team?.id ?? '';
     
     if (_roleId == null && widget.notifier.compactRoles.isNotEmpty) {
       _roleId = widget.notifier.compactRoles.first.id;
@@ -578,7 +578,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                 value: _teamId,
                 decoration: const InputDecoration(labelText: 'Team (Optional)'),
                 items: [
-                  const DropdownMenuItem(value: null, child: Text('No Team')),
+                  const DropdownMenuItem(value: '', child: Text('No Team')),
                   ...widget.notifier.compactTeams.map((t) => DropdownMenuItem(value: t.id, child: Text(t.name))),
                 ],
                 onChanged: (v) => setState(() => _teamId = v),

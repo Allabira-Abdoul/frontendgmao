@@ -24,6 +24,10 @@ class AssetsScreen extends StatefulWidget {
 class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderStateMixin {
   late final AssetNotifier _notifier;
   late final TabController _tabController;
+  
+  String _instanceSearchQuery = '';
+  String _modelSearchQuery = '';
+  String _supplierSearchQuery = '';
 
   @override
   void initState() {
@@ -102,8 +106,20 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
+              SizedBox(
+                width: 300,
+                child: TextField(
+                  decoration: InputDecoration(
+                    hintText: 'Search instances...',
+                    prefixIcon: const Icon(Icons.search),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                  ),
+                  onChanged: (v) => setState(() => _instanceSearchQuery = v),
+                ),
+              ),
               ElevatedButton.icon(
                 onPressed: () => _showEquipmentInstanceForm(),
                 icon: const Icon(Icons.add, size: 18),
@@ -127,7 +143,15 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
               DataColumn(label: Text('Location')),
               DataColumn(label: Text('Actions')),
             ],
-            rows: _notifier.equipmentInstances.map((inst) {
+            rows: _notifier.equipmentInstances.where((inst) {
+              if (_instanceSearchQuery.isEmpty) return true;
+              final q = _instanceSearchQuery.toLowerCase();
+              return inst.code.toLowerCase().contains(q) ||
+                  (inst.equipmentModel?.name.toLowerCase().contains(q) ?? false) ||
+                  (inst.equipmentModel?.category.toLowerCase().contains(q) ?? false) ||
+                  inst.status.toLowerCase().contains(q) ||
+                  inst.location.toLowerCase().contains(q);
+            }).map((inst) {
               return DataRow(
                 cells: [
                   DataCell(Text(inst.code, style: const TextStyle(fontWeight: FontWeight.bold))),
@@ -158,19 +182,35 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              ElevatedButton.icon(
-                onPressed: () => _showModelForm(),
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text('Add Model'),
+              SizedBox(
+                width: 300,
+                child: TextField(
+                  decoration: InputDecoration(
+                    hintText: 'Search models...',
+                    prefixIcon: const Icon(Icons.search),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                  ),
+                  onChanged: (v) => setState(() => _modelSearchQuery = v),
+                ),
               ),
-              const SizedBox(width: 8),
-              ElevatedButton.icon(
-                onPressed: _exportModelsCsv,
-                icon: const Icon(Icons.download, size: 18),
-                label: const Text('Export Models CSV'),
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white),
+              Row(
+                children: [
+                  ElevatedButton.icon(
+                    onPressed: () => _showModelForm(),
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text('Add Model'),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton.icon(
+                    onPressed: _exportModelsCsv,
+                    icon: const Icon(Icons.download, size: 18),
+                    label: const Text('Export Models CSV'),
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white),
+                  ),
+                ],
               ),
             ],
           ),
@@ -207,7 +247,13 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
                             DataColumn(label: Text('Description')),
                             DataColumn(label: Text('Actions')),
                           ],
-                          rows: _notifier.equipmentModels.map((m) {
+                          rows: _notifier.equipmentModels.where((m) {
+                            if (_modelSearchQuery.isEmpty) return true;
+                            final q = _modelSearchQuery.toLowerCase();
+                            return m.name.toLowerCase().contains(q) ||
+                                m.category.toLowerCase().contains(q) ||
+                                m.description.toLowerCase().contains(q);
+                          }).map((m) {
                             return DataRow(
                               cells: [
                                 DataCell(Text(m.name, style: const TextStyle(fontWeight: FontWeight.bold))),
@@ -250,6 +296,7 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
                                               initialCategory: m.category,
                                               initialDescription: m.description,
                                               initialPartRequirements: m.partRequirements.map((r) => {'part_model_id': r.partModelId, 'quantity': r.quantity}).toList(),
+                                              initialMaintenanceRules: m.maintenanceRules.map((r) => {'rule_name': r.ruleName, 'interval_months': r.intervalMonths, 'interval_hours': r.intervalHours}).toList(),
                                             ),
                                           );
                                         },
@@ -297,7 +344,12 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
                             DataColumn(label: Text('Spare Qty')),
                             DataColumn(label: Text('Actions')),
                           ],
-                          rows: _notifier.partModels.map((m) {
+                          rows: _notifier.partModels.where((m) {
+                            if (_modelSearchQuery.isEmpty) return true;
+                            final q = _modelSearchQuery.toLowerCase();
+                            return m.name.toLowerCase().contains(q) ||
+                                m.category.toLowerCase().contains(q);
+                          }).map((m) {
                             return DataRow(
                               cells: [
                                 DataCell(Text(m.name, style: const TextStyle(fontWeight: FontWeight.bold))),
@@ -444,8 +496,20 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
+              SizedBox(
+                width: 300,
+                child: TextField(
+                  decoration: InputDecoration(
+                    hintText: 'Search suppliers...',
+                    prefixIcon: const Icon(Icons.search),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                  ),
+                  onChanged: (v) => setState(() => _supplierSearchQuery = v),
+                ),
+              ),
               ElevatedButton.icon(
                 onPressed: () {
                   showDialog(
@@ -471,7 +535,12 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
               DataColumn(label: Text('Contact Info')),
               DataColumn(label: Text('Actions')),
             ],
-            rows: _notifier.suppliers.map((supplier) {
+            rows: _notifier.suppliers.where((supplier) {
+              if (_supplierSearchQuery.isEmpty) return true;
+              final q = _supplierSearchQuery.toLowerCase();
+              return supplier.name.toLowerCase().contains(q) ||
+                  supplier.contactInfo.toLowerCase().contains(q);
+            }).map((supplier) {
               return DataRow(
                 cells: [
                   DataCell(Text(supplier.name, style: const TextStyle(fontWeight: FontWeight.bold))),
@@ -680,6 +749,7 @@ class _ModelFormDialog extends StatefulWidget {
   final String? initialDescription;
   final int? initialSpareQty;
   final List<Map<String, dynamic>>? initialPartRequirements;
+  final List<Map<String, dynamic>>? initialMaintenanceRules;
 
   const _ModelFormDialog({
     required this.notifier,
@@ -690,6 +760,7 @@ class _ModelFormDialog extends StatefulWidget {
     this.initialDescription,
     this.initialSpareQty,
     this.initialPartRequirements,
+    this.initialMaintenanceRules,
   });
 
   @override
@@ -707,6 +778,7 @@ class _ModelFormDialogState extends State<_ModelFormDialog> {
   
   // List of required parts for equipment model
   late List<Map<String, dynamic>> _partRequirements;
+  late List<Map<String, dynamic>> _maintenanceRules;
 
   @override
   void initState() {
@@ -718,6 +790,9 @@ class _ModelFormDialogState extends State<_ModelFormDialog> {
     _spareQty = widget.initialSpareQty ?? 0;
     _partRequirements = widget.initialPartRequirements != null 
         ? List<Map<String, dynamic>>.from(widget.initialPartRequirements!.map((e) => Map<String, dynamic>.from(e))) 
+        : [];
+    _maintenanceRules = widget.initialMaintenanceRules != null
+        ? List<Map<String, dynamic>>.from(widget.initialMaintenanceRules!.map((e) => Map<String, dynamic>.from(e)))
         : [];
   }
 
@@ -735,6 +810,7 @@ class _ModelFormDialogState extends State<_ModelFormDialog> {
             category: _category,
             description: _description,
             partRequirements: _partRequirements,
+            maintenanceRules: _maintenanceRules,
           );
         } else {
           await widget.notifier.createEquipmentModel(
@@ -742,6 +818,7 @@ class _ModelFormDialogState extends State<_ModelFormDialog> {
             category: _category,
             description: _description,
             partRequirements: _partRequirements,
+            maintenanceRules: _maintenanceRules,
           );
         }
       } else {
@@ -856,6 +933,66 @@ class _ModelFormDialogState extends State<_ModelFormDialog> {
                   onPressed: () => setState(() => _partRequirements.add({'part_model_id': null, 'quantity': 1})),
                   icon: const Icon(Icons.add),
                   label: const Text('Add Part Requirement'),
+                ),
+                const SizedBox(height: 16),
+                const Text('Maintenance Rules', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                ..._maintenanceRules.asMap().entries.map((entry) {
+                  int idx = entry.key;
+                  Map<String, dynamic> rule = entry.value;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8.0),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: TextFormField(
+                            initialValue: rule['rule_name'],
+                            decoration: const InputDecoration(labelText: 'Rule Name', isDense: true),
+                            onChanged: (v) => _maintenanceRules[idx]['rule_name'] = v,
+                            validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          flex: 1,
+                          child: TextFormField(
+                            initialValue: rule['interval_months']?.toString() ?? '',
+                            decoration: const InputDecoration(labelText: 'Months', isDense: true),
+                            keyboardType: TextInputType.number,
+                            onChanged: (v) {
+                              final val = int.tryParse(v);
+                              if (val != null) _maintenanceRules[idx]['interval_months'] = val;
+                              else _maintenanceRules[idx].remove('interval_months');
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          flex: 1,
+                          child: TextFormField(
+                            initialValue: rule['interval_hours']?.toString() ?? '',
+                            decoration: const InputDecoration(labelText: 'Hours', isDense: true),
+                            keyboardType: TextInputType.number,
+                            onChanged: (v) {
+                              final val = double.tryParse(v);
+                              if (val != null) _maintenanceRules[idx]['interval_hours'] = val;
+                              else _maintenanceRules[idx].remove('interval_hours');
+                            },
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.remove_circle, color: Colors.red),
+                          onPressed: () => setState(() => _maintenanceRules.removeAt(idx)),
+                        )
+                      ],
+                    ),
+                  );
+                }),
+                TextButton.icon(
+                  onPressed: () => setState(() => _maintenanceRules.add({'rule_name': '', 'interval_months': null, 'interval_hours': null})),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Add Maintenance Rule'),
                 ),
               ],
               if (_modelType == 'PART')

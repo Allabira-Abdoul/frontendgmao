@@ -61,12 +61,14 @@ class AssetNotifier extends ChangeNotifier {
     required String category,
     required String description,
     List<Map<String, dynamic>> partRequirements = const [],
+    List<Map<String, dynamic>> maintenanceRules = const [],
   }) async {
     final newModel = await _repository.createEquipmentModel(
       name: name,
       category: category,
       description: description,
       partRequirements: partRequirements,
+      maintenanceRules: maintenanceRules,
     );
     _equipmentModels = [newModel, ..._equipmentModels];
     notifyListeners();
@@ -78,6 +80,7 @@ class AssetNotifier extends ChangeNotifier {
     String? category,
     String? description,
     List<Map<String, dynamic>>? partRequirements,
+    List<Map<String, dynamic>>? maintenanceRules,
   }) async {
     final updatedModel = await _repository.updateEquipmentModel(
       id,
@@ -85,6 +88,7 @@ class AssetNotifier extends ChangeNotifier {
       category: category,
       description: description,
       partRequirements: partRequirements,
+      maintenanceRules: maintenanceRules,
     );
     final idx = _equipmentModels.indexWhere((m) => m.id == id);
     if (idx != -1) {

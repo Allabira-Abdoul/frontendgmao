@@ -3,7 +3,10 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:connectivity_plus/connectivity_plus.dart';
 
 import '../../../domain/models/work_order.dart';
+import '../../../domain/models/maintenance_schedule.dart';
+import '../../../domain/models/counter_reading.dart';
 import '../../../domain/models/sync_action.dart';
+import '../../../domain/models/defect_alert.dart';
 import '../../../domain/ports/maintenance_repository_port.dart';
 import '../remote/maintenance_api_client.dart';
 import '../persistence/maintenance_local_db.dart';
@@ -273,5 +276,55 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
     );
     await _localDb.addSyncAction(action);
     syncOfflineActions();
+  }
+
+  @override
+  Future<List<MaintenanceSchedule>> getAssetSchedules(String assetId) async {
+    return await _apiClient.getAssetSchedules(assetId);
+  }
+
+  @override
+  Future<List<MaintenanceSchedule>> getAllSchedules() async {
+    final list = await _apiClient.getAllSchedules();
+    return list.map((json) => MaintenanceSchedule.fromJson(json)).toList();
+  }
+
+  @override
+  Future<void> createSchedule(Map<String, dynamic> data) async {
+    if (kIsWeb) {
+      await _apiClient.createSchedule(data);
+      return;
+    }
+    // For now, offline sync is skipped for schedules. Just call directly.
+    await _apiClient.createSchedule(data);
+  }
+
+  @override
+  Future<List<CounterReading>> getAssetReadings(String assetId) async {
+    return await _apiClient.getAssetReadings(assetId);
+  }
+
+  @override
+  Future<void> createReading(Map<String, dynamic> data) async {
+    if (kIsWeb) {
+      await _apiClient.createReading(data);
+      return;
+    }
+    await _apiClient.createReading(data);
+  }
+
+  @override
+  Future<void> createDefectAlert(String assetId, String title, String description, List<int> imageBytes, String filename) async {
+    await _apiClient.createDefectAlert(assetId, title, description, imageBytes, filename);
+  }
+
+  @override
+  Future<List<DefectAlert>> getAllDefectAlerts() async {
+    return await _apiClient.getAllDefectAlerts();
+  }
+
+  @override
+  Future<void> reviewDefectAlert(String id, String status, {String? reviewNotes}) async {
+    await _apiClient.reviewDefectAlert(id, status, reviewNotes: reviewNotes);
   }
 }

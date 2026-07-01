@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../domain/models/work_order.dart';
+import '../domain/models/maintenance_schedule.dart';
 
 class CalendarView extends StatefulWidget {
   final List<WorkOrder> workOrders;
+  final List<MaintenanceSchedule> schedules;
   final Function(WorkOrder) onWorkOrderTapped;
 
   const CalendarView({
     super.key,
     required this.workOrders,
+    required this.schedules,
     required this.onWorkOrderTapped,
   });
 
@@ -101,12 +104,13 @@ class _CalendarViewState extends State<CalendarView> {
                 final day = index - weekdayOffset + 1;
                 final date = DateTime(_currentMonth.year, _currentMonth.month, day);
                 final dayOrders = _getOrdersForDate(date);
+                final daySchedules = _getSchedulesForDate(date);
                 
                 final isToday = date.year == DateTime.now().year &&
                                 date.month == DateTime.now().month &&
                                 date.day == DateTime.now().day;
 
-                return _buildDayCell(date, dayOrders, isToday);
+                return _buildDayCell(date, dayOrders, daySchedules, isToday);
               },
             ),
           ),
@@ -132,11 +136,11 @@ class _CalendarViewState extends State<CalendarView> {
     );
   }
 
-  Widget _buildDayCell(DateTime date, List<WorkOrder> orders, bool isToday) {
+  Widget _buildDayCell(DateTime date, List<WorkOrder> orders, List<MaintenanceSchedule> schedules, bool isToday) {
     return InkWell(
       onTap: () {
-        if (orders.isNotEmpty) {
-          _showOrdersDialog(date, orders);
+        if (orders.isNotEmpty || schedules.isNotEmpty) {
+          _showOrdersDialog(date, orders, schedules);
         }
       },
       child: Container(
@@ -168,27 +172,43 @@ class _CalendarViewState extends State<CalendarView> {
               ),
             ),
             const SizedBox(height: 4),
-            if (orders.isNotEmpty)
+            if (orders.isNotEmpty || schedules.isNotEmpty)
               Expanded(
-                child: ListView.builder(
-                  itemCount: orders.length,
-                  itemBuilder: (context, index) {
-                    final wo = orders[index];
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 2),
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: wo.priority == 'CRITICAL' ? Colors.red : (wo.priority == 'HIGH' ? Colors.orange : Colors.blueGrey),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        wo.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 10),
-                      ),
-                    );
-                  },
+                child: ListView(
+                  children: [
+                    ...orders.map((wo) {
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 2),
+                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: wo.priority == 'CRITICAL' ? Colors.red : (wo.priority == 'HIGH' ? Colors.orange : Colors.blueGrey),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          wo.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 10),
+                        ),
+                      );
+                    }),
+                    ...schedules.map((sch) {
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 2),
+                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.green,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          '[Sched] ${sch.title}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 10),
+                        ),
+                      );
+                    }),
+                  ],
                 ),
               ),
           ],
@@ -206,7 +226,16 @@ class _CalendarViewState extends State<CalendarView> {
     }).toList();
   }
 
-  void _showOrdersDialog(DateTime date, List<WorkOrder> orders) {
+  List<MaintenanceSchedule> _getSchedulesForDate(DateTime date) {
+    return widget.schedules.where((sch) {
+      if (sch.nextScheduledDate == null) return false;
+      return sch.nextScheduledDate!.year == date.year &&
+             sch.nextScheduledDate!.month == date.month &&
+             sch.nextScheduledDate!.day == date.day;
+    }).toList();
+  }
+
+  void _showOrdersDialog(DateTime date, List<WorkOrder> orders, List<MaintenanceSchedule> schedules) {
     showDialog(
       context: context,
       builder: (context) {
@@ -214,12 +243,14 @@ class _CalendarViewState extends State<CalendarView> {
           title: Text('Scheduled on ${DateFormat('MMM d, yyyy').format(date)}'),
           content: SizedBox(
             width: 400,
-            child: ListView.builder(
+            child: ListView(
               shrinkWrap: true,
-              itemCount: orders.length,
-              itemBuilder: (context, index) {
-                final wo = orders[index];
-                return Card(
+              children: [
+                if (orders.isNotEmpty) const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8.0),
+                  child: Text('Work Orders', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                ),
+                ...orders.map((wo) => Card(
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
                     title: Text(wo.title, style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -230,8 +261,20 @@ class _CalendarViewState extends State<CalendarView> {
                       widget.onWorkOrderTapped(wo);
                     },
                   ),
-                );
-              },
+                )),
+                if (schedules.isNotEmpty) const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8.0),
+                  child: Text('Maintenance Schedules', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                ),
+                ...schedules.map((sch) => Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    title: Text(sch.title, style: const TextStyle(fontWeight: FontWeight.bold)),
+                    subtitle: Text('Frequency: ${sch.frequency}\nType: ${sch.maintenanceType}'),
+                    trailing: const Icon(Icons.event),
+                  ),
+                )),
+              ],
             ),
           ),
           actions: [

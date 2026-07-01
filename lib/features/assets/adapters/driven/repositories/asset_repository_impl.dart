@@ -24,12 +24,14 @@ class AssetRepositoryImpl implements AssetRepositoryPort {
     required String category,
     required String description,
     List<Map<String, dynamic>> partRequirements = const [],
+    List<Map<String, dynamic>> maintenanceRules = const [],
   }) {
     return apiClient.createEquipmentModel(
       name: name,
       category: category,
       description: description,
       partRequirements: partRequirements,
+      maintenanceRules: maintenanceRules,
     );
   }
 
@@ -40,6 +42,7 @@ class AssetRepositoryImpl implements AssetRepositoryPort {
     String? category,
     String? description,
     List<Map<String, dynamic>>? partRequirements,
+    List<Map<String, dynamic>>? maintenanceRules,
   }) {
     return apiClient.updateEquipmentModel(
       id,
@@ -47,6 +50,7 @@ class AssetRepositoryImpl implements AssetRepositoryPort {
       category: category,
       description: description,
       partRequirements: partRequirements,
+      maintenanceRules: maintenanceRules,
     );
   }
 

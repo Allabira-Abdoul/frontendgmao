@@ -99,6 +99,7 @@ class AssetApiClient {
     required String category,
     required String description,
     List<Map<String, dynamic>> partRequirements = const [],
+    List<Map<String, dynamic>> maintenanceRules = const [],
   }) async {
     final response = await networkClient.post(
       '/asset/models/equipment',
@@ -107,6 +108,7 @@ class AssetApiClient {
         'category': category,
         'description': description,
         'part_requirements': partRequirements,
+        'maintenance_rules': maintenanceRules,
       },
     );
     if (response.statusCode == 201) {
@@ -274,6 +276,7 @@ class AssetApiClient {
     String? category,
     String? description,
     List<Map<String, dynamic>>? partRequirements,
+    List<Map<String, dynamic>>? maintenanceRules,
   }) async {
     final response = await networkClient.put(
       '/asset/models/equipment/$id',
@@ -282,6 +285,7 @@ class AssetApiClient {
         if (category != null) 'category': category,
         if (description != null) 'description': description,
         if (partRequirements != null) 'part_requirements': partRequirements,
+        if (maintenanceRules != null) 'maintenance_rules': maintenanceRules,
       },
     );
     if (response.statusCode == 200) {

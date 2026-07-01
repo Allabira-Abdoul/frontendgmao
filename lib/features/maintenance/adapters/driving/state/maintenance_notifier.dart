@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 import '../../../domain/models/work_order.dart';
+import '../../../domain/models/maintenance_schedule.dart';
+import '../../../domain/models/counter_reading.dart';
+import '../../../domain/models/defect_alert.dart';
 import '../../../domain/ports/maintenance_repository_port.dart';
 
 class MaintenanceNotifier extends ChangeNotifier {
@@ -8,10 +11,18 @@ class MaintenanceNotifier extends ChangeNotifier {
   MaintenanceNotifier(this._repository);
 
   List<WorkOrder> _workOrders = [];
+  List<MaintenanceSchedule> _assetSchedules = [];
+  List<CounterReading> _assetReadings = [];
+  List<MaintenanceSchedule> _allSchedules = [];
+  List<DefectAlert> _defectAlerts = [];
   bool _isLoading = false;
   String? _error;
 
   List<WorkOrder> get workOrders => _workOrders;
+  List<MaintenanceSchedule> get assetSchedules => _assetSchedules;
+  List<CounterReading> get assetReadings => _assetReadings;
+  List<MaintenanceSchedule> get allSchedules => _allSchedules;
+  List<DefectAlert> get defectAlerts => _defectAlerts;
   bool get isLoading => _isLoading;
   String? get error => _error;
 
@@ -22,6 +33,8 @@ class MaintenanceNotifier extends ChangeNotifier {
 
     try {
       _workOrders = await _repository.getWorkOrders();
+      _allSchedules = await _repository.getAllSchedules();
+      _defectAlerts = await _repository.getAllDefectAlerts();
     } catch (e) {
       _error = e.toString();
     } finally {
@@ -175,4 +188,99 @@ class MaintenanceNotifier extends ChangeNotifier {
     }
   }
 
+  Future<void> fetchAssetSchedulesAndReadings(String assetId) async {
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final results = await Future.wait([
+        _repository.getAssetSchedules(assetId),
+        _repository.getAssetReadings(assetId),
+      ]);
+      _assetSchedules = results[0] as List<MaintenanceSchedule>;
+      _assetReadings = results[1] as List<CounterReading>;
+    } catch (e) {
+      _error = e.toString();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> createSchedule(Map<String, dynamic> data) async {
+    try {
+      await _repository.createSchedule(data);
+      if (data.containsKey('asset_id')) {
+        await fetchAssetSchedulesAndReadings(data['asset_id']);
+      }
+    } catch (e) {
+      _error = 'Failed to create schedule: $e';
+      notifyListeners();
+    }
+  }
+
+  Future<void> createReading(Map<String, dynamic> data) async {
+    try {
+      await _repository.createReading(data);
+      if (data.containsKey('asset_id')) {
+        await fetchAssetSchedulesAndReadings(data['asset_id']);
+      }
+    } catch (e) {
+      _error = 'Failed to log reading: $e';
+      notifyListeners();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Defect Alerts
+  // ---------------------------------------------------------------------------
+
+  Future<void> fetchDefectAlerts() async {
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+    try {
+      _defectAlerts = await _repository.getAllDefectAlerts();
+    } catch (e) {
+      _error = e.toString();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> createDefectAlert(String assetId, String title, String description, List<int> imageBytes, String filename) async {
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+    try {
+      await _repository.createDefectAlert(assetId, title, description, imageBytes, filename);
+      await fetchDefectAlerts();
+    } catch (e) {
+      _error = e.toString();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> reviewDefectAlert(String id, String status, {String? reviewNotes}) async {
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+    try {
+      await _repository.reviewDefectAlert(id, status, reviewNotes: reviewNotes);
+      await fetchDefectAlerts();
+      // Also fetch work orders because an approved alert creates a WO
+      if (status == 'APPROVED') {
+        _workOrders = await _repository.getWorkOrders();
+      }
+    } catch (e) {
+      _error = e.toString();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
 }

@@ -26,14 +26,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _workOrderNotifier = GetIt.I<WorkOrderNotifier>();
     _notifier.addListener(_onChanged);
     _workOrderNotifier.addListener(_onChanged);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_notifier.state == DashboardState.initial) {
-        _notifier.fetchDashboardData();
-      }
-      if (_workOrderNotifier.state == WorkOrderState.initial) {
-        _workOrderNotifier.fetchWorkOrders();
-      }
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   if (_notifier.state == DashboardState.initial) {
+    //     _notifier.fetchDashboardData();
+    //   }
+    //   if (_workOrderNotifier.state == WorkOrderState.initial) {
+    //     _workOrderNotifier.fetchWorkOrders();
+    //   }
+    // });
   }
 
   void _onChanged() {
@@ -53,30 +53,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     
     return Scaffold(
       appBar: isDesktop ? _buildDesktopTopBar() : null,
-      body: ListenableBuilder(
-        listenable: _notifier,
-        builder: (context, _) {
-          if (_notifier.state == DashboardState.loading) {
-            return const Center(child: CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryGreen),
-            ));
-          }
-
-          if (_notifier.state == DashboardState.error) {
-            return ErrorRetryWidget(
-              message: _notifier.errorMessage ?? 'Failed to load dashboard data.',
-              onRetry: () => _notifier.fetchDashboardData(),
-              icon: Icons.dashboard_outlined,
-            );
-          }
-
-          if (isDesktop) {
-            return _buildDesktopDashboard(context);
-          } else {
-            return _buildMobileDashboard(context);
-          }
-        },
-      ),
+      body: isDesktop ? _buildDesktopDashboard(context) : _buildMobileDashboard(context),
     );
   }
 
@@ -147,19 +124,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               Expanded(
                 child: _buildKpiCard(
-                  title: 'CPU UTILIZATION',
-                  value: '45.2%',
-                  subtext: '2.1%',
+                  title: 'SYSTEM AVAILABILITY',
+                  value: '99.8%',
+                  subtext: 'Target 99.9%',
+                  subtextColor: Colors.grey,
+                  icon: Icons.check_circle_outline,
+                  iconColor: AppTheme.statusOnline,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: _buildKpiCard(
+                  title: 'MEAN TIME BETWEEN FAILURES',
+                  value: '450h',
+                  subtext: '↑ 12h',
                   subtextColor: AppTheme.statusOnline,
-                  icon: Icons.memory,
-                  iconColor: Colors.grey,
+                  icon: Icons.update,
+                  iconColor: AppTheme.primaryGreenDark,
                 ),
               ),
               const SizedBox(width: 16),
               Expanded(
                 child: _buildKpiCard(
                   title: 'MEAN TIME TO REPAIR',
-                  value: '120.5m',
+                  value: '3.5h',
                   subtext: '8.4%',
                   subtextColor: AppTheme.statusWarning,
                   icon: Icons.timer,
@@ -251,57 +239,51 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Column(
                   children: [
                     // Alerts
-                    ListenableBuilder(
-                      listenable: _workOrderNotifier,
-                      builder: (context, _) {
-                        final workOrders = _workOrderNotifier.workOrders;
-                        final alerts = workOrders.where((wo) => 
-                            (wo.priority == 'CRITICAL' && wo.status != 'COMPLETED') || 
-                            (wo.maintenanceCategory == 'PREVENTIVE' && wo.status == 'PENDING')
-                        ).take(5).toList();
-
-                        return Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(20.0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(20.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Row(
-                                      children: [
-                                        const Icon(Icons.warning_amber_rounded, color: AppTheme.statusCritical),
-                                        const SizedBox(width: 8),
-                                        Text('Pending Alerts', style: theme.textTheme.titleLarge),
-                                      ],
-                                    ),
-                                    if (alerts.isNotEmpty)
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                        decoration: BoxDecoration(color: AppTheme.statusCritical, borderRadius: BorderRadius.circular(12)),
-                                        child: Text('${alerts.length} NEW', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
-                                      ),
+                                    const Icon(Icons.warning_amber_rounded, color: AppTheme.statusCritical),
+                                    const SizedBox(width: 8),
+                                    Text('Pending Alerts', style: Theme.of(context).textTheme.titleLarge),
                                   ],
                                 ),
-                                const SizedBox(height: 16),
-                                if (alerts.isEmpty)
-                                  const Text('No critical anomalies or preventive maintenance due.', style: TextStyle(color: Colors.grey))
-                                else
-                                  ...alerts.map((alert) => Padding(
-                                    padding: const EdgeInsets.only(bottom: 12.0),
-                                    child: _buildAlertItem(
-                                      'WO-${alert.id.split('-').first.toUpperCase()}', 
-                                      alert.title, 
-                                      'Asset: ${alert.asset.name}', 
-                                      alert.priority == 'CRITICAL' ? 'ANOMALY/URGENT' : 'PREVENTIVE DUE'
-                                    ),
-                                  )).toList(),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(color: AppTheme.statusCritical, borderRadius: BorderRadius.circular(12)),
+                                  child: const Text('2 NEW', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                                ),
                               ],
                             ),
-                          ),
-                        );
-                      }
+                            const SizedBox(height: 16),
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12.0),
+                              child: _buildAlertItem(
+                                'WO-9A2B', 
+                                'Hydraulic Pressure Drop Detected', 
+                                'Asset: Conveyor Motor A', 
+                                'ANOMALY/URGENT'
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12.0),
+                              child: _buildAlertItem(
+                                'WO-4F1C', 
+                                'Scheduled Lubrication', 
+                                'Asset: Packaging Unit B', 
+                                'PREVENTIVE DUE'
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 24),
                     
@@ -675,28 +657,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(height: 24),
           
           // My Tasks from WorkOrderNotifier
-          ListenableBuilder(
-            listenable: _workOrderNotifier,
-            builder: (context, _) {
-              final tasks = _workOrderNotifier.workOrders;
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text('My Tasks', style: Theme.of(context).textTheme.titleLarge),
-                        Text('${tasks.length} Pending', style: const TextStyle(color: Colors.grey)),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    ...tasks.take(3).map((order) => _buildMobileTaskCard(order)),
+                    Text('My Tasks', style: Theme.of(context).textTheme.titleLarge),
+                    const Text('2 Pending', style: TextStyle(color: Colors.grey)),
                   ],
                 ),
-              );
-            }
+                const SizedBox(height: 16),
+                _buildStaticMobileTaskCard('WO-9A2B', 'IN_PROGRESS', 'Hydraulic Pressure Drop Detected', 'Conveyor Motor A'),
+                _buildStaticMobileTaskCard('WO-4F1C', 'PENDING', 'Scheduled Lubrication', 'Packaging Unit B'),
+              ],
+            ),
           ),
           
           const SizedBox(height: 24),
@@ -728,13 +705,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
   
-  Widget _buildMobileTaskCard(WorkOrder order) {
+  Widget _buildStaticMobileTaskCard(String id, String status, String title, String assetName) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Container(
         decoration: BoxDecoration(
           border: Border(left: BorderSide(
-            color: order.status == 'IN_PROGRESS' ? AppTheme.primaryGreen : (order.status == 'PENDING' ? AppTheme.statusCritical : AppTheme.statusOnline),
+            color: status == 'IN_PROGRESS' ? AppTheme.primaryGreen : (status == 'PENDING' ? AppTheme.statusCritical : AppTheme.statusOnline),
             width: 4,
           )),
         ),
@@ -747,25 +724,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
               children: [
                 Flexible(
                   child: Text(
-                    'WO-${order.id.split('-').first.toUpperCase()}',
+                    id,
                     style: const TextStyle(color: Colors.grey, fontSize: 12),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 const SizedBox(width: 8),
-                if (order.status == 'IN_PROGRESS')
+                if (status == 'IN_PROGRESS')
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(color: AppTheme.primaryGreen, borderRadius: BorderRadius.circular(4)),
                     child: const Text('IN PROGRESS', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
                   )
-                else if (order.status == 'PENDING')
+                else if (status == 'PENDING')
                   const Icon(Icons.error_outline, color: AppTheme.statusCritical, size: 16)
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              order.title,
+              title,
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
               overflow: TextOverflow.ellipsis,
               maxLines: 2,
@@ -777,7 +754,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
-                    'Asset: ${order.asset.name}',
+                    'Asset: $assetName',
                     style: const TextStyle(color: Colors.grey, fontSize: 12),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -788,7 +765,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                if (order.status == 'IN_PROGRESS')
+                if (status == 'IN_PROGRESS')
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
@@ -803,7 +780,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ],
                     ),
                   )
-                else if (order.status == 'PENDING')
+                else if (status == 'PENDING')
                   const Text('DUE NOW', style: TextStyle(color: AppTheme.statusCritical, fontWeight: FontWeight.bold, fontSize: 12))
                 else
                   const Text('COMPLETED', style: TextStyle(color: AppTheme.statusOnline, fontWeight: FontWeight.bold, fontSize: 12)),
@@ -813,12 +790,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: ElevatedButton(
                     onPressed: () {},
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: order.status == 'IN_PROGRESS' ? Colors.black : Colors.white,
-                      foregroundColor: order.status == 'IN_PROGRESS' ? Colors.white : Colors.black,
-                      side: order.status == 'IN_PROGRESS' ? BorderSide.none : const BorderSide(color: Colors.grey),
+                      backgroundColor: status == 'IN_PROGRESS' ? Colors.black : Colors.white,
+                      foregroundColor: status == 'IN_PROGRESS' ? Colors.white : Colors.black,
+                      side: status == 'IN_PROGRESS' ? BorderSide.none : const BorderSide(color: Colors.grey),
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                     ),
-                    child: Text(order.status == 'IN_PROGRESS' ? 'Update' : 'Start', style: const TextStyle(fontSize: 12)),
+                    child: Text(status == 'IN_PROGRESS' ? 'Update' : 'Start', style: const TextStyle(fontSize: 12)),
                   ),
                 ),
               ],
