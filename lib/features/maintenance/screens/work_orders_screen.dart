@@ -558,7 +558,7 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
                 TextFormField(
                   initialValue: _title,
                   decoration: const InputDecoration(labelText: 'Title'),
-                  validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                  validator: (v) => v == null || v.trim().length < 2 ? 'At least 2 characters required' : null,
                   onSaved: (v) => _title = v!,
                 ),
                 const SizedBox(height: 12),
