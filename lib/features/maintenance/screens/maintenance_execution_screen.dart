@@ -48,10 +48,8 @@ class _InterventionExecutionScreenState extends State<InterventionExecutionScree
       
       // Restore executionId if already in progress
       if (_workOrder!.status == 'IN_PROGRESS' && _executionId == null) {
-        if (_workOrder!.type == 'INTERVENTION' && _workOrder!.interventions.isNotEmpty) {
+        if (_workOrder!.interventions.isNotEmpty) {
           _executionId = _workOrder!.interventions.last['id'];
-        } else if (_workOrder!.type == 'INSPECTION' && _workOrder!.inspections.isNotEmpty) {
-          _executionId = _workOrder!.inspections.last['id'];
         }
       }
     }
@@ -104,7 +102,6 @@ class _InterventionExecutionScreenState extends State<InterventionExecutionScree
     // If it's IN_PROGRESS but we have no executionId, treat it as not started so user can create one
     final isStarted = _workOrder!.status == 'IN_PROGRESS' && _executionId != null;
     final isDone = _workOrder!.status == 'COMPLETED';
-    final isInspection = _workOrder!.type == 'INSPECTION';
 
     return Scaffold(
       appBar: AppBar(
@@ -136,7 +133,6 @@ class _InterventionExecutionScreenState extends State<InterventionExecutionScree
             Text('Asset: ${_workOrder!.assetName}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             Text('Description: ${_workOrder!.description}', style: const TextStyle(fontSize: 16)),
-            Text('Type: ${_workOrder!.type}', style: const TextStyle(fontSize: 16)),
             const SizedBox(height: 24),
 
             if (!isStarted && !isDone)
@@ -155,70 +151,37 @@ class _InterventionExecutionScreenState extends State<InterventionExecutionScree
                 },
                 child: _isStarting 
                   ? const CircularProgressIndicator(color: Colors.white)
-                  : Text('START ${isInspection ? "INSPECTION" : "INTERVENTION"}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
+                  : const Text('START INTERVENTION', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
               ),
 
             if (isStarted) ...[
               const Divider(),
-              Text('${isInspection ? "Inspection" : "Intervention"} Details', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              const Text('Intervention Details', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
               const SizedBox(height: 16),
-              
-              if (isInspection) ...[
                 TextFormField(
-                  controller: _observationsController,
-                  maxLines: 3,
+                  controller: _descriptionController,
+                  maxLines: 4,
                   decoration: const InputDecoration(
-                    labelText: 'Observations',
+                    labelText: 'Work Description / Notes',
                     border: OutlineInputBorder(),
                   ),
                 ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _usageHoursController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                    labelText: 'Meter Reading (Usage Hours)',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.timer),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                SwitchListTile(
-                  title: const Text('Requires Attention / Anomaly Detected', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
-                  value: _requiresAttention,
-                  activeColor: Colors.red,
-                  onChanged: (val) {
-                    setState(() {
-                      _requiresAttention = val;
-                    });
-                  },
-                ),
-                if (_requiresAttention) ...[
-                  const SizedBox(height: 8),
+                if (_workOrder!.isMetricMeasurement) ...[
+                  const SizedBox(height: 16),
                   TextFormField(
-                    controller: _attentionReasonController,
-                    maxLines: 3,
+                    controller: _getController('metric'),
+                    keyboardType: TextInputType.number,
                     decoration: const InputDecoration(
-                      labelText: 'Anomaly Details / Reason',
+                      labelText: 'Measurement Value (Optional)',
                       border: OutlineInputBorder(),
                     ),
                   ),
                 ],
-              ] else ...[
-                TextFormField(
-                  controller: _descriptionController,
-                  maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'Intervention Description / Notes',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
                 const SizedBox(height: 24),
                 const Text('Measurements', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 16),
                 _buildMeasurementForm('Tread Depth', 'mm'),
                 _buildMeasurementForm('Pressure', 'PSI'),
-              ],
 
               const SizedBox(height: 32),
               ElevatedButton(
@@ -232,38 +195,29 @@ class _InterventionExecutionScreenState extends State<InterventionExecutionScree
                     return;
                   }
 
-                  if (isInspection) {
-                    final data = <String, dynamic>{};
-                    if (_observationsController.text.isNotEmpty) data['observations'] = _observationsController.text;
-                    if (_usageHoursController.text.isNotEmpty) data['usage_hours_recorded'] = double.tryParse(_usageHoursController.text);
-                    data['requires_attention'] = _requiresAttention;
-                    if (_attentionReasonController.text.isNotEmpty) data['attention_reason'] = _attentionReasonController.text;
-                    _notifier.completeInspection(_workOrder!.id, _executionId!, data);
-                  } else {
-                    final List<Map<String, dynamic>> measurements = [];
-                    if (_controllers['Tread Depth']?.text.isNotEmpty == true) {
-                      measurements.add({
-                        'metric_name': 'Tread Depth',
-                        'value': double.tryParse(_controllers['Tread Depth']!.text) ?? 0.0,
-                        'unit': 'mm',
-                        'is_threshold_breached': false,
-                      });
-                    }
-                    if (_controllers['Pressure']?.text.isNotEmpty == true) {
-                      measurements.add({
-                        'metric_name': 'Pressure',
-                        'value': double.tryParse(_controllers['Pressure']!.text) ?? 0.0,
-                        'unit': 'PSI',
-                        'is_threshold_breached': false,
-                      });
-                    }
-
-                    final data = {
-                      'description': _descriptionController.text.isNotEmpty ? _descriptionController.text : 'Completed intervention',
-                      'measurements': measurements,
-                    };
-                    _notifier.completeIntervention(_workOrder!.id, _executionId!, data);
+                  final List<Map<String, dynamic>> measurements = [];
+                  if (_controllers['Tread Depth']?.text.isNotEmpty == true) {
+                    measurements.add({
+                      'metric_name': 'Tread Depth',
+                      'value': double.tryParse(_controllers['Tread Depth']!.text) ?? 0.0,
+                      'unit': 'mm',
+                      'is_threshold_breached': false,
+                    });
                   }
+                  if (_controllers['Pressure']?.text.isNotEmpty == true) {
+                    measurements.add({
+                      'metric_name': 'Pressure',
+                      'value': double.tryParse(_controllers['Pressure']!.text) ?? 0.0,
+                      'unit': 'PSI',
+                      'is_threshold_breached': false,
+                    });
+                  }
+
+                  final data = {
+                    'description': _descriptionController.text.isNotEmpty ? _descriptionController.text : 'Completed intervention',
+                    'measurements': measurements,
+                  };
+                  _notifier.completeIntervention(_workOrder!.id, _executionId!, data);
                 },
                 child: const Text('SUBMIT & COMPLETE', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
               ),

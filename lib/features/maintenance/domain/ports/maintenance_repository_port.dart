@@ -11,10 +11,10 @@ abstract class MaintenanceRepositoryPort {
     required String assetId,
     required String priority,
     String? assignedTo,
-    String? type,
     String? maintenanceCategory,
     String? maintenanceType,
-    DateTime? scheduledAt,
+    DateTime? scheduledStartDate,
+    DateTime? scheduledEndDate,
     bool? isMetricMeasurement,
   });
   Future<void> updateWorkOrder(
@@ -24,10 +24,10 @@ abstract class MaintenanceRepositoryPort {
     required String assetId,
     required String priority,
     String? assignedTo,
-    String? type,
     String? maintenanceCategory,
     String? maintenanceType,
-    DateTime? scheduledAt,
+    DateTime? scheduledStartDate,
+    DateTime? scheduledEndDate,
     bool? isMetricMeasurement,
     required String status,
   });
@@ -39,10 +39,10 @@ abstract class MaintenanceRepositoryPort {
   Future<void> updateIntervention(String workOrderId, String interventionId, Map<String, dynamic> data);
   Future<void> endIntervention(String workOrderId, String interventionId);
 
-  Future<String> createInspection(String workOrderId, Map<String, dynamic> data);
-  Future<void> startInspection(String workOrderId, String inspectionId);
-  Future<void> updateInspection(String workOrderId, String inspectionId, Map<String, dynamic> data);
-  Future<void> endInspection(String workOrderId, String inspectionId);
+  Future<String> createInspection(Map<String, dynamic> data);
+  Future<void> startInspection(String inspectionId);
+  Future<void> updateInspection(String inspectionId, Map<String, dynamic> data);
+  Future<void> endInspection(String inspectionId);
 
   Future<void> updateWorkOrderStatus(String workOrderId, String status);
 

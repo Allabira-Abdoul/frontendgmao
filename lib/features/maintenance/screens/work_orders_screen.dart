@@ -288,7 +288,7 @@ class _WorkOrdersScreenState extends State<WorkOrdersScreen> {
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
-                    wo.type,
+                    wo.priority,
                     style: const TextStyle(color: Colors.blue, fontSize: 10, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -463,7 +463,6 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
   late String _priority;
   late String _assignedTo;
   late String _status;
-  late String _type;
   late String _maintenanceCategory;
   late String _maintenanceType;
   DateTime? _scheduledAt;
@@ -491,10 +490,9 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
     _priority = widget.workOrder?.priority ?? 'MEDIUM';
     _assignedTo = widget.workOrder?.assignedToId ?? '';
     _status = widget.workOrder?.status ?? 'PENDING';
-    _type = widget.workOrder?.type ?? 'INTERVENTION';
     _maintenanceCategory = widget.workOrder?.maintenanceCategory ?? 'CORRECTIVE';
     _maintenanceType = widget.workOrder?.maintenanceType ?? 'CURATIVE';
-    _scheduledAt = widget.workOrder?.scheduledAt;
+    _scheduledAt = widget.workOrder?.scheduledStartDate;
     _isMetricMeasurement = widget.workOrder?.isMetricMeasurement ?? false;
   }
 
@@ -511,10 +509,10 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
           assetId: _assetId,
           priority: _priority,
           assignedTo: _assignedTo.isNotEmpty ? _assignedTo : null,
-          type: _type,
-          maintenanceCategory: _type == 'INSPECTION' ? null : _maintenanceCategory,
-          maintenanceType: _type == 'INSPECTION' ? null : _maintenanceType,
-          scheduledAt: _scheduledAt,
+          maintenanceCategory: _maintenanceCategory,
+          maintenanceType: _maintenanceType,
+          scheduledStartDate: _scheduledAt,
+          scheduledEndDate: _scheduledAt?.add(const Duration(hours: 1)),
           isMetricMeasurement: _isMetricMeasurement,
         );
       } else {
@@ -525,10 +523,10 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
           assetId: _assetId,
           priority: _priority,
           assignedTo: _assignedTo.isNotEmpty ? _assignedTo : null,
-          type: _type,
-          maintenanceCategory: _type == 'INSPECTION' ? null : _maintenanceCategory,
-          maintenanceType: _type == 'INSPECTION' ? null : _maintenanceType,
-          scheduledAt: _scheduledAt,
+          maintenanceCategory: _maintenanceCategory,
+          maintenanceType: _maintenanceType,
+          scheduledStartDate: _scheduledAt,
+          scheduledEndDate: _scheduledAt?.add(const Duration(hours: 1)),
           isMetricMeasurement: _isMetricMeasurement,
           status: _status,
         );
@@ -610,50 +608,34 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         isExpanded: true,
-                        value: _type,
-                        decoration: const InputDecoration(labelText: 'Type'),
+                        value: _maintenanceCategory,
+                        decoration: const InputDecoration(labelText: 'Category'),
                         items: const [
-                          DropdownMenuItem(value: 'INTERVENTION', child: Text('Intervention', overflow: TextOverflow.ellipsis)),
-                          DropdownMenuItem(value: 'INSPECTION', child: Text('Inspection', overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(value: 'CORRECTIVE', child: Text('Correctif', overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(value: 'PREVENTIVE', child: Text('Préventif', overflow: TextOverflow.ellipsis)),
                         ],
-                        onChanged: (v) => setState(() => _type = v!),
-                        onSaved: (v) => _type = v!,
+                        onChanged: (v) => setState(() => _maintenanceCategory = v!),
+                        onSaved: (v) => _maintenanceCategory = v!,
                       ),
                     ),
-                    if (_type != 'INSPECTION') ...[
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: DropdownButtonFormField<String>(
-                          isExpanded: true,
-                          value: _maintenanceCategory,
-                          decoration: const InputDecoration(labelText: 'Category'),
-                          items: const [
-                            DropdownMenuItem(value: 'CORRECTIVE', child: Text('Correctif', overflow: TextOverflow.ellipsis)),
-                            DropdownMenuItem(value: 'PREVENTIVE', child: Text('Préventif', overflow: TextOverflow.ellipsis)),
-                          ],
-                          onChanged: (v) => setState(() => _maintenanceCategory = v!),
-                          onSaved: (v) => _maintenanceCategory = v!,
-                        ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        isExpanded: true,
+                        value: _maintenanceType,
+                        decoration: const InputDecoration(labelText: 'Maintenance Type'),
+                        items: const [
+                          DropdownMenuItem(value: 'PALLIATIVE', child: Text('Palliative')),
+                          DropdownMenuItem(value: 'CURATIVE', child: Text('Curatif')),
+                          DropdownMenuItem(value: 'SYSTEMATIC', child: Text('Systématique')),
+                          DropdownMenuItem(value: 'CONDITIONAL', child: Text('Conditionnel')),
+                        ],
+                        onChanged: (v) => setState(() => _maintenanceType = v!),
+                        onSaved: (v) => _maintenanceType = v!,
                       ),
-                    ],
+                    ),
                   ],
                 ),
-                if (_type != 'INSPECTION') ...[
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<String>(
-                    isExpanded: true,
-                    value: _maintenanceType,
-                    decoration: const InputDecoration(labelText: 'Maintenance Type'),
-                    items: const [
-                      DropdownMenuItem(value: 'PALLIATIVE', child: Text('Palliative')),
-                      DropdownMenuItem(value: 'CURATIVE', child: Text('Curatif')),
-                      DropdownMenuItem(value: 'SYSTEMATIC', child: Text('Systématique')),
-                      DropdownMenuItem(value: 'CONDITIONAL', child: Text('Conditionnel')),
-                    ],
-                    onChanged: (v) => setState(() => _maintenanceType = v!),
-                    onSaved: (v) => _maintenanceType = v!,
-                  ),
-                ],
                 const SizedBox(height: 12),
                 Row(
                   children: [

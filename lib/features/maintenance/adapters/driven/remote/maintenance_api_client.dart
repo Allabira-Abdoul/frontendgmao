@@ -26,10 +26,10 @@ class MaintenanceApiClient {
     required String assetId,
     required String priority,
     String? assignedTo,
-    String? type,
     String? maintenanceCategory,
     String? maintenanceType,
-    DateTime? scheduledAt,
+    DateTime? scheduledStartDate,
+    DateTime? scheduledEndDate,
     bool? isMetricMeasurement,
   }) async {
     final response = await networkClient.post(
@@ -40,10 +40,10 @@ class MaintenanceApiClient {
         'asset_id': assetId,
         'priority': priority,
         if (assignedTo != null) 'assigned_to': assignedTo,
-        if (type != null) 'type': type,
         if (maintenanceCategory != null) 'maintenance_category': maintenanceCategory,
         if (maintenanceType != null) 'maintenance_type': maintenanceType,
-        if (scheduledAt != null) 'scheduled_at': scheduledAt.toUtc().toIso8601String(),
+        if (scheduledStartDate != null) 'scheduled_start_date': scheduledStartDate.toUtc().toIso8601String(),
+        if (scheduledEndDate != null) 'scheduled_end_date': scheduledEndDate.toUtc().toIso8601String(),
         if (isMetricMeasurement != null) 'is_metric_measurement': isMetricMeasurement,
       },
     );
@@ -101,9 +101,9 @@ class MaintenanceApiClient {
     }
   }
 
-  Future<String> createInspection(String workOrderId, Map<String, dynamic> data) async {
+  Future<String> createInspection(Map<String, dynamic> data) async {
     final response = await networkClient.post(
-      '/maintenance/work-orders/$workOrderId/inspections',
+      '/maintenance/inspections',
       data: data,
     );
     if (response.statusCode != 200 && response.statusCode != 201) {
@@ -113,18 +113,18 @@ class MaintenanceApiClient {
     return body['id'];
   }
 
-  Future<void> startInspection(String workOrderId, String inspectionId) async {
+  Future<void> startInspection(String inspectionId) async {
     final response = await networkClient.post(
-      '/maintenance/work-orders/$workOrderId/inspections/$inspectionId/start',
+      '/maintenance/inspections/$inspectionId/start',
     );
     if (response.statusCode != 200) {
       throw Exception('Failed to start inspection: ${response.body}');
     }
   }
 
-  Future<void> updateInspection(String workOrderId, String inspectionId, Map<String, dynamic> data) async {
+  Future<void> updateInspection(String inspectionId, Map<String, dynamic> data) async {
     final response = await networkClient.put(
-      '/maintenance/work-orders/$workOrderId/inspections/$inspectionId',
+      '/maintenance/inspections/$inspectionId',
       data: data,
     );
     if (response.statusCode != 200) {
@@ -132,9 +132,9 @@ class MaintenanceApiClient {
     }
   }
 
-  Future<void> endInspection(String workOrderId, String inspectionId) async {
+  Future<void> endInspection(String inspectionId) async {
     final response = await networkClient.post(
-      '/maintenance/work-orders/$workOrderId/inspections/$inspectionId/end',
+      '/maintenance/inspections/$inspectionId/end',
     );
     if (response.statusCode != 200) {
       throw Exception('Failed to end inspection: ${response.body}');
@@ -148,10 +148,10 @@ class MaintenanceApiClient {
     required String assetId,
     required String priority,
     String? assignedTo,
-    String? type,
     String? maintenanceCategory,
     String? maintenanceType,
-    DateTime? scheduledAt,
+    DateTime? scheduledStartDate,
+    DateTime? scheduledEndDate,
     bool? isMetricMeasurement,
     required String status,
   }) async {
@@ -163,10 +163,10 @@ class MaintenanceApiClient {
         'asset_id': assetId,
         'priority': priority,
         if (assignedTo != null) 'assigned_to': assignedTo,
-        if (type != null) 'type': type,
         if (maintenanceCategory != null) 'maintenance_category': maintenanceCategory,
         if (maintenanceType != null) 'maintenance_type': maintenanceType,
-        if (scheduledAt != null) 'scheduled_at': scheduledAt.toUtc().toIso8601String(),
+        if (scheduledStartDate != null) 'scheduled_start_date': scheduledStartDate.toUtc().toIso8601String(),
+        if (scheduledEndDate != null) 'scheduled_end_date': scheduledEndDate.toUtc().toIso8601String(),
         if (isMetricMeasurement != null) 'is_metric_measurement': isMetricMeasurement,
         'status': status,
       },

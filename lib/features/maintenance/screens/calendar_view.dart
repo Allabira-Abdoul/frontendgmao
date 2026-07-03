@@ -219,10 +219,10 @@ class _CalendarViewState extends State<CalendarView> {
 
   List<WorkOrder> _getOrdersForDate(DateTime date) {
     return widget.workOrders.where((wo) {
-      if (wo.scheduledAt == null) return false;
-      return wo.scheduledAt!.year == date.year &&
-             wo.scheduledAt!.month == date.month &&
-             wo.scheduledAt!.day == date.day;
+      if (wo.scheduledStartDate == null) return false;
+      return wo.scheduledStartDate!.year == date.year &&
+             wo.scheduledStartDate!.month == date.month &&
+             wo.scheduledStartDate!.day == date.day;
     }).toList();
   }
 

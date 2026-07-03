@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-
+import 'dart:io';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'core/network_client.dart';
 import 'core/theme.dart';
 import 'core/routing.dart';
@@ -159,6 +160,10 @@ void setupDependencyInjection() {
 }
 
 void main() {
+  if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  }
   WidgetsFlutterBinding.ensureInitialized();
   setupDependencyInjection();
   runApp(const MyApp());

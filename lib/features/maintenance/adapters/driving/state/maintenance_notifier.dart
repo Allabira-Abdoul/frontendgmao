@@ -49,10 +49,10 @@ class MaintenanceNotifier extends ChangeNotifier {
     required String assetId,
     required String priority,
     String? assignedTo,
-    String? type,
     String? maintenanceCategory,
     String? maintenanceType,
-    DateTime? scheduledAt,
+    DateTime? scheduledStartDate,
+    DateTime? scheduledEndDate,
     bool? isMetricMeasurement,
   }) async {
     // Optimistic Update
@@ -62,12 +62,12 @@ class MaintenanceNotifier extends ChangeNotifier {
       description: description ?? '',
       assetId: assetId,
       assetName: 'Unknown Asset', // Typically we'd look this up locally
-      type: type ?? 'INTERVENTION',
       priority: priority,
       status: 'PENDING',
       maintenanceCategory: maintenanceCategory ?? 'CORRECTIVE',
       maintenanceType: maintenanceType ?? 'CURATIVE',
-      scheduledAt: scheduledAt,
+      scheduledStartDate: scheduledStartDate,
+      scheduledEndDate: scheduledEndDate,
       isMetricMeasurement: isMetricMeasurement ?? false,
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
@@ -82,10 +82,10 @@ class MaintenanceNotifier extends ChangeNotifier {
         assetId: assetId,
         priority: priority,
         assignedTo: assignedTo,
-        type: type,
         maintenanceCategory: maintenanceCategory,
         maintenanceType: maintenanceType,
-        scheduledAt: scheduledAt,
+        scheduledStartDate: scheduledStartDate,
+        scheduledEndDate: scheduledEndDate,
         isMetricMeasurement: isMetricMeasurement,
       );
       // Fetch fresh to get actual IDs
@@ -103,10 +103,10 @@ class MaintenanceNotifier extends ChangeNotifier {
     required String assetId,
     required String priority,
     String? assignedTo,
-    String? type,
     String? maintenanceCategory,
     String? maintenanceType,
-    DateTime? scheduledAt,
+    DateTime? scheduledStartDate,
+    DateTime? scheduledEndDate,
     bool? isMetricMeasurement,
     required String status,
   }) async {
@@ -118,10 +118,10 @@ class MaintenanceNotifier extends ChangeNotifier {
         assetId: assetId,
         priority: priority,
         assignedTo: assignedTo,
-        type: type,
         maintenanceCategory: maintenanceCategory,
         maintenanceType: maintenanceType,
-        scheduledAt: scheduledAt,
+        scheduledStartDate: scheduledStartDate,
+        scheduledEndDate: scheduledEndDate,
         isMetricMeasurement: isMetricMeasurement,
         status: status,
       );
@@ -165,23 +165,12 @@ class MaintenanceNotifier extends ChangeNotifier {
     try {
       await _repository.startWorkOrder(workOrderId);
       
-      final type = _workOrders[index].type;
-      
-      if (type == 'INTERVENTION') {
-        final invId = await _repository.createIntervention(workOrderId, {
-          'description': 'Started intervention',
-          'performed_by': '00000000-0000-0000-0000-000000000000', // Mock UUID
-        });
-        await _repository.startIntervention(workOrderId, invId);
-        return invId;
-      } else {
-        final insId = await _repository.createInspection(workOrderId, {
-          'observations': 'Started inspection',
-          'performed_by': '00000000-0000-0000-0000-000000000000', // Mock UUID
-        });
-        await _repository.startInspection(workOrderId, insId);
-        return insId;
-      }
+      final invId = await _repository.createIntervention(workOrderId, {
+        'description': 'Started intervention',
+        'performed_by': '00000000-0000-0000-0000-000000000000', // Mock UUID
+      });
+      await _repository.startIntervention(workOrderId, invId);
+      return invId;
     } catch (e) {
       _workOrders[index] = _workOrders[index].copyWith(status: originalStatus);
       _error = 'Failed to start work.';
@@ -204,24 +193,6 @@ class MaintenanceNotifier extends ChangeNotifier {
     } catch (e) {
       _workOrders[index] = _workOrders[index].copyWith(status: originalStatus);
       _error = 'Failed to end intervention.';
-      notifyListeners();
-    }
-  }
-
-  Future<void> completeInspection(String workOrderId, String inspectionId, Map<String, dynamic> data) async {
-    final index = _workOrders.indexWhere((w) => w.id == workOrderId);
-    if (index == -1) return;
-
-    final originalStatus = _workOrders[index].status;
-    _workOrders[index] = _workOrders[index].copyWith(status: 'COMPLETED');
-    notifyListeners();
-
-    try {
-      await _repository.updateInspection(workOrderId, inspectionId, data);
-      await _repository.endInspection(workOrderId, inspectionId);
-    } catch (e) {
-      _workOrders[index] = _workOrders[index].copyWith(status: originalStatus);
-      _error = 'Failed to end inspection.';
       notifyListeners();
     }
   }

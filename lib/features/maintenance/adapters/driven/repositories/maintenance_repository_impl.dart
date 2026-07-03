@@ -51,10 +51,10 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
     required String assetId,
     required String priority,
     String? assignedTo,
-    String? type,
     String? maintenanceCategory,
     String? maintenanceType,
-    DateTime? scheduledAt,
+    DateTime? scheduledStartDate,
+    DateTime? scheduledEndDate,
     bool? isMetricMeasurement,
   }) async {
     if (kIsWeb) {
@@ -64,10 +64,10 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
         assetId: assetId,
         priority: priority,
         assignedTo: assignedTo,
-        type: type,
         maintenanceCategory: maintenanceCategory,
         maintenanceType: maintenanceType,
-        scheduledAt: scheduledAt,
+        scheduledStartDate: scheduledStartDate,
+        scheduledEndDate: scheduledEndDate,
         isMetricMeasurement: isMetricMeasurement,
       );
       return;
@@ -82,10 +82,10 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
         'assetId': assetId,
         'priority': priority,
         'assignedTo': assignedTo,
-        'type': type,
         'maintenanceCategory': maintenanceCategory,
         'maintenanceType': maintenanceType,
-        'scheduledAt': scheduledAt?.toIso8601String(),
+        'scheduledStartDate': scheduledStartDate?.toIso8601String(),
+        'scheduledEndDate': scheduledEndDate?.toIso8601String(),
         'isMetricMeasurement': isMetricMeasurement,
       }),
       createdAt: DateTime.now(),
@@ -102,10 +102,10 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
     required String assetId,
     required String priority,
     String? assignedTo,
-    String? type,
     String? maintenanceCategory,
     String? maintenanceType,
-    DateTime? scheduledAt,
+    DateTime? scheduledStartDate,
+    DateTime? scheduledEndDate,
     bool? isMetricMeasurement,
     required String status,
   }) async {
@@ -117,10 +117,10 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
         assetId: assetId,
         priority: priority,
         assignedTo: assignedTo,
-        type: type,
         maintenanceCategory: maintenanceCategory,
         maintenanceType: maintenanceType,
-        scheduledAt: scheduledAt,
+        scheduledStartDate: scheduledStartDate,
+        scheduledEndDate: scheduledEndDate,
         isMetricMeasurement: isMetricMeasurement,
         status: status,
       );
@@ -136,10 +136,10 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
         'assetId': assetId,
         'priority': priority,
         'assignedTo': assignedTo,
-        'type': type,
         'maintenanceCategory': maintenanceCategory,
         'maintenanceType': maintenanceType,
-        'scheduledAt': scheduledAt?.toIso8601String(),
+        'scheduledStartDate': scheduledStartDate?.toIso8601String(),
+        'scheduledEndDate': scheduledEndDate?.toIso8601String(),
         'isMetricMeasurement': isMetricMeasurement,
         'status': status,
       }),
@@ -166,10 +166,10 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
             assetId: payload['assetId'],
             priority: payload['priority'],
             assignedTo: payload['assignedTo'],
-            type: payload['type'],
             maintenanceCategory: payload['maintenanceCategory'],
             maintenanceType: payload['maintenanceType'],
-            scheduledAt: payload['scheduledAt'] != null ? DateTime.parse(payload['scheduledAt']) : null,
+            scheduledStartDate: payload['scheduledStartDate'] != null ? DateTime.parse(payload['scheduledStartDate']) : null,
+            scheduledEndDate: payload['scheduledEndDate'] != null ? DateTime.parse(payload['scheduledEndDate']) : null,
             isMetricMeasurement: payload['isMetricMeasurement'],
           );
         } else if (action.actionType == 'UPDATE_WORK_ORDER') {
@@ -181,16 +181,16 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
             assetId: payload['assetId'],
             priority: payload['priority'],
             assignedTo: payload['assignedTo'],
-            type: payload['type'],
             maintenanceCategory: payload['maintenanceCategory'],
             maintenanceType: payload['maintenanceType'],
-            scheduledAt: payload['scheduledAt'] != null ? DateTime.parse(payload['scheduledAt']) : null,
+            scheduledStartDate: payload['scheduledStartDate'] != null ? DateTime.parse(payload['scheduledStartDate']) : null,
+            scheduledEndDate: payload['scheduledEndDate'] != null ? DateTime.parse(payload['scheduledEndDate']) : null,
             isMetricMeasurement: payload['isMetricMeasurement'],
             status: payload['status'],
           );
         } else if (action.actionType == 'CREATE_INSPECTION') {
           final payload = jsonDecode(action.payloadJson);
-          await _apiClient.createInspection(action.workOrderId, payload['data']);
+          await _apiClient.createInspection(payload['data']);
         } else if (action.actionType == 'UPDATE_INTERVENTION') {
           final payload = jsonDecode(action.payloadJson);
           await _apiClient.updateIntervention(action.workOrderId, payload['interventionId'], payload['data']);
@@ -199,13 +199,13 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
           await _apiClient.endIntervention(action.workOrderId, payload['interventionId']);
         } else if (action.actionType == 'START_INSPECTION') {
           final payload = jsonDecode(action.payloadJson);
-          await _apiClient.startInspection(action.workOrderId, payload['inspectionId']);
+          await _apiClient.startInspection(payload['inspectionId']);
         } else if (action.actionType == 'UPDATE_INSPECTION') {
           final payload = jsonDecode(action.payloadJson);
-          await _apiClient.updateInspection(action.workOrderId, payload['inspectionId'], payload['data']);
+          await _apiClient.updateInspection(payload['inspectionId'], payload['data']);
         } else if (action.actionType == 'END_INSPECTION') {
           final payload = jsonDecode(action.payloadJson);
-          await _apiClient.endInspection(action.workOrderId, payload['inspectionId']);
+          await _apiClient.endInspection(payload['inspectionId']);
         } else if (action.actionType == 'UPDATE_STATUS') {
           final payload = jsonDecode(action.payloadJson);
           await _apiClient.updateWorkOrderStatus(action.workOrderId, payload['status']);
@@ -281,18 +281,18 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
   }
 
   @override
-  Future<String> createInspection(String workOrderId, Map<String, dynamic> data) async {
-    return await _apiClient.createInspection(workOrderId, data);
+  Future<String> createInspection(Map<String, dynamic> data) async {
+    return await _apiClient.createInspection(data);
   }
 
   @override
-  Future<void> startInspection(String workOrderId, String inspectionId) async {
+  Future<void> startInspection(String inspectionId) async {
     if (kIsWeb) {
-      await _apiClient.startInspection(workOrderId, inspectionId);
+      await _apiClient.startInspection(inspectionId);
       return;
     }
     final action = SyncAction(
-      workOrderId: workOrderId,
+      workOrderId: 'inspection_$inspectionId', // Using inspection ID for local ref
       actionType: 'START_INSPECTION',
       payloadJson: jsonEncode({'inspectionId': inspectionId}),
       createdAt: DateTime.now(),
@@ -302,13 +302,13 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
   }
 
   @override
-  Future<void> updateInspection(String workOrderId, String inspectionId, Map<String, dynamic> data) async {
+  Future<void> updateInspection(String inspectionId, Map<String, dynamic> data) async {
     if (kIsWeb) {
-      await _apiClient.updateInspection(workOrderId, inspectionId, data);
+      await _apiClient.updateInspection(inspectionId, data);
       return;
     }
     final action = SyncAction(
-      workOrderId: workOrderId,
+      workOrderId: 'inspection_$inspectionId',
       actionType: 'UPDATE_INSPECTION',
       payloadJson: jsonEncode({'inspectionId': inspectionId, 'data': data}),
       createdAt: DateTime.now(),
@@ -318,13 +318,13 @@ class MaintenanceRepositoryImpl implements MaintenanceRepositoryPort {
   }
 
   @override
-  Future<void> endInspection(String workOrderId, String inspectionId) async {
+  Future<void> endInspection(String inspectionId) async {
     if (kIsWeb) {
-      await _apiClient.endInspection(workOrderId, inspectionId);
+      await _apiClient.endInspection(inspectionId);
       return;
     }
     final action = SyncAction(
-      workOrderId: workOrderId,
+      workOrderId: 'inspection_$inspectionId',
       actionType: 'END_INSPECTION',
       payloadJson: jsonEncode({'inspectionId': inspectionId}),
       createdAt: DateTime.now(),

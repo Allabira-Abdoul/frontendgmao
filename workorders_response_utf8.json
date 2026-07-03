@@ -1,0 +1,1068 @@
+﻿[
+    {
+        "id":  "089c36f2-ce0f-4aa6-9cf5-5039c6fea275",
+        "title":  "Automated Scheduled Task #B",
+        "description":  "This is an auto-generated work order for testing all possibilities.",
+        "asset":  {
+                      "id":  "ac62d939-87d3-4b0b-90c6-d94f38860c79",
+                      "name":  "TAPIS A BAGAGES (XH2D004)"
+                  },
+        "type":  "INSPECTION",
+        "scheduled_at":  "2026-05-24T11:45:00.346677+01:00",
+        "priority":  "HIGH",
+        "status":  "COMPLETED",
+        "maintenance_category":  "CORRECTIVE",
+        "maintenance_type":  "CURATIVE",
+        "is_metric_measurement":  true,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "created_at":  "2026-06-08T11:45:00.346677+01:00",
+        "updated_at":  "2026-06-08T11:45:00.346677+01:00"
+    },
+    {
+        "id":  "57372fa7-9481-44e5-af83-eccd2d70613d",
+        "title":  "Automated Scheduled Task #C",
+        "description":  "This is an auto-generated work order for testing all possibilities.",
+        "asset":  {
+                      "id":  "ac62d939-87d3-4b0b-90c6-d94f38860c79",
+                      "name":  "TAPIS A BAGAGES (XH2D004)"
+                  },
+        "type":  "INTERVENTION",
+        "scheduled_at":  "2026-05-27T11:45:00.346677+01:00",
+        "priority":  "LOW",
+        "status":  "COMPLETED",
+        "maintenance_category":  "CORRECTIVE",
+        "maintenance_type":  "CURATIVE",
+        "is_metric_measurement":  false,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "interventions":  [
+                              {
+                                  "id":  "f698f9c2-ce5b-4f43-87e4-b62b6f9111e5",
+                                  "work_order":  {
+                                                     "id":  "57372fa7-9481-44e5-af83-eccd2d70613d",
+                                                     "name":  "Automated Scheduled Task #C"
+                                                 },
+                                  "description":  "Completed intervention steps.",
+                                  "maintenance_category":  "CORRECTIVE",
+                                  "maintenance_type":  "CURATIVE",
+                                  "is_metric_measurement":  false,
+                                  "started_at":  "2026-05-27T12:45:00.346677+01:00",
+                                  "ended_at":  "2026-05-27T14:45:00.346677+01:00",
+                                  "performed_by":  {
+                                                       "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                                                       "name":  "Unknown User"
+                                                   },
+                                  "created_at":  "2026-06-08T11:45:00.346677+01:00",
+                                  "updated_at":  "2026-06-08T11:45:00.346677+01:00"
+                              }
+                          ],
+        "created_at":  "2026-06-08T11:45:00.346677+01:00",
+        "updated_at":  "2026-06-08T11:45:00.346677+01:00"
+    },
+    {
+        "id":  "1c543fd8-1752-4de3-958e-d95fd9c62ae3",
+        "title":  "Automated Scheduled Task #G",
+        "description":  "This is an auto-generated work order for testing all possibilities.",
+        "asset":  {
+                      "id":  "ac62d939-87d3-4b0b-90c6-d94f38860c79",
+                      "name":  "TAPIS A BAGAGES (XH2D004)"
+                  },
+        "type":  "INTERVENTION",
+        "scheduled_at":  "2026-06-18T11:45:00.346677+01:00",
+        "priority":  "CRITICAL",
+        "status":  "COMPLETED",
+        "maintenance_category":  "CORRECTIVE",
+        "maintenance_type":  "CONDITIONAL",
+        "is_metric_measurement":  true,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "interventions":  [
+                              {
+                                  "id":  "fe02a5ec-2d06-43d3-912b-a6b5a5b679c8",
+                                  "work_order":  {
+                                                     "id":  "1c543fd8-1752-4de3-958e-d95fd9c62ae3",
+                                                     "name":  "Automated Scheduled Task #G"
+                                                 },
+                                  "description":  "Completed intervention steps.",
+                                  "maintenance_category":  "CORRECTIVE",
+                                  "maintenance_type":  "CONDITIONAL",
+                                  "is_metric_measurement":  true,
+                                  "started_at":  "2026-06-18T12:45:00.346677+01:00",
+                                  "ended_at":  "2026-06-18T14:45:00.346677+01:00",
+                                  "performed_by":  {
+                                                       "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                                                       "name":  "Unknown User"
+                                                   },
+                                  "created_at":  "2026-06-08T11:45:00.346677+01:00",
+                                  "updated_at":  "2026-06-08T11:45:00.346677+01:00"
+                              }
+                          ],
+        "created_at":  "2026-06-08T11:45:00.346677+01:00",
+        "updated_at":  "2026-06-08T11:45:00.346677+01:00"
+    },
+    {
+        "id":  "679776d1-ce06-42f7-afd8-2194309bd1a4",
+        "title":  "Automated Scheduled Task #I",
+        "description":  "This is an auto-generated work order for testing all possibilities.",
+        "asset":  {
+                      "id":  "ac62d939-87d3-4b0b-90c6-d94f38860c79",
+                      "name":  "TAPIS A BAGAGES (XH2D004)"
+                  },
+        "type":  "INTERVENTION",
+        "scheduled_at":  "2026-06-05T11:45:00.346677+01:00",
+        "priority":  "LOW",
+        "status":  "PENDING",
+        "maintenance_category":  "PREVENTIVE",
+        "maintenance_type":  "PREDICTIVE",
+        "is_metric_measurement":  true,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "created_at":  "2026-06-08T11:45:00.346677+01:00",
+        "updated_at":  "2026-06-08T11:45:00.346677+01:00"
+    },
+    {
+        "id":  "1d5539f1-8739-414a-a685-2ed19f348f3e",
+        "title":  "Automated Scheduled Task #J",
+        "description":  "This is an auto-generated work order for testing all possibilities.",
+        "asset":  {
+                      "id":  "ac62d939-87d3-4b0b-90c6-d94f38860c79",
+                      "name":  "TAPIS A BAGAGES (XH2D004)"
+                  },
+        "type":  "INTERVENTION",
+        "scheduled_at":  "2026-06-15T11:45:00.346677+01:00",
+        "priority":  "MEDIUM",
+        "status":  "IN_PROGRESS",
+        "maintenance_category":  "CORRECTIVE",
+        "maintenance_type":  "PALLIATIVE",
+        "is_metric_measurement":  false,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "created_at":  "2026-06-08T11:45:00.346677+01:00",
+        "updated_at":  "2026-06-08T11:45:00.346677+01:00"
+    },
+    {
+        "id":  "86ef9dbb-297c-4ef5-bada-e535d4c6f70c",
+        "title":  "Automated Scheduled Task #K",
+        "description":  "This is an auto-generated work order for testing all possibilities.",
+        "asset":  {
+                      "id":  "ac62d939-87d3-4b0b-90c6-d94f38860c79",
+                      "name":  "TAPIS A BAGAGES (XH2D004)"
+                  },
+        "type":  "INTERVENTION",
+        "scheduled_at":  "2026-05-31T11:45:00.346677+01:00",
+        "priority":  "CRITICAL",
+        "status":  "COMPLETED",
+        "maintenance_category":  "PREVENTIVE",
+        "maintenance_type":  "SYSTEMATIC",
+        "is_metric_measurement":  true,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "interventions":  [
+                              {
+                                  "id":  "d25e7b7d-86d6-4dbc-8223-2bc28982293a",
+                                  "work_order":  {
+                                                     "id":  "86ef9dbb-297c-4ef5-bada-e535d4c6f70c",
+                                                     "name":  "Automated Scheduled Task #K"
+                                                 },
+                                  "description":  "Completed intervention steps.",
+                                  "maintenance_category":  "PREVENTIVE",
+                                  "maintenance_type":  "SYSTEMATIC",
+                                  "is_metric_measurement":  true,
+                                  "started_at":  "2026-05-31T12:45:00.346677+01:00",
+                                  "ended_at":  "2026-05-31T14:45:00.346677+01:00",
+                                  "performed_by":  {
+                                                       "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                                                       "name":  "Unknown User"
+                                                   },
+                                  "created_at":  "2026-06-08T11:45:00.346677+01:00",
+                                  "updated_at":  "2026-06-08T11:45:00.346677+01:00"
+                              }
+                          ],
+        "created_at":  "2026-06-08T11:45:00.346677+01:00",
+        "updated_at":  "2026-06-08T11:45:00.346677+01:00"
+    },
+    {
+        "id":  "e8a8cb3e-0091-4cd0-bdba-2031dd78a06a",
+        "title":  "Automated Scheduled Task #L",
+        "description":  "This is an auto-generated work order for testing all possibilities.",
+        "asset":  {
+                      "id":  "ac62d939-87d3-4b0b-90c6-d94f38860c79",
+                      "name":  "TAPIS A BAGAGES (XH2D004)"
+                  },
+        "type":  "INTERVENTION",
+        "scheduled_at":  "2026-05-26T11:45:00.346677+01:00",
+        "priority":  "CRITICAL",
+        "status":  "IN_PROGRESS",
+        "maintenance_category":  "CORRECTIVE",
+        "maintenance_type":  "CURATIVE",
+        "is_metric_measurement":  true,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "created_at":  "2026-06-08T11:45:00.346677+01:00",
+        "updated_at":  "2026-06-08T11:45:00.346677+01:00"
+    },
+    {
+        "id":  "86c91bef-a9a6-4f7e-af45-ce3fc9dfdbc7",
+        "title":  "Automated Scheduled Task #M",
+        "description":  "This is an auto-generated work order for testing all possibilities.",
+        "asset":  {
+                      "id":  "ac62d939-87d3-4b0b-90c6-d94f38860c79",
+                      "name":  "TAPIS A BAGAGES (XH2D004)"
+                  },
+        "type":  "INTERVENTION",
+        "scheduled_at":  "2026-06-06T11:45:00.346677+01:00",
+        "priority":  "LOW",
+        "status":  "COMPLETED",
+        "maintenance_category":  "CORRECTIVE",
+        "maintenance_type":  "PALLIATIVE",
+        "is_metric_measurement":  true,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "interventions":  [
+                              {
+                                  "id":  "868ca7cc-4b01-4f83-b1cc-50934b0a7365",
+                                  "work_order":  {
+                                                     "id":  "86c91bef-a9a6-4f7e-af45-ce3fc9dfdbc7",
+                                                     "name":  "Automated Scheduled Task #M"
+                                                 },
+                                  "description":  "Completed intervention steps.",
+                                  "maintenance_category":  "CORRECTIVE",
+                                  "maintenance_type":  "PALLIATIVE",
+                                  "is_metric_measurement":  true,
+                                  "started_at":  "2026-06-06T12:45:00.346677+01:00",
+                                  "ended_at":  "2026-06-06T14:45:00.346677+01:00",
+                                  "performed_by":  {
+                                                       "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                                                       "name":  "Unknown User"
+                                                   },
+                                  "created_at":  "2026-06-08T11:45:00.346677+01:00",
+                                  "updated_at":  "2026-06-08T11:45:00.346677+01:00"
+                              }
+                          ],
+        "created_at":  "2026-06-08T11:45:00.346677+01:00",
+        "updated_at":  "2026-06-08T11:45:00.346677+01:00"
+    },
+    {
+        "id":  "54e28571-1b75-498e-9206-a37889a6fa9e",
+        "title":  "Automated Scheduled Task #D",
+        "description":  "This is an auto-generated work order for testing all possibilities.",
+        "asset":  {
+                      "id":  "ac62d939-87d3-4b0b-90c6-d94f38860c79",
+                      "name":  "TAPIS A BAGAGES (XH2D004)"
+                  },
+        "type":  "INSPECTION",
+        "scheduled_at":  "2026-06-20T11:45:00.346677+01:00",
+        "priority":  "HIGH",
+        "status":  "COMPLETED",
+        "maintenance_category":  "CORRECTIVE",
+        "maintenance_type":  "CURATIVE",
+        "is_metric_measurement":  true,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "inspections":  [
+                            {
+                                "id":  "2f22c4ca-9038-4db2-9173-094051e2842f",
+                                "work_order":  {
+                                                   "id":  "54e28571-1b75-498e-9206-a37889a6fa9e",
+                                                   "name":  "Automated Scheduled Task #D"
+                                               },
+                                "observations":  "Good",
+                                "usage_hours_recorded":  120,
+                                "requires_attention":  false,
+                                "started_at":  "2026-06-10T10:53:16.270446+01:00",
+                                "ended_at":  "2026-06-10T10:53:30.658024+01:00",
+                                "performed_by":  {
+                                                     "id":  "00000000-0000-0000-0000-000000000000",
+                                                     "name":  "Unknown User"
+                                                 },
+                                "created_at":  "2026-06-10T10:53:16.243117+01:00",
+                                "updated_at":  "2026-06-10T10:53:30.658606+01:00"
+                            }
+                        ],
+        "created_at":  "2026-06-08T11:45:00.346677+01:00",
+        "updated_at":  "2026-06-10T10:53:30.659967+01:00"
+    },
+    {
+        "id":  "c6cde61d-caeb-47c6-a998-f65a765882f3",
+        "title":  "Automated Scheduled Task #F",
+        "description":  "This is an auto-generated work order for testing all possibilities.",
+        "asset":  {
+                      "id":  "ac62d939-87d3-4b0b-90c6-d94f38860c79",
+                      "name":  "TAPIS A BAGAGES (XH2D004)"
+                  },
+        "type":  "INSPECTION",
+        "scheduled_at":  "2026-05-26T11:45:00.346677+01:00",
+        "priority":  "HIGH",
+        "status":  "COMPLETED",
+        "maintenance_category":  "CORRECTIVE",
+        "maintenance_type":  "PREDICTIVE",
+        "is_metric_measurement":  true,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "inspections":  [
+                            {
+                                "id":  "9f8be3ff-a152-467c-9d8a-1bda77ad0cd5",
+                                "work_order":  {
+                                                   "id":  "c6cde61d-caeb-47c6-a998-f65a765882f3",
+                                                   "name":  "Automated Scheduled Task #F"
+                                               },
+                                "observations":  "Started inspection",
+                                "requires_attention":  false,
+                                "started_at":  "2026-06-10T11:51:53.226357+01:00",
+                                "ended_at":  "2026-06-10T12:02:55.491775+01:00",
+                                "performed_by":  {
+                                                     "id":  "00000000-0000-0000-0000-000000000000",
+                                                     "name":  "Unknown User"
+                                                 },
+                                "created_at":  "2026-06-10T11:51:53.215498+01:00",
+                                "updated_at":  "2026-06-10T12:02:55.491775+01:00"
+                            }
+                        ],
+        "created_at":  "2026-06-08T11:45:00.346677+01:00",
+        "updated_at":  "2026-06-10T12:02:55.493564+01:00"
+    },
+    {
+        "id":  "675ad3fa-ca34-41a3-85ca-71062945b27b",
+        "title":  "Automated Scheduled Task #E",
+        "description":  "This is an auto-generated work order for testing all possibilities.",
+        "asset":  {
+                      "id":  "ac62d939-87d3-4b0b-90c6-d94f38860c79",
+                      "name":  "TAPIS A BAGAGES (XH2D004)"
+                  },
+        "type":  "INTERVENTION",
+        "scheduled_at":  "2026-06-06T11:45:00.346677+01:00",
+        "priority":  "CRITICAL",
+        "status":  "COMPLETED",
+        "maintenance_category":  "PREVENTIVE",
+        "maintenance_type":  "SYSTEMATIC",
+        "is_metric_measurement":  true,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "interventions":  [
+                              {
+                                  "id":  "f52f001f-9662-42b0-aa19-00987eef6ba0",
+                                  "work_order":  {
+                                                     "id":  "675ad3fa-ca34-41a3-85ca-71062945b27b",
+                                                     "name":  "Automated Scheduled Task #E"
+                                                 },
+                                  "description":  "Test",
+                                  "maintenance_category":  "",
+                                  "maintenance_type":  "",
+                                  "is_metric_measurement":  false,
+                                  "started_at":  "2026-06-10T12:05:39.273975+01:00",
+                                  "ended_at":  "2026-06-10T12:10:51.279898+01:00",
+                                  "performed_by":  {
+                                                       "id":  "00000000-0000-0000-0000-000000000000",
+                                                       "name":  "Unknown User"
+                                                   },
+                                  "measurements":  [
+                                                       {
+                                                           "id":  "aeda6643-2391-4c84-827a-17f68c49961b",
+                                                           "intervention":  {
+                                                                                "id":  "f52f001f-9662-42b0-aa19-00987eef6ba0",
+                                                                                "name":  "Intervention f52f001f-9662-42b0-aa19-00987eef6ba0"
+                                                                            },
+                                                           "metric_name":  "Tread Depth",
+                                                           "value":  100,
+                                                           "unit":  "mm",
+                                                           "is_threshold_breached":  false,
+                                                           "created_at":  "2026-06-10T12:10:51.251219+01:00",
+                                                           "updated_at":  "2026-06-10T12:10:51.251219+01:00"
+                                                       },
+                                                       {
+                                                           "id":  "bb74cf60-adea-4821-a27d-eb8d32a24958",
+                                                           "intervention":  {
+                                                                                "id":  "f52f001f-9662-42b0-aa19-00987eef6ba0",
+                                                                                "name":  "Intervention f52f001f-9662-42b0-aa19-00987eef6ba0"
+                                                                            },
+                                                           "metric_name":  "Pressure",
+                                                           "value":  10,
+                                                           "unit":  "PSI",
+                                                           "is_threshold_breached":  false,
+                                                           "created_at":  "2026-06-10T12:10:51.251219+01:00",
+                                                           "updated_at":  "2026-06-10T12:10:51.251219+01:00"
+                                                       }
+                                                   ],
+                                  "created_at":  "2026-06-10T12:05:39.254118+01:00",
+                                  "updated_at":  "2026-06-10T12:10:51.279898+01:00"
+                              }
+                          ],
+        "created_at":  "2026-06-08T11:45:00.346677+01:00",
+        "updated_at":  "2026-06-10T12:10:51.284544+01:00"
+    },
+    {
+        "id":  "57166855-c600-4241-a3de-152926b04224",
+        "title":  "Automated Scheduled Task #H",
+        "description":  "This is an auto-generated work order for testing all possibilities.",
+        "asset":  {
+                      "id":  "ac62d939-87d3-4b0b-90c6-d94f38860c79",
+                      "name":  "TAPIS A BAGAGES (XH2D004)"
+                  },
+        "type":  "INSPECTION",
+        "scheduled_at":  "2026-05-31T11:45:00.346677+01:00",
+        "priority":  "CRITICAL",
+        "status":  "COMPLETED",
+        "maintenance_category":  "PREVENTIVE",
+        "maintenance_type":  "SYSTEMATIC",
+        "is_metric_measurement":  false,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "inspections":  [
+                            {
+                                "id":  "aba755d9-1480-4bb8-9308-0e892990b224",
+                                "work_order":  {
+                                                   "id":  "57166855-c600-4241-a3de-152926b04224",
+                                                   "name":  "Automated Scheduled Task #H"
+                                               },
+                                "observations":  "Ok",
+                                "usage_hours_recorded":  110,
+                                "requires_attention":  false,
+                                "started_at":  "2026-06-17T13:07:53.751382+01:00",
+                                "ended_at":  "2026-06-17T13:08:03.274814+01:00",
+                                "performed_by":  {
+                                                     "id":  "00000000-0000-0000-0000-000000000000",
+                                                     "name":  "Unknown User"
+                                                 },
+                                "created_at":  "2026-06-17T13:07:53.72887+01:00",
+                                "updated_at":  "2026-06-17T13:08:03.274814+01:00"
+                            }
+                        ],
+        "created_at":  "2026-06-08T11:45:00.346677+01:00",
+        "updated_at":  "2026-06-17T13:08:03.276568+01:00"
+    },
+    {
+        "id":  "45cc2912-9f38-42fd-91c8-247386d75d3b",
+        "title":  "Automated Scheduled Task #N",
+        "description":  "This is an auto-generated work order for testing all possibilities.",
+        "asset":  {
+                      "id":  "ac62d939-87d3-4b0b-90c6-d94f38860c79",
+                      "name":  "TAPIS A BAGAGES (XH2D004)"
+                  },
+        "type":  "INTERVENTION",
+        "scheduled_at":  "2026-06-10T11:45:00.346677+01:00",
+        "priority":  "HIGH",
+        "status":  "PENDING",
+        "maintenance_category":  "CORRECTIVE",
+        "maintenance_type":  "CONDITIONAL",
+        "is_metric_measurement":  false,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "created_at":  "2026-06-08T11:45:00.346677+01:00",
+        "updated_at":  "2026-06-08T11:45:00.346677+01:00"
+    },
+    {
+        "id":  "569bb30a-2841-4be9-915d-a805820bd854",
+        "title":  "Automated Scheduled Task #O",
+        "description":  "This is an auto-generated work order for testing all possibilities.",
+        "asset":  {
+                      "id":  "ac62d939-87d3-4b0b-90c6-d94f38860c79",
+                      "name":  "TAPIS A BAGAGES (XH2D004)"
+                  },
+        "type":  "INSPECTION",
+        "scheduled_at":  "2026-06-10T11:45:00.346677+01:00",
+        "priority":  "MEDIUM",
+        "status":  "PENDING",
+        "maintenance_category":  "CORRECTIVE",
+        "maintenance_type":  "PREDICTIVE",
+        "is_metric_measurement":  true,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "created_at":  "2026-06-08T11:45:00.346677+01:00",
+        "updated_at":  "2026-06-08T11:45:00.346677+01:00"
+    },
+    {
+        "id":  "e32a3679-4b5f-48d7-bc3d-02fa14bd5f5b",
+        "title":  "Automated Scheduled Task #P",
+        "description":  "This is an auto-generated work order for testing all possibilities.",
+        "asset":  {
+                      "id":  "ac62d939-87d3-4b0b-90c6-d94f38860c79",
+                      "name":  "TAPIS A BAGAGES (XH2D004)"
+                  },
+        "type":  "INSPECTION",
+        "scheduled_at":  "2026-06-20T11:45:00.346677+01:00",
+        "priority":  "LOW",
+        "status":  "COMPLETED",
+        "maintenance_category":  "CORRECTIVE",
+        "maintenance_type":  "CURATIVE",
+        "is_metric_measurement":  true,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "created_at":  "2026-06-08T11:45:00.346677+01:00",
+        "updated_at":  "2026-06-08T11:45:00.346677+01:00"
+    },
+    {
+        "id":  "2b278b3d-249c-4dd7-9c00-c006f6acf743",
+        "title":  "Automated Scheduled Task #Q",
+        "description":  "This is an auto-generated work order for testing all possibilities.",
+        "asset":  {
+                      "id":  "ac62d939-87d3-4b0b-90c6-d94f38860c79",
+                      "name":  "TAPIS A BAGAGES (XH2D004)"
+                  },
+        "type":  "INTERVENTION",
+        "scheduled_at":  "2026-06-10T11:45:00.346677+01:00",
+        "priority":  "CRITICAL",
+        "status":  "COMPLETED",
+        "maintenance_category":  "CORRECTIVE",
+        "maintenance_type":  "SYSTEMATIC",
+        "is_metric_measurement":  false,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "interventions":  [
+                              {
+                                  "id":  "904a7212-f998-4c13-8e3a-b958b39df4cc",
+                                  "work_order":  {
+                                                     "id":  "2b278b3d-249c-4dd7-9c00-c006f6acf743",
+                                                     "name":  "Automated Scheduled Task #Q"
+                                                 },
+                                  "description":  "Completed intervention steps.",
+                                  "maintenance_category":  "CORRECTIVE",
+                                  "maintenance_type":  "SYSTEMATIC",
+                                  "is_metric_measurement":  false,
+                                  "started_at":  "2026-06-10T12:45:00.346677+01:00",
+                                  "ended_at":  "2026-06-10T14:45:00.346677+01:00",
+                                  "performed_by":  {
+                                                       "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                                                       "name":  "Unknown User"
+                                                   },
+                                  "created_at":  "2026-06-08T11:45:00.346677+01:00",
+                                  "updated_at":  "2026-06-08T11:45:00.346677+01:00"
+                              }
+                          ],
+        "created_at":  "2026-06-08T11:45:00.346677+01:00",
+        "updated_at":  "2026-06-08T11:45:00.346677+01:00"
+    },
+    {
+        "id":  "31ff90c3-4e8f-4c3d-bfcb-8ca5f0d3a38e",
+        "title":  "Automated Scheduled Task #R",
+        "description":  "This is an auto-generated work order for testing all possibilities.",
+        "asset":  {
+                      "id":  "ac62d939-87d3-4b0b-90c6-d94f38860c79",
+                      "name":  "TAPIS A BAGAGES (XH2D004)"
+                  },
+        "type":  "INTERVENTION",
+        "scheduled_at":  "2026-06-08T11:45:00.346677+01:00",
+        "priority":  "MEDIUM",
+        "status":  "PENDING",
+        "maintenance_category":  "PREVENTIVE",
+        "maintenance_type":  "SYSTEMATIC",
+        "is_metric_measurement":  true,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "created_at":  "2026-06-08T11:45:00.346677+01:00",
+        "updated_at":  "2026-06-08T11:45:00.346677+01:00"
+    },
+    {
+        "id":  "f8152440-ec0f-481c-9877-b20f098fbf94",
+        "title":  "Automated Scheduled Task #S",
+        "description":  "This is an auto-generated work order for testing all possibilities.",
+        "asset":  {
+                      "id":  "ac62d939-87d3-4b0b-90c6-d94f38860c79",
+                      "name":  "TAPIS A BAGAGES (XH2D004)"
+                  },
+        "type":  "INSPECTION",
+        "scheduled_at":  "2026-05-26T11:45:00.346677+01:00",
+        "priority":  "LOW",
+        "status":  "COMPLETED",
+        "maintenance_category":  "PREVENTIVE",
+        "maintenance_type":  "SYSTEMATIC",
+        "is_metric_measurement":  false,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "created_at":  "2026-06-08T11:45:00.346677+01:00",
+        "updated_at":  "2026-06-08T11:45:00.346677+01:00"
+    },
+    {
+        "id":  "1db52200-55d4-4356-89ab-48f0cccddd4f",
+        "title":  "Automated Scheduled Task #T",
+        "description":  "This is an auto-generated work order for testing all possibilities.",
+        "asset":  {
+                      "id":  "ac62d939-87d3-4b0b-90c6-d94f38860c79",
+                      "name":  "TAPIS A BAGAGES (XH2D004)"
+                  },
+        "type":  "INTERVENTION",
+        "scheduled_at":  "2026-06-21T11:45:00.346677+01:00",
+        "priority":  "HIGH",
+        "status":  "IN_PROGRESS",
+        "maintenance_category":  "PREVENTIVE",
+        "maintenance_type":  "CONDITIONAL",
+        "is_metric_measurement":  false,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "created_at":  "2026-06-08T11:45:00.346677+01:00",
+        "updated_at":  "2026-06-08T11:45:00.346677+01:00"
+    },
+    {
+        "id":  "101173ca-a56d-4411-8594-1fd5380b26ec",
+        "title":  "Automated Scheduled Task #U",
+        "description":  "This is an auto-generated work order for testing all possibilities.",
+        "asset":  {
+                      "id":  "ac62d939-87d3-4b0b-90c6-d94f38860c79",
+                      "name":  "TAPIS A BAGAGES (XH2D004)"
+                  },
+        "type":  "INTERVENTION",
+        "scheduled_at":  "2026-06-04T11:45:00.346677+01:00",
+        "priority":  "MEDIUM",
+        "status":  "IN_PROGRESS",
+        "maintenance_category":  "CORRECTIVE",
+        "maintenance_type":  "CURATIVE",
+        "is_metric_measurement":  true,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "created_at":  "2026-06-08T11:45:00.346677+01:00",
+        "updated_at":  "2026-06-08T11:45:00.346677+01:00"
+    },
+    {
+        "id":  "ea3fba13-74fa-425b-b93c-7b4262da87b7",
+        "title":  "Defect: New Problem",
+        "description":  "Generated from defect alert c1c33b53-4217-400f-b0f2-94dfb83d150a.\n\nDescription: This is a new problem\nReview Notes: ",
+        "asset":  {
+                      "id":  "1b0ba5ff-8507-4e1f-b68d-3de13e022dfe",
+                      "name":  "Ground Power Unit (GPU) (GPU-1A)"
+                  },
+        "type":  "INTERVENTION",
+        "scheduled_at":  "2026-07-02T00:00:00+01:00",
+        "priority":  "HIGH",
+        "status":  "PENDING",
+        "maintenance_category":  "CORRECTIVE",
+        "maintenance_type":  "CURATIVE",
+        "is_metric_measurement":  false,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "created_at":  "2026-07-01T09:28:58.394054+01:00",
+        "updated_at":  "2026-07-01T09:49:17.801195+01:00"
+    },
+    {
+        "id":  "9ea6ede8-2cf0-47b1-8a7f-c74ed1530e80",
+        "title":  "TTT",
+        "description":  "T",
+        "asset":  {
+                      "id":  "348623c7-f4f2-47d3-a417-949cbeba9627",
+                      "name":  "NACELLE (XE2D001)"
+                  },
+        "type":  "INTERVENTION",
+        "scheduled_at":  "2026-07-01T00:00:00+01:00",
+        "priority":  "LOW",
+        "status":  "PENDING",
+        "maintenance_category":  "CORRECTIVE",
+        "maintenance_type":  "CURATIVE",
+        "is_metric_measurement":  false,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "created_at":  "2026-07-01T10:05:45.968564+01:00",
+        "updated_at":  "2026-07-01T10:12:38.45498+01:00"
+    },
+    {
+        "id":  "e09188fc-eb01-4b45-81a4-6ca17773e4b4",
+        "title":  "dd",
+        "description":  "ddd",
+        "asset":  {
+                      "id":  "49b88913-0fc3-4983-82c7-fec7e41e9218",
+                      "name":  "Pushback Tractor (Tug) (PT-002)"
+                  },
+        "type":  "INTERVENTION",
+        "scheduled_at":  "2026-06-10T00:00:00+01:00",
+        "priority":  "MEDIUM",
+        "status":  "COMPLETED",
+        "maintenance_category":  "CORRECTIVE",
+        "maintenance_type":  "CURATIVE",
+        "is_metric_measurement":  false,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "interventions":  [
+                              {
+                                  "id":  "14254d73-8ce2-4692-990d-b2d977199fcb",
+                                  "work_order":  {
+                                                     "id":  "e09188fc-eb01-4b45-81a4-6ca17773e4b4",
+                                                     "name":  "dd"
+                                                 },
+                                  "description":  "dddd",
+                                  "maintenance_category":  "",
+                                  "maintenance_type":  "",
+                                  "is_metric_measurement":  false,
+                                  "started_at":  "2026-06-10T13:13:44.818626+01:00",
+                                  "ended_at":  "2026-06-10T13:13:53.920409+01:00",
+                                  "performed_by":  {
+                                                       "id":  "00000000-0000-0000-0000-000000000000",
+                                                       "name":  "Unknown User"
+                                                   },
+                                  "measurements":  [
+                                                       {
+                                                           "id":  "e08b6cb7-822a-4192-9132-0f35a3335668",
+                                                           "intervention":  {
+                                                                                "id":  "14254d73-8ce2-4692-990d-b2d977199fcb",
+                                                                                "name":  "Intervention 14254d73-8ce2-4692-990d-b2d977199fcb"
+                                                                            },
+                                                           "metric_name":  "Tread Depth",
+                                                           "value":  100,
+                                                           "unit":  "mm",
+                                                           "is_threshold_breached":  false,
+                                                           "created_at":  "2026-06-10T13:13:53.877041+01:00",
+                                                           "updated_at":  "2026-06-10T13:13:53.877041+01:00"
+                                                       },
+                                                       {
+                                                           "id":  "f659acda-b4df-4310-b21d-a8344c3d4ec0",
+                                                           "intervention":  {
+                                                                                "id":  "14254d73-8ce2-4692-990d-b2d977199fcb",
+                                                                                "name":  "Intervention 14254d73-8ce2-4692-990d-b2d977199fcb"
+                                                                            },
+                                                           "metric_name":  "Pressure",
+                                                           "value":  10,
+                                                           "unit":  "PSI",
+                                                           "is_threshold_breached":  false,
+                                                           "created_at":  "2026-06-10T13:13:53.877041+01:00",
+                                                           "updated_at":  "2026-06-10T13:13:53.877041+01:00"
+                                                       }
+                                                   ],
+                                  "created_at":  "2026-06-10T13:13:44.786123+01:00",
+                                  "updated_at":  "2026-06-10T13:13:53.921024+01:00"
+                              }
+                          ],
+        "created_at":  "2026-06-10T13:13:27.400602+01:00",
+        "updated_at":  "2026-06-10T13:13:53.923618+01:00"
+    },
+    {
+        "id":  "e1778e2b-e847-478b-abf9-526db16ab664",
+        "title":  "AAA",
+        "description":  "AAAAA",
+        "asset":  {
+                      "id":  "22299943-1232-4bbf-87e3-237d7a4bb4a7",
+                      "name":  "BUS (XH2R001)"
+                  },
+        "type":  "INTERVENTION",
+        "scheduled_at":  "2026-06-10T00:00:00+01:00",
+        "priority":  "CRITICAL",
+        "status":  "IN_PROGRESS",
+        "maintenance_category":  "CORRECTIVE",
+        "maintenance_type":  "CURATIVE",
+        "is_metric_measurement":  false,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "interventions":  [
+                              {
+                                  "id":  "58e36b74-febe-43a2-af96-bca4312b2854",
+                                  "work_order":  {
+                                                     "id":  "e1778e2b-e847-478b-abf9-526db16ab664",
+                                                     "name":  "AAA"
+                                                 },
+                                  "description":  "Started intervention",
+                                  "maintenance_category":  "",
+                                  "maintenance_type":  "",
+                                  "is_metric_measurement":  false,
+                                  "started_at":  "2026-06-10T13:16:06.956714+01:00",
+                                  "performed_by":  {
+                                                       "id":  "00000000-0000-0000-0000-000000000000",
+                                                       "name":  "Unknown User"
+                                                   },
+                                  "created_at":  "2026-06-10T13:16:06.929316+01:00",
+                                  "updated_at":  "2026-06-10T13:16:06.956714+01:00"
+                              }
+                          ],
+        "created_at":  "2026-06-10T13:15:28.665405+01:00",
+        "updated_at":  "2026-06-10T13:16:06.893545+01:00"
+    },
+    {
+        "id":  "7f9fe11d-7fb8-46b0-8b61-1911ac501fbd",
+        "title":  "order",
+        "description":  "work",
+        "asset":  {
+                      "id":  "908365e1-33fb-4262-bb1d-7c2734128d47",
+                      "name":  "TRACTEUR AGRICOLE (XE2A001)"
+                  },
+        "type":  "INTERVENTION",
+        "scheduled_at":  "2026-06-09T11:45:00.346677+01:00",
+        "priority":  "MEDIUM",
+        "status":  "IN_PROGRESS",
+        "maintenance_category":  "CORRECTIVE",
+        "maintenance_type":  "CURATIVE",
+        "is_metric_measurement":  false,
+        "assigned_to":  {
+                            "id":  "4c51618c-2eb1-4a26-aaf5-2c7907783def",
+                            "name":  "Unknown User"
+                        },
+        "interventions":  [
+                              {
+                                  "id":  "eea1273a-78fe-4a87-a4ff-272d46838bd2",
+                                  "work_order":  {
+                                                     "id":  "7f9fe11d-7fb8-46b0-8b61-1911ac501fbd",
+                                                     "name":  "order"
+                                                 },
+                                  "description":  "Started intervention",
+                                  "maintenance_category":  "",
+                                  "maintenance_type":  "",
+                                  "is_metric_measurement":  false,
+                                  "started_at":  "2026-06-11T08:49:53.986231+01:00",
+                                  "performed_by":  {
+                                                       "id":  "00000000-0000-0000-0000-000000000000",
+                                                       "name":  "Unknown User"
+                                                   },
+                                  "created_at":  "2026-06-11T08:49:53.96849+01:00",
+                                  "updated_at":  "2026-06-11T08:49:53.986231+01:00"
+                              }
+                          ],
+        "created_at":  "2026-06-09T12:11:58.312944+01:00",
+        "updated_at":  "2026-06-11T08:49:53.908089+01:00"
+    },
+    {
+        "id":  "2bd58fc1-e3e4-4322-b0ef-335f8a6fa0ef",
+        "title":  "Defect: PB",
+        "description":  "Generated from defect alert 8ba7b78c-e901-4727-b3f5-2073524eaae9.\n\nDescription: PB\nReview Notes: ",
+        "asset":  {
+                      "id":  "12cbd5e9-8d01-44c7-8498-8f39e0ee9939",
+                      "name":  "LOADER PEB 14 (QSDFGHJ)"
+                  },
+        "type":  "INTERVENTION",
+        "scheduled_at":  "2026-07-02T00:00:00+01:00",
+        "priority":  "HIGH",
+        "status":  "PENDING",
+        "maintenance_category":  "CORRECTIVE",
+        "maintenance_type":  "CURATIVE",
+        "is_metric_measurement":  false,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "created_at":  "2026-07-02T09:59:38.455065+01:00",
+        "updated_at":  "2026-07-02T10:00:21.332396+01:00"
+    },
+    {
+        "id":  "14a33c96-e590-4b81-bb6c-3277351a46a7",
+        "title":  "Just do something",
+        "description":  "DO it now",
+        "asset":  {
+                      "id":  "0665a38a-38ad-4953-911b-8011decc50de",
+                      "name":  "LOADER PEB 19 (XH2L010)"
+                  },
+        "type":  "INSPECTION",
+        "scheduled_at":  "2026-06-17T00:00:00+01:00",
+        "priority":  "MEDIUM",
+        "status":  "COMPLETED",
+        "maintenance_category":  "",
+        "maintenance_type":  "",
+        "is_metric_measurement":  true,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "inspections":  [
+                            {
+                                "id":  "6546c4b0-f10c-4f5d-b52f-9318934e46a1",
+                                "work_order":  {
+                                                   "id":  "14a33c96-e590-4b81-bb6c-3277351a46a7",
+                                                   "name":  "Just do something"
+                                               },
+                                "observations":  "It is good to go",
+                                "usage_hours_recorded":  10,
+                                "requires_attention":  false,
+                                "started_at":  "2026-06-17T10:43:17.672146+01:00",
+                                "ended_at":  "2026-06-17T10:43:33.860926+01:00",
+                                "performed_by":  {
+                                                     "id":  "00000000-0000-0000-0000-000000000000",
+                                                     "name":  "Unknown User"
+                                                 },
+                                "created_at":  "2026-06-17T10:43:17.646505+01:00",
+                                "updated_at":  "2026-06-17T10:43:33.861392+01:00"
+                            }
+                        ],
+        "created_at":  "2026-06-17T10:42:34.281832+01:00",
+        "updated_at":  "2026-06-17T10:43:33.866107+01:00"
+    },
+    {
+        "id":  "3a2944e8-1e4c-4671-a25c-bb1f36652058",
+        "title":  "gggggg",
+        "description":  "ddd",
+        "asset":  {
+                      "id":  "f20fc403-4180-49fd-ae86-7abf39350908",
+                      "name":  "CHARIOTS A BAGAGES (XH2I002)"
+                  },
+        "type":  "INTERVENTION",
+        "scheduled_at":  "2026-06-10T00:00:00+01:00",
+        "priority":  "CRITICAL",
+        "status":  "COMPLETED",
+        "maintenance_category":  "CORRECTIVE",
+        "maintenance_type":  "CURATIVE",
+        "is_metric_measurement":  true,
+        "interventions":  [
+                              {
+                                  "id":  "0faa58de-089a-41ee-9885-65a8afe0176c",
+                                  "work_order":  {
+                                                     "id":  "3a2944e8-1e4c-4671-a25c-bb1f36652058",
+                                                     "name":  "gggggg"
+                                                 },
+                                  "description":  "TEST",
+                                  "maintenance_category":  "",
+                                  "maintenance_type":  "",
+                                  "is_metric_measurement":  false,
+                                  "started_at":  "2026-06-10T12:32:55.556293+01:00",
+                                  "ended_at":  "2026-06-17T13:08:46.874498+01:00",
+                                  "performed_by":  {
+                                                       "id":  "00000000-0000-0000-0000-000000000000",
+                                                       "name":  "Unknown User"
+                                                   },
+                                  "measurements":  [
+                                                       {
+                                                           "id":  "ea922cb1-d0e2-47ed-a9cf-ad54a177e22d",
+                                                           "intervention":  {
+                                                                                "id":  "0faa58de-089a-41ee-9885-65a8afe0176c",
+                                                                                "name":  "Intervention 0faa58de-089a-41ee-9885-65a8afe0176c"
+                                                                            },
+                                                           "metric_name":  "Tread Depth",
+                                                           "value":  100,
+                                                           "unit":  "mm",
+                                                           "is_threshold_breached":  false,
+                                                           "created_at":  "2026-06-17T13:08:46.845528+01:00",
+                                                           "updated_at":  "2026-06-17T13:08:46.845528+01:00"
+                                                       },
+                                                       {
+                                                           "id":  "c5e17fbd-7af0-4616-98ce-fae670f105c4",
+                                                           "intervention":  {
+                                                                                "id":  "0faa58de-089a-41ee-9885-65a8afe0176c",
+                                                                                "name":  "Intervention 0faa58de-089a-41ee-9885-65a8afe0176c"
+                                                                            },
+                                                           "metric_name":  "Pressure",
+                                                           "value":  10,
+                                                           "unit":  "PSI",
+                                                           "is_threshold_breached":  false,
+                                                           "created_at":  "2026-06-17T13:08:46.845528+01:00",
+                                                           "updated_at":  "2026-06-17T13:08:46.845528+01:00"
+                                                       }
+                                                   ],
+                                  "created_at":  "2026-06-10T12:32:55.535396+01:00",
+                                  "updated_at":  "2026-06-17T13:08:46.874498+01:00"
+                              }
+                          ],
+        "created_at":  "2026-06-10T12:32:49.051985+01:00",
+        "updated_at":  "2026-06-17T13:08:46.875513+01:00"
+    },
+    {
+        "id":  "adb2b001-8c0b-426f-8048-ef43718ea14b",
+        "title":  "Defect: Test defect",
+        "description":  "Generated from defect alert 8930c235-247d-482f-b144-8eb6653ee008.\n\nDescription: azertyuiop\nReview Notes: ",
+        "asset":  {
+                      "id":  "32b65a91-bae1-4485-b27a-b3468ab61cc1",
+                      "name":  "Security Scanner (SCAN-X2)"
+                  },
+        "type":  "INTERVENTION",
+        "scheduled_at":  "2026-07-02T00:00:00+01:00",
+        "priority":  "HIGH",
+        "status":  "COMPLETED",
+        "maintenance_category":  "CORRECTIVE",
+        "maintenance_type":  "CURATIVE",
+        "is_metric_measurement":  false,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "interventions":  [
+                              {
+                                  "id":  "b4edfa89-8ae8-4b88-86b7-d5beef4fa644",
+                                  "work_order":  {
+                                                     "id":  "adb2b001-8c0b-426f-8048-ef43718ea14b",
+                                                     "name":  "Defect: Test defect"
+                                                 },
+                                  "description":  "Completed intervention",
+                                  "maintenance_category":  "",
+                                  "maintenance_type":  "",
+                                  "is_metric_measurement":  false,
+                                  "started_at":  "2026-07-02T10:01:27.386836+01:00",
+                                  "ended_at":  "2026-07-02T10:02:47.168555+01:00",
+                                  "performed_by":  {
+                                                       "id":  "00000000-0000-0000-0000-000000000000",
+                                                       "name":  "Unknown User"
+                                                   },
+                                  "created_at":  "2026-07-02T10:01:27.336041+01:00",
+                                  "updated_at":  "2026-07-02T10:02:47.16976+01:00"
+                              }
+                          ],
+        "created_at":  "2026-06-17T15:22:15.883035+01:00",
+        "updated_at":  "2026-07-02T10:02:47.175573+01:00"
+    },
+    {
+        "id":  "105f1c73-168b-41a0-a086-fe2987279088",
+        "title":  "iii",
+        "description":  "iiij",
+        "asset":  {
+                      "id":  "ac62d939-87d3-4b0b-90c6-d94f38860c79",
+                      "name":  "TAPIS A BAGAGES (XH2D004)"
+                  },
+        "type":  "INSPECTION",
+        "scheduled_at":  "2026-06-10T00:00:00+01:00",
+        "priority":  "MEDIUM",
+        "status":  "IN_PROGRESS",
+        "maintenance_category":  "",
+        "maintenance_type":  "",
+        "is_metric_measurement":  true,
+        "assigned_to":  {
+                            "id":  "029783a3-9a48-4d20-8c97-70055b73e5f0",
+                            "name":  "Unknown User"
+                        },
+        "inspections":  [
+                            {
+                                "id":  "7f60dca6-2e1e-40a8-8287-cccff0380ccc",
+                                "work_order":  {
+                                                   "id":  "105f1c73-168b-41a0-a086-fe2987279088",
+                                                   "name":  "iii"
+                                               },
+                                "observations":  "Started inspection",
+                                "requires_attention":  false,
+                                "started_at":  "2026-07-02T10:03:47.244284+01:00",
+                                "performed_by":  {
+                                                     "id":  "00000000-0000-0000-0000-000000000000",
+                                                     "name":  "Unknown User"
+                                                 },
+                                "created_at":  "2026-07-02T10:03:47.20304+01:00",
+                                "updated_at":  "2026-07-02T10:03:47.244848+01:00"
+                            }
+                        ],
+        "created_at":  "2026-06-10T10:27:18.837549+01:00",
+        "updated_at":  "2026-07-02T10:03:47.140012+01:00"
+    }
+]

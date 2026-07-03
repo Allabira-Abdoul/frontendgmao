@@ -20,7 +20,43 @@ class MaintenanceLocalDb {
     String path = join(await getDatabasesPath(), 'maintenance_v1.db');
     return await openDatabase(
       path,
-      version: 1,
+      version: 2,
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute('DROP TABLE IF EXISTS work_orders');
+          await db.execute('DROP TABLE IF EXISTS sync_actions');
+          await db.execute('''
+            CREATE TABLE work_orders (
+              id TEXT PRIMARY KEY,
+              title TEXT,
+              description TEXT,
+              assetId TEXT,
+              assetName TEXT,
+              scheduleId TEXT,
+              priority TEXT,
+              status TEXT,
+              maintenanceCategory TEXT,
+              maintenanceType TEXT,
+              scheduledStartDate TEXT,
+              scheduledEndDate TEXT,
+              isMetricMeasurement INTEGER,
+              assignedToId TEXT,
+              createdAt TEXT,
+              updatedAt TEXT,
+              interventionsJson TEXT
+            )
+          ''');
+          await db.execute('''
+            CREATE TABLE sync_actions (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              workOrderId TEXT,
+              actionType TEXT,
+              payloadJson TEXT,
+              createdAt TEXT
+            )
+          ''');
+        }
+      },
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE work_orders (
@@ -29,17 +65,18 @@ class MaintenanceLocalDb {
             description TEXT,
             assetId TEXT,
             assetName TEXT,
-            type TEXT,
+            scheduleId TEXT,
             priority TEXT,
             status TEXT,
             maintenanceCategory TEXT,
             maintenanceType TEXT,
-            scheduledAt TEXT,
+            scheduledStartDate TEXT,
+            scheduledEndDate TEXT,
+            isMetricMeasurement INTEGER,
             assignedToId TEXT,
             createdAt TEXT,
             updatedAt TEXT,
-            interventionsJson TEXT,
-            inspectionsJson TEXT
+            interventionsJson TEXT
           )
         ''');
         await db.execute('''
