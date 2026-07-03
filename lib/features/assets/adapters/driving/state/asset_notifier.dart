@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import '../../../domain/models/equipment_model.dart';
 import '../../../domain/models/part_model.dart';
 import '../../../domain/models/equipment_instance.dart';
-import '../../../domain/models/part_instance.dart';
 import '../../../domain/models/supplier.dart';
+import '../../../domain/models/consumable.dart';
+import '../../../domain/models/part_instance.dart';
 
 import '../../../domain/ports/asset_repository_port.dart';
 
@@ -29,6 +30,9 @@ class AssetNotifier extends ChangeNotifier {
   List<Supplier> _suppliers = [];
   List<Supplier> get suppliers => _suppliers;
 
+  List<Consumable> _consumables = [];
+  List<Consumable> get consumables => _consumables;
+
   String? _errorMessage;
   String? get errorMessage => _errorMessage;
 
@@ -41,11 +45,13 @@ class AssetNotifier extends ChangeNotifier {
       final resPtModels = await _repository.getPartModels();
       final resEqInst = await _repository.getEquipmentInstances();
       final resSuppliers = await _repository.getSuppliers();
+      final resConsumables = await _repository.getConsumables();
       
       _equipmentModels = resEqModels;
       _partModels = resPtModels;
       _equipmentInstances = resEqInst;
       _suppliers = resSuppliers;
+      _consumables = resConsumables;
       
       _state = AssetState.loaded;
     } catch (e) {
@@ -61,14 +67,12 @@ class AssetNotifier extends ChangeNotifier {
     required String category,
     required String description,
     List<Map<String, dynamic>> partRequirements = const [],
-    List<Map<String, dynamic>> maintenanceRules = const [],
   }) async {
     final newModel = await _repository.createEquipmentModel(
       name: name,
       category: category,
       description: description,
       partRequirements: partRequirements,
-      maintenanceRules: maintenanceRules,
     );
     _equipmentModels = [newModel, ..._equipmentModels];
     notifyListeners();
@@ -80,7 +84,6 @@ class AssetNotifier extends ChangeNotifier {
     String? category,
     String? description,
     List<Map<String, dynamic>>? partRequirements,
-    List<Map<String, dynamic>>? maintenanceRules,
   }) async {
     final updatedModel = await _repository.updateEquipmentModel(
       id,
@@ -88,7 +91,6 @@ class AssetNotifier extends ChangeNotifier {
       category: category,
       description: description,
       partRequirements: partRequirements,
-      maintenanceRules: maintenanceRules,
     );
     final idx = _equipmentModels.indexWhere((m) => m.id == id);
     if (idx != -1) {
@@ -273,5 +275,51 @@ class AssetNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
+  // --- Consumables ---
+  
+  Future<void> fetchConsumables() async {
+    _consumables = await _repository.getConsumables();
+    notifyListeners();
+  }
+
+  Future<void> createConsumable({
+    required String name,
+    required String category,
+    required String unitOfMeasure,
+  }) async {
+    final newCons = await _repository.createConsumable(
+      name: name,
+      category: category,
+      unitOfMeasure: unitOfMeasure,
+    );
+    _consumables = [newCons, ..._consumables];
+    notifyListeners();
+  }
+
+  Future<void> addConsumableStock(String id, String location, int quantity) async {
+    final updatedCons = await _repository.addConsumableStock(id, location, quantity);
+    final idx = _consumables.indexWhere((c) => c.id == id);
+    if (idx != -1) {
+      _consumables[idx] = updatedCons;
+      notifyListeners();
+    }
+  }
+
+  Future<void> consumeConsumable({
+    required String consumableId,
+    required String location,
+    required int quantity,
+    String? workOrderId,
+    String? notes,
+  }) async {
+    await _repository.consumeConsumable(
+      consumableId: consumableId,
+      location: location,
+      quantity: quantity,
+      workOrderId: workOrderId,
+      notes: notes,
+    );
+    await fetchConsumables();
+  }
 
 }

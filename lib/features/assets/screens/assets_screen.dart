@@ -3,10 +3,9 @@ import 'package:get_it/get_it.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
-// ignore: avoid_web_libraries_in_flutter
-import 'dart:html' as html;
 
 import '../../../../core/theme.dart';
+import '../../../../core/utils/csv_exporter.dart';
 import '../../../../core/widgets/data_table_card.dart';
 import '../../../../core/widgets/form_dialog.dart';
 import '../adapters/driving/state/asset_notifier.dart';
@@ -296,7 +295,6 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
                                               initialCategory: m.category,
                                               initialDescription: m.description,
                                               initialPartRequirements: m.partRequirements.map((r) => {'part_model_id': r.partModelId, 'quantity': r.quantity}).toList(),
-                                              initialMaintenanceRules: m.maintenanceRules.map((r) => {'rule_name': r.ruleName, 'interval_months': r.intervalMonths, 'interval_hours': r.intervalHours}).toList(),
                                             ),
                                           );
                                         },
@@ -432,12 +430,7 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
     );
   }
 
-  void _exportModelsCsv() {
-    if (!kIsWeb) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('CSV Export is only supported on Web.')));
-      return;
-    }
-    
+  void _exportModelsCsv() async {
     // Dynamically gather all global suppliers to form the dynamic columns
     final Map<String, String> supplierCols = {}; // name -> name
     for (var model in _notifier.equipmentModels) {
@@ -480,13 +473,16 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
       buffer.writeln();
     }
     
-    final bytes = utf8.encode(buffer.toString());
-    final blob = html.Blob([bytes]);
-    final url = html.Url.createObjectUrlFromBlob(blob);
-    final anchor = html.AnchorElement(href: url)
-      ..setAttribute("download", "models_inventory.csv")
-      ..click();
-    html.Url.revokeObjectUrl(url);
+    try {
+      await exportCsv("models_inventory.csv", buffer.toString());
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('CSV Exported successfully.')));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to export CSV: $e')));
+      }
+    }
   }
 
   Widget _buildSuppliersTab(ThemeData theme) {
@@ -749,7 +745,6 @@ class _ModelFormDialog extends StatefulWidget {
   final String? initialDescription;
   final int? initialSpareQty;
   final List<Map<String, dynamic>>? initialPartRequirements;
-  final List<Map<String, dynamic>>? initialMaintenanceRules;
 
   const _ModelFormDialog({
     required this.notifier,
@@ -760,7 +755,6 @@ class _ModelFormDialog extends StatefulWidget {
     this.initialDescription,
     this.initialSpareQty,
     this.initialPartRequirements,
-    this.initialMaintenanceRules,
   });
 
   @override
@@ -778,7 +772,6 @@ class _ModelFormDialogState extends State<_ModelFormDialog> {
   
   // List of required parts for equipment model
   late List<Map<String, dynamic>> _partRequirements;
-  late List<Map<String, dynamic>> _maintenanceRules;
 
   @override
   void initState() {
@@ -790,9 +783,6 @@ class _ModelFormDialogState extends State<_ModelFormDialog> {
     _spareQty = widget.initialSpareQty ?? 0;
     _partRequirements = widget.initialPartRequirements != null 
         ? List<Map<String, dynamic>>.from(widget.initialPartRequirements!.map((e) => Map<String, dynamic>.from(e))) 
-        : [];
-    _maintenanceRules = widget.initialMaintenanceRules != null
-        ? List<Map<String, dynamic>>.from(widget.initialMaintenanceRules!.map((e) => Map<String, dynamic>.from(e)))
         : [];
   }
 
@@ -810,7 +800,6 @@ class _ModelFormDialogState extends State<_ModelFormDialog> {
             category: _category,
             description: _description,
             partRequirements: _partRequirements,
-            maintenanceRules: _maintenanceRules,
           );
         } else {
           await widget.notifier.createEquipmentModel(
@@ -818,7 +807,6 @@ class _ModelFormDialogState extends State<_ModelFormDialog> {
             category: _category,
             description: _description,
             partRequirements: _partRequirements,
-            maintenanceRules: _maintenanceRules,
           );
         }
       } else {
@@ -933,66 +921,6 @@ class _ModelFormDialogState extends State<_ModelFormDialog> {
                   onPressed: () => setState(() => _partRequirements.add({'part_model_id': null, 'quantity': 1})),
                   icon: const Icon(Icons.add),
                   label: const Text('Add Part Requirement'),
-                ),
-                const SizedBox(height: 16),
-                const Text('Maintenance Rules', style: TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                ..._maintenanceRules.asMap().entries.map((entry) {
-                  int idx = entry.key;
-                  Map<String, dynamic> rule = entry.value;
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8.0),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          flex: 2,
-                          child: TextFormField(
-                            initialValue: rule['rule_name'],
-                            decoration: const InputDecoration(labelText: 'Rule Name', isDense: true),
-                            onChanged: (v) => _maintenanceRules[idx]['rule_name'] = v,
-                            validator: (v) => v == null || v.isEmpty ? 'Required' : null,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          flex: 1,
-                          child: TextFormField(
-                            initialValue: rule['interval_months']?.toString() ?? '',
-                            decoration: const InputDecoration(labelText: 'Months', isDense: true),
-                            keyboardType: TextInputType.number,
-                            onChanged: (v) {
-                              final val = int.tryParse(v);
-                              if (val != null) _maintenanceRules[idx]['interval_months'] = val;
-                              else _maintenanceRules[idx].remove('interval_months');
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          flex: 1,
-                          child: TextFormField(
-                            initialValue: rule['interval_hours']?.toString() ?? '',
-                            decoration: const InputDecoration(labelText: 'Hours', isDense: true),
-                            keyboardType: TextInputType.number,
-                            onChanged: (v) {
-                              final val = double.tryParse(v);
-                              if (val != null) _maintenanceRules[idx]['interval_hours'] = val;
-                              else _maintenanceRules[idx].remove('interval_hours');
-                            },
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.remove_circle, color: Colors.red),
-                          onPressed: () => setState(() => _maintenanceRules.removeAt(idx)),
-                        )
-                      ],
-                    ),
-                  );
-                }),
-                TextButton.icon(
-                  onPressed: () => setState(() => _maintenanceRules.add({'rule_name': '', 'interval_months': null, 'interval_hours': null})),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Add Maintenance Rule'),
                 ),
               ],
               if (_modelType == 'PART')

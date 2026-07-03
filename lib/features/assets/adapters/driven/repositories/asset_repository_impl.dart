@@ -3,6 +3,7 @@ import '../../../domain/models/part_model.dart';
 import '../../../domain/models/equipment_instance.dart';
 import '../../../domain/models/part_instance.dart';
 import '../../../domain/models/supplier.dart';
+import '../../../domain/models/consumable.dart';
 
 import '../../../domain/ports/asset_repository_port.dart';
 import '../remote/asset_api_client.dart';
@@ -24,14 +25,12 @@ class AssetRepositoryImpl implements AssetRepositoryPort {
     required String category,
     required String description,
     List<Map<String, dynamic>> partRequirements = const [],
-    List<Map<String, dynamic>> maintenanceRules = const [],
   }) {
     return apiClient.createEquipmentModel(
       name: name,
       category: category,
       description: description,
       partRequirements: partRequirements,
-      maintenanceRules: maintenanceRules,
     );
   }
 
@@ -42,7 +41,6 @@ class AssetRepositoryImpl implements AssetRepositoryPort {
     String? category,
     String? description,
     List<Map<String, dynamic>>? partRequirements,
-    List<Map<String, dynamic>>? maintenanceRules,
   }) {
     return apiClient.updateEquipmentModel(
       id,
@@ -50,7 +48,6 @@ class AssetRepositoryImpl implements AssetRepositoryPort {
       category: category,
       description: description,
       partRequirements: partRequirements,
-      maintenanceRules: maintenanceRules,
     );
   }
 
@@ -237,5 +234,48 @@ class AssetRepositoryImpl implements AssetRepositoryPort {
   @override
   Future<PartInstance> getPartInstanceById(String id) {
     return apiClient.getPartInstanceById(id);
+  }
+
+  // --- Consumables ---
+
+  @override
+  Future<List<Consumable>> getConsumables() => apiClient.getConsumables();
+
+  @override
+  Future<Consumable> getConsumableById(String id) => apiClient.getConsumableById(id);
+
+  @override
+  Future<Consumable> createConsumable({
+    required String name,
+    required String category,
+    required String unitOfMeasure,
+  }) {
+    return apiClient.createConsumable(
+      name: name,
+      category: category,
+      unitOfMeasure: unitOfMeasure,
+    );
+  }
+
+  @override
+  Future<Consumable> addConsumableStock(String id, String location, int quantity) {
+    return apiClient.addConsumableStock(id, location, quantity);
+  }
+
+  @override
+  Future<void> consumeConsumable({
+    required String consumableId,
+    required String location,
+    required int quantity,
+    String? workOrderId,
+    String? notes,
+  }) {
+    return apiClient.consumeConsumable(
+      consumableId: consumableId,
+      location: location,
+      quantity: quantity,
+      workOrderId: workOrderId,
+      notes: notes,
+    );
   }
 }

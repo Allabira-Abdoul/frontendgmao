@@ -5,6 +5,7 @@ import '../../../domain/models/part_model.dart';
 import '../../../domain/models/equipment_instance.dart';
 import '../../../domain/models/part_instance.dart';
 import '../../../domain/models/supplier.dart';
+import '../../../domain/models/consumable.dart';
 
 class AssetApiClient {
   final NetworkClient networkClient;
@@ -99,7 +100,6 @@ class AssetApiClient {
     required String category,
     required String description,
     List<Map<String, dynamic>> partRequirements = const [],
-    List<Map<String, dynamic>> maintenanceRules = const [],
   }) async {
     final response = await networkClient.post(
       '/asset/models/equipment',
@@ -108,7 +108,6 @@ class AssetApiClient {
         'category': category,
         'description': description,
         'part_requirements': partRequirements,
-        'maintenance_rules': maintenanceRules,
       },
     );
     if (response.statusCode == 201) {
@@ -276,7 +275,6 @@ class AssetApiClient {
     String? category,
     String? description,
     List<Map<String, dynamic>>? partRequirements,
-    List<Map<String, dynamic>>? maintenanceRules,
   }) async {
     final response = await networkClient.put(
       '/asset/models/equipment/$id',
@@ -285,7 +283,6 @@ class AssetApiClient {
         if (category != null) 'category': category,
         if (description != null) 'description': description,
         if (partRequirements != null) 'part_requirements': partRequirements,
-        if (maintenanceRules != null) 'maintenance_rules': maintenanceRules,
       },
     );
     if (response.statusCode == 200) {
@@ -341,8 +338,78 @@ class AssetApiClient {
     }
   }
 
-  // --- Thresholds ---
+  // --- Consumables ---
 
+  Future<List<Consumable>> getConsumables() async {
+    final response = await networkClient.get('/asset/consumables');
+    if (response.statusCode == 200) {
+      final List<dynamic> data = _extractList(json.decode(response.body));
+      return data.map((item) => Consumable.fromJson(item as Map<String, dynamic>)).toList();
+    }
+    throw Exception('Failed to load consumables');
+  }
 
+  Future<Consumable> getConsumableById(String id) async {
+    final response = await networkClient.get('/asset/consumables/$id');
+    if (response.statusCode == 200) {
+      return Consumable.fromJson(json.decode(response.body) as Map<String, dynamic>);
+    }
+    throw Exception('Failed to load consumable');
+  }
+
+  Future<Consumable> createConsumable({
+    required String name,
+    required String category,
+    required String unitOfMeasure,
+  }) async {
+    final response = await networkClient.post(
+      '/asset/consumables',
+      data: {
+        'name': name,
+        'category': category,
+        'unit_of_measure': unitOfMeasure,
+      },
+    );
+    if (response.statusCode == 201) {
+      return Consumable.fromJson(json.decode(response.body) as Map<String, dynamic>);
+    }
+    throw Exception('Failed to create consumable');
+  }
+
+  Future<Consumable> addConsumableStock(String id, String location, int quantity) async {
+    final response = await networkClient.post(
+      '/asset/consumables/$id/stock',
+      data: {
+        'location': location,
+        'quantity': quantity,
+      },
+    );
+    if (response.statusCode == 200) {
+      return Consumable.fromJson(json.decode(response.body) as Map<String, dynamic>);
+    }
+    throw Exception('Failed to add consumable stock');
+  }
+
+  Future<void> consumeConsumable({
+    required String consumableId,
+    required String location,
+    required int quantity,
+    String? workOrderId,
+    String? notes,
+  }) async {
+    final response = await networkClient.post(
+      '/asset/actions/consume-consumable',
+      data: {
+        'consumable_id': consumableId,
+        'location': location,
+        'quantity': quantity,
+        if (workOrderId != null) 'work_order_id': workOrderId,
+        if (notes != null) 'notes': notes,
+      },
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Failed to consume consumable');
+    }
+  }
 
 }

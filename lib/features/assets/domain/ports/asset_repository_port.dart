@@ -3,6 +3,7 @@ import '../models/part_model.dart';
 import '../models/equipment_instance.dart';
 import '../models/part_instance.dart';
 import '../models/supplier.dart';
+import '../models/consumable.dart';
 
 
 abstract class AssetRepositoryPort {
@@ -14,7 +15,6 @@ abstract class AssetRepositoryPort {
     required String category,
     required String description,
     List<Map<String, dynamic>> partRequirements = const [],
-    List<Map<String, dynamic>> maintenanceRules = const [],
   });
 
   Future<EquipmentModel> updateEquipmentModel(
@@ -23,7 +23,6 @@ abstract class AssetRepositoryPort {
     String? category,
     String? description,
     List<Map<String, dynamic>>? partRequirements,
-    List<Map<String, dynamic>>? maintenanceRules,
   });
 
   Future<PartModel> createPartModel({
@@ -106,5 +105,21 @@ abstract class AssetRepositoryPort {
     String? notes,
   });
 
+  // --- Consumables ---
+  Future<List<Consumable>> getConsumables();
+  Future<Consumable> getConsumableById(String id);
+  Future<Consumable> createConsumable({
+    required String name,
+    required String category,
+    required String unitOfMeasure,
+  });
+  Future<Consumable> addConsumableStock(String id, String location, int quantity);
+  Future<void> consumeConsumable({
+    required String consumableId,
+    required String location,
+    required int quantity,
+    String? workOrderId,
+    String? notes,
+  });
 
 }
