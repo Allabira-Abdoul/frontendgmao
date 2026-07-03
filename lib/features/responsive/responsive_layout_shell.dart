@@ -218,20 +218,6 @@ class _DesktopSidebar extends StatelessWidget {
           
           const Divider(height: 1),
           
-          // New Work Order Button
-          if (privileges.contains('WORKORDER_CREATE'))
-            Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: ElevatedButton.icon(
-                onPressed: () {},
-                icon: const Icon(Icons.add),
-                label: const Text('Nouveau bon de travail'),
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size(double.infinity, 48),
-                ),
-              ),
-            ),
-          
           // Navigation Items
           Expanded(
             child: ListView(
@@ -248,7 +234,7 @@ class _DesktopSidebar extends StatelessWidget {
                   _SidebarItem(
                     icon: Icons.inventory_2_outlined,
                     activeIcon: Icons.inventory_2,
-                    title: 'Inventaire des équipements',
+                    title: 'Inventaire',
                     isSelected: currentIndex == 1,
                     onTap: () => onItemSelected(1),
                   ),
