@@ -105,15 +105,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Executive Overview', style: theme.textTheme.headlineMedium),
+                  Text('Aperçu exécutif', style: theme.textTheme.headlineMedium),
                   const SizedBox(height: 4),
-                  Text('Real-time terminal operations and predictive insights.', style: theme.textTheme.bodyMedium),
+                  Text('Opérations du terminal en temps réel.', style: theme.textTheme.bodyMedium),
                 ],
               ),
               OutlinedButton.icon(
                 onPressed: () => _notifier.fetchDashboardData(),
                 icon: const Icon(Icons.refresh, size: 16),
-                label: const Text('Last updated: Just now'),
+                label: const Text("Dernière mise à jour : à l'instant"),
               ),
             ],
           ),
@@ -124,9 +124,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               Expanded(
                 child: _buildKpiCard(
-                  title: 'SYSTEM AVAILABILITY',
+                  title: 'DISPONIBILITÉ SYSTÈME',
                   value: '99.8%',
-                  subtext: 'Target 99.9%',
+                  subtext: 'Cible 99,9%',
                   subtextColor: Colors.grey,
                   icon: Icons.check_circle_outline,
                   iconColor: AppTheme.statusOnline,
@@ -135,7 +135,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(width: 16),
               Expanded(
                 child: _buildKpiCard(
-                  title: 'MEAN TIME BETWEEN FAILURES',
+                  title: 'TEMPS MOYEN ENTRE PANNES',
                   value: '450h',
                   subtext: '↑ 12h',
                   subtextColor: AppTheme.statusOnline,
@@ -146,7 +146,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(width: 16),
               Expanded(
                 child: _buildKpiCard(
-                  title: 'MEAN TIME TO REPAIR',
+                  title: 'TEMPS MOYEN DE RÉPARATION',
                   value: '3.5h',
                   subtext: '8.4%',
                   subtextColor: AppTheme.statusWarning,
@@ -157,7 +157,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(width: 16),
               Expanded(
                 child: _buildKpiCard(
-                  title: 'ACTIVE ASSETS',
+                  title: 'ÉQUIPEMENTS ACTIFS',
                   value: '2,450',
                   subtext: '/ 2,462 Total',
                   subtextColor: Colors.grey,
@@ -168,7 +168,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(width: 16),
               Expanded(
                 child: _buildKpiCard(
-                  title: 'OPEN WORK ORDERS',
+                  title: 'BONS DE TRAVAIL OUVERTS',
                   value: '18',
                   subtext: '5 High Priority',
                   subtextColor: AppTheme.statusCritical,
@@ -185,53 +185,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Chart Area
-              Expanded(
-                flex: 2,
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Wrap(
-                          spacing: 16,
-                          runSpacing: 8,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('Predictive Maintenance Insights', style: theme.textTheme.titleLarge),
-                                const SizedBox(height: 4),
-                                const Text('Failure probability over next 72 hours', style: TextStyle(color: Colors.grey)),
-                              ],
-                            ),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.square, size: 12, color: AppTheme.primaryGreenDark),
-                                const SizedBox(width: 4),
-                                const Text('Hydraulic Systems', style: TextStyle(fontSize: 12)),
-                                const SizedBox(width: 16),
-                                Icon(Icons.square, size: 12, color: Colors.grey.withValues(alpha: 0.3)),
-                                const SizedBox(width: 4),
-                                const Text('Conveyor Belts', style: TextStyle(fontSize: 12)),
-                              ],
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 32),
-                        SizedBox(
-                          height: 300,
-                          child: _buildPredictiveChart(),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 32),
+
               
               // Right Sidebar Area
               Expanded(
@@ -252,13 +206,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   children: [
                                     const Icon(Icons.warning_amber_rounded, color: AppTheme.statusCritical),
                                     const SizedBox(width: 8),
-                                    Text('Pending Alerts', style: Theme.of(context).textTheme.titleLarge),
+                                    Text('Alertes en attente', style: Theme.of(context).textTheme.titleLarge),
                                   ],
                                 ),
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                   decoration: BoxDecoration(color: AppTheme.statusCritical, borderRadius: BorderRadius.circular(12)),
-                                  child: const Text('2 NEW', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                                  child: const Text('2 NOUVELLES', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
                                 ),
                               ],
                             ),
@@ -267,8 +221,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               padding: const EdgeInsets.only(bottom: 12.0),
                               child: _buildAlertItem(
                                 'WO-9A2B', 
-                                'Hydraulic Pressure Drop Detected', 
-                                'Asset: Conveyor Motor A', 
+                                'Baisse de pression hydraulique détectée', 
+                                'Équipement: Moteur de convoyeur A', 
                                 'ANOMALY/URGENT'
                               ),
                             ),
@@ -276,8 +230,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               padding: const EdgeInsets.only(bottom: 12.0),
                               child: _buildAlertItem(
                                 'WO-4F1C', 
-                                'Scheduled Lubrication', 
-                                'Asset: Packaging Unit B', 
+                                'Lubrification programmée', 
+                                "Équipement: Unité d'emballage B", 
                                 'PREVENTIVE DUE'
                               ),
                             ),
@@ -294,13 +248,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('API SERVICES HEALTH', style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold, color: Colors.grey)),
+                            Text('SANTÉ DES SERVICES API', style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold, color: Colors.grey)),
                             const SizedBox(height: 16),
-                            _buildHealthItem('Auth Services', true),
+                            _buildHealthItem("Services d'authentification", true),
                             const Divider(height: 24),
-                            _buildHealthItem('Asset Database', true),
+                            _buildHealthItem("Base de données d'équipements", true),
                             const Divider(height: 24),
-                            _buildHealthItem('Maintenance API', false),
+                            _buildHealthItem('API de maintenance', false),
                           ],
                         ),
                       ),
@@ -467,70 +421,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildPredictiveChart() {
-    return LineChart(
-      LineChartData(
-        gridData: const FlGridData(show: true, drawVerticalLine: false),
-        titlesData: FlTitlesData(
-          show: true,
-          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          bottomTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              getTitlesWidget: (value, meta) {
-                switch (value.toInt()) {
-                  case 0: return const Text('Now', style: TextStyle(color: Colors.grey, fontSize: 10));
-                  case 2: return const Text('+12h', style: TextStyle(color: Colors.grey, fontSize: 10));
-                  case 4: return const Text('+24h', style: TextStyle(color: Colors.grey, fontSize: 10));
-                  case 6: return const Text('+48h', style: TextStyle(color: Colors.grey, fontSize: 10));
-                  case 8: return const Text('+72h', style: TextStyle(color: Colors.grey, fontSize: 10));
-                }
-                return const Text('');
-              },
-            ),
-          ),
-        ),
-        borderData: FlBorderData(show: false),
-        minX: 0,
-        maxX: 8,
-        minY: 0,
-        maxY: 10,
-        lineBarsData: [
-          LineChartBarData(
-            spots: const [
-              FlSpot(0, 1), FlSpot(2, 1.5), FlSpot(4, 3), FlSpot(6, 8), FlSpot(8, 9),
-            ],
-            isCurved: true,
-            color: AppTheme.primaryGreenDark,
-            barWidth: 3,
-            isStrokeCapRound: true,
-            dotData: FlDotData(
-              show: true,
-              checkToShowDot: (spot, barData) => spot.x == 6,
-              getDotPainter: (spot, percent, barData, index) => FlDotCirclePainter(
-                radius: 8, color: AppTheme.statusCritical, strokeWidth: 0,
-              ),
-            ),
-            belowBarData: BarAreaData(
-              show: true,
-              color: AppTheme.primaryGreenDark.withValues(alpha: 0.1),
-            ),
-          ),
-          LineChartBarData(
-            spots: const [
-              FlSpot(0, 2), FlSpot(2, 1.8), FlSpot(4, 2), FlSpot(6, 1.9), FlSpot(8, 2.5),
-            ],
-            isCurved: true,
-            color: Colors.grey.withValues(alpha: 0.5),
-            barWidth: 2,
-            dotData: const FlDotData(show: false),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _buildMobileDashboard(BuildContext context) {
     return SingleChildScrollView(
@@ -546,7 +436,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Hello, Tech', style: Theme.of(context).textTheme.headlineMedium),
+                    Text('Bonjour, Tech', style: Theme.of(context).textTheme.headlineMedium),
                     const SizedBox(height: 4),
                     const Row(
                       children: [
@@ -577,11 +467,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             child: Row(
               children: [
-                Expanded(child: _buildQuickActionCard('Scan Asset', Icons.qr_code_scanner, AppTheme.primaryGreen, false)),
+                Expanded(child: _buildQuickActionCard('Scanner équip.', Icons.qr_code_scanner, AppTheme.primaryGreen, false)),
                 const SizedBox(width: 12),
-                Expanded(child: _buildQuickActionCard('New Work', Icons.add_circle_outline, AppTheme.primaryGreenDark, true)),
+                Expanded(child: _buildQuickActionCard('Nouv. Travail', Icons.add_circle_outline, AppTheme.primaryGreenDark, true)),
                 const SizedBox(width: 12),
-                Expanded(child: _buildQuickActionCard('Report', Icons.warning_amber_rounded, AppTheme.statusCritical, false)),
+                Expanded(child: _buildQuickActionCard('Signaler', Icons.warning_amber_rounded, AppTheme.statusCritical, false)),
               ],
             ),
           ),
@@ -670,8 +560,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                _buildStaticMobileTaskCard('WO-9A2B', 'IN_PROGRESS', 'Hydraulic Pressure Drop Detected', 'Conveyor Motor A'),
-                _buildStaticMobileTaskCard('WO-4F1C', 'PENDING', 'Scheduled Lubrication', 'Packaging Unit B'),
+                _buildStaticMobileTaskCard('WO-9A2B', 'IN_PROGRESS', 'Baisse de pression hydraulique détectée', 'Conveyor Motor A'),
+                _buildStaticMobileTaskCard('WO-4F1C', 'PENDING', 'Lubrification programmée', 'Packaging Unit B'),
               ],
             ),
           ),

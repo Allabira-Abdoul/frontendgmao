@@ -16,7 +16,7 @@ class FormDialog extends StatelessWidget {
     required this.onCancel,
     required this.onSubmit,
     this.isLoading = false,
-    this.submitText = 'Save',
+    this.submitText = 'Enregistrer',
     this.width = 450,
   });
 
@@ -31,7 +31,7 @@ class FormDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: isLoading ? null : onCancel,
-          child: const Text('Cancel'),
+          child: const Text('Annuler'),
         ),
         ElevatedButton(
           onPressed: isLoading ? null : onSubmit,

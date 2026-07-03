@@ -83,7 +83,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
 
     if (_error != null || _equipment == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Error')),
+        appBar: AppBar(title: const Text('Erreur')),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -153,8 +153,8 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
           title: 'Details',
           children: [
             _buildInfoRow('Code', _equipment!.code),
-            _buildInfoRow('Status', _equipment!.status),
-            _buildInfoRow('Location', _equipment!.location, trailing: IconButton(
+            _buildInfoRow('Statut', _equipment!.status),
+            _buildInfoRow('Emplacement', _equipment!.location, trailing: IconButton(
               icon: const Icon(Icons.edit, size: 16),
               tooltip: 'Change Location',
               onPressed: _showLocationEditDialog,
@@ -327,10 +327,10 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
               value: locations.contains(selectedLocation) ? selectedLocation : locations.first,
               items: locations.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
               onChanged: (v) => setDialogState(() => selectedLocation = v!),
-              decoration: const InputDecoration(labelText: 'Location'),
+              decoration: const InputDecoration(labelText: 'Emplacement'),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+              TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
               ElevatedButton(
                 onPressed: () async {
                   Navigator.pop(context);
@@ -345,7 +345,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
                     }
                   }
                 },
-                child: const Text('Save'),
+                child: const Text('Enregistrer'),
               ),
             ],
           );
@@ -459,7 +459,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   TextFormField(
-                    decoration: const InputDecoration(labelText: 'Title'),
+                    decoration: const InputDecoration(labelText: 'Titre'),
                     validator: (v) => v!.isEmpty ? 'Required' : null,
                     onSaved: (v) => title = v!,
                   ),
@@ -478,7 +478,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
                   DropdownButtonFormField<String>(
                     value: maintenanceCategory,
                     decoration: const InputDecoration(labelText: 'Category'),
-                    items: ['PREVENTIVE', 'CORRECTIVE', 'PREDICTIVE']
+                    items: ['PREVENTIVE', 'CORRECTIVE']
                         .map((e) => DropdownMenuItem(value: e, child: Text(e)))
                         .toList(),
                     onChanged: (v) => maintenanceCategory = v!,
@@ -496,7 +496,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
             ElevatedButton(
               onPressed: () async {
                 if (!formKey.currentState!.validate()) return;
@@ -513,7 +513,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
                 });
                 if (mounted) setState(() => _isLoading = false);
               },
-              child: const Text('Save'),
+              child: const Text('Enregistrer'),
             ),
           ],
         );
@@ -552,7 +552,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
             ElevatedButton(
               onPressed: () async {
                 if (!formKey.currentState!.validate()) return;
@@ -566,7 +566,7 @@ class _EquipmentDetailScreenState extends State<EquipmentDetailScreen> with Sing
                 });
                 if (mounted) setState(() => _isLoading = false);
               },
-              child: const Text('Save'),
+              child: const Text('Enregistrer'),
             ),
           ],
         );
@@ -670,7 +670,7 @@ class _InstallPartDialogState extends State<_InstallPartDialog> {
             ),
             const SizedBox(height: 12),
             TextFormField(
-              decoration: const InputDecoration(labelText: 'Serial Number'),
+              decoration: const InputDecoration(labelText: 'Numéro de série'),
               validator: (v) => v == null || v.isEmpty ? 'Required' : null,
               onSaved: (v) => _serialNumber = v!,
             ),
@@ -687,7 +687,7 @@ class _InstallPartDialogState extends State<_InstallPartDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
         ElevatedButton(
           onPressed: _isLoading ? null : _submit,
           child: _isLoading 

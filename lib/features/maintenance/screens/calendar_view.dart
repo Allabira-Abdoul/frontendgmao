@@ -248,7 +248,7 @@ class _CalendarViewState extends State<CalendarView> {
               children: [
                 if (orders.isNotEmpty) const Padding(
                   padding: EdgeInsets.symmetric(vertical: 8.0),
-                  child: Text('Work Orders', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                  child: Text('Bons de travail', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                 ),
                 ...orders.map((wo) => Card(
                   margin: const EdgeInsets.only(bottom: 8),

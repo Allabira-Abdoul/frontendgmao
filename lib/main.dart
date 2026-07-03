@@ -45,10 +45,6 @@ import 'features/audit/adapters/driven/repositories/audit_repository_impl.dart';
 import 'features/audit/adapters/driving/state/audit_notifier.dart';
 import 'features/audit/domain/ports/audit_repository_port.dart';
 
-import 'features/insights/adapters/driven/remote/insights_api_client.dart';
-import 'features/insights/adapters/driven/repositories/insights_repository_impl.dart';
-import 'features/insights/adapters/driving/state/insights_notifier.dart';
-import 'features/insights/domain/ports/insights_repository_port.dart';
 
 final sl = GetIt.instance;
 
@@ -152,16 +148,6 @@ void setupDependencyInjection() {
     () => AuditNotifier(repository: sl<AuditRepositoryPort>()),
   );
 
-  // --- Predictive Insights Dependencies ---
-  sl.registerLazySingleton<InsightsApiClient>(
-    () => InsightsApiClient(networkClient: sl<NetworkClient>()),
-  );
-  sl.registerLazySingleton<InsightsRepositoryPort>(
-    () => InsightsRepositoryImpl(remoteClient: sl<InsightsApiClient>()),
-  );
-  sl.registerFactory<InsightsNotifier>(
-    () => InsightsNotifier(repository: sl<InsightsRepositoryPort>()),
-  );
 
   // Driving Adapters State Notifiers (Primary)
   sl.registerLazySingleton<AuthNotifier>(
@@ -191,7 +177,7 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'SkyOps CMMS',
+      title: 'GMAO SkyOps',
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.system,

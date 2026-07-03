@@ -26,12 +26,9 @@ class ResponsiveLayoutShell extends StatelessWidget {
         context.go('/work-orders');
         break;
       case 3:
-        context.go('/insights');
-        break;
-      case 4:
         context.go('/users');
         break;
-      case 5:
+      case 4:
         context.go('/audit');
         break;
     }
@@ -42,9 +39,8 @@ class ResponsiveLayoutShell extends StatelessWidget {
       case 0: return '/dashboard';
       case 1: return '/assets';
       case 2: return '/work-orders';
-      case 3: return '/insights';
-      case 4: return '/users';
-      case 5: return '/audit';
+      case 3: return '/users';
+      case 4: return '/audit';
       default: return '/dashboard';
     }
   }
@@ -55,17 +51,15 @@ class ResponsiveLayoutShell extends StatelessWidget {
     final currentPath = _getPathForIndex(currentIndex);
 
     final List<Map<String, dynamic>> bottomNavData = [
-      {'path': '/dashboard', 'icon': Icons.home_outlined, 'activeIcon': Icons.home, 'label': 'Home'},
+      {'path': '/dashboard', 'icon': Icons.home_outlined, 'activeIcon': Icons.home, 'label': 'Accueil'},
     ];
     if (privileges.contains('ASSET_VIEW')) {
-      bottomNavData.add({'path': '/assets', 'icon': Icons.inventory_2_outlined, 'activeIcon': Icons.inventory_2, 'label': 'Assets'});
+      bottomNavData.add({'path': '/assets', 'icon': Icons.inventory_2_outlined, 'activeIcon': Icons.inventory_2, 'label': 'Équipements'});
     }
     if (privileges.contains('WORKORDER_VIEW')) {
-      bottomNavData.add({'path': '/work-orders', 'icon': Icons.assignment_outlined, 'activeIcon': Icons.assignment, 'label': 'Orders'});
+      bottomNavData.add({'path': '/work-orders', 'icon': Icons.assignment_outlined, 'activeIcon': Icons.assignment, 'label': 'Bons'});
     }
-    if (privileges.contains('ANALYTICS_VIEW')) {
-      bottomNavData.add({'path': '/insights', 'icon': Icons.insights_outlined, 'activeIcon': Icons.insights, 'label': 'Insights'});
-    }
+
 
     int activeBottomIndex = bottomNavData.indexWhere((data) => data['path'] == currentPath);
     if (activeBottomIndex == -1) activeBottomIndex = 0;
@@ -80,7 +74,7 @@ class ResponsiveLayoutShell extends StatelessWidget {
                 icon: const Icon(Icons.menu),
                 onPressed: () {},
               ),
-              title: const Text('SkyOps CMMS'),
+              title: const Text('GMAO SkyOps'),
               actions: [
                 IconButton(
                   icon: const Icon(Icons.notifications_none),
@@ -142,12 +136,12 @@ class ResponsiveLayoutShell extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Confirm Logout'),
-        content: const Text('Are you sure you want to log out of your account?'),
+        title: const Text('Confirmer la déconnexion'),
+        content: const Text('Êtes-vous sûr de vouloir vous déconnecter de votre compte ?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: const Text('Annuler'),
           ),
           ElevatedButton(
             onPressed: () {
@@ -155,7 +149,7 @@ class ResponsiveLayoutShell extends StatelessWidget {
               sl<AuthNotifier>().logout();
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Logout', style: TextStyle(color: Colors.white)),
+            child: const Text('Se déconnecter', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -204,7 +198,7 @@ class _DesktopSidebar extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'SkyOps Terminal A',
+                        'Terminal A SkyOps',
                         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                       ),
                       SizedBox(height: 4),
@@ -212,7 +206,7 @@ class _DesktopSidebar extends StatelessWidget {
                         children: [
                           Icon(Icons.circle, color: AppTheme.statusOnline, size: 8),
                           SizedBox(width: 6),
-                          Text('Operational Status: Normal', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                          Text('Statut Opérationnel : Normal', style: TextStyle(fontSize: 10, color: Colors.grey)),
                         ],
                       ),
                     ],
@@ -231,7 +225,7 @@ class _DesktopSidebar extends StatelessWidget {
               child: ElevatedButton.icon(
                 onPressed: () {},
                 icon: const Icon(Icons.add),
-                label: const Text('New Work Order'),
+                label: const Text('Nouveau bon de travail'),
                 style: ElevatedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 48),
                 ),
@@ -246,7 +240,7 @@ class _DesktopSidebar extends StatelessWidget {
                 _SidebarItem(
                   icon: Icons.dashboard_outlined,
                   activeIcon: Icons.dashboard,
-                  title: 'Dashboard',
+                  title: 'Tableau de bord',
                   isSelected: currentIndex == 0,
                   onTap: () => onItemSelected(0),
                 ),
@@ -254,7 +248,7 @@ class _DesktopSidebar extends StatelessWidget {
                   _SidebarItem(
                     icon: Icons.inventory_2_outlined,
                     activeIcon: Icons.inventory_2,
-                    title: 'Asset Inventory',
+                    title: 'Inventaire des équipements',
                     isSelected: currentIndex == 1,
                     onTap: () => onItemSelected(1),
                   ),
@@ -262,18 +256,11 @@ class _DesktopSidebar extends StatelessWidget {
                   _SidebarItem(
                     icon: Icons.build_outlined,
                     activeIcon: Icons.build,
-                    title: 'Work Orders',
+                    title: 'Bons de travail',
                     isSelected: currentIndex == 2,
                     onTap: () => onItemSelected(2),
                   ),
-                if (privileges.contains('ANALYTICS_VIEW'))
-                  _SidebarItem(
-                    icon: Icons.insights_outlined,
-                    activeIcon: Icons.insights,
-                    title: 'Predictive Insights',
-                    isSelected: currentIndex == 3,
-                    onTap: () => onItemSelected(3),
-                  ),
+
                 if (privileges.contains('USER_VIEW') || privileges.contains('SYSTEM_AUDIT_VIEW') || privileges.contains('AUDIT_LOG_VIEW')) ...[
                   const SizedBox(height: 4),
                   const Padding(
@@ -285,17 +272,17 @@ class _DesktopSidebar extends StatelessWidget {
                     _SidebarItem(
                       icon: Icons.manage_accounts_outlined,
                       activeIcon: Icons.manage_accounts,
-                      title: 'User Management',
-                      isSelected: currentIndex == 4,
-                      onTap: () => onItemSelected(4),
+                      title: 'Gestion des utilisateurs',
+                      isSelected: currentIndex == 3,
+                      onTap: () => onItemSelected(3),
                     ),
                   if (privileges.contains('SYSTEM_AUDIT_VIEW') || privileges.contains('AUDIT_LOG_VIEW'))
                     _SidebarItem(
                       icon: Icons.security_outlined,
                       activeIcon: Icons.security,
-                      title: 'System Audit',
-                      isSelected: currentIndex == 5,
-                      onTap: () => onItemSelected(5),
+                      title: 'Audit système',
+                      isSelected: currentIndex == 4,
+                      onTap: () => onItemSelected(4),
                     ),
                 ],
               ],
@@ -319,25 +306,25 @@ class _DesktopSidebar extends StatelessWidget {
                 _SidebarItem(
                   icon: Icons.settings_outlined,
                   activeIcon: Icons.settings,
-                  title: 'Settings',
+                  title: 'Paramètres',
                   isSelected: false,
                   onTap: () {},
                 ),
                 _SidebarItem(
                   icon: Icons.logout,
                   activeIcon: Icons.logout,
-                  title: 'Logout',
+                  title: 'Se déconnecter',
                   isSelected: false,
                   onTap: () {
                     showDialog(
                       context: context,
                       builder: (context) => AlertDialog(
-                        title: const Text('Confirm Logout'),
-                        content: const Text('Are you sure you want to log out of your account?'),
+                        title: const Text('Confirmer la déconnexion'),
+                        content: const Text('Êtes-vous sûr de vouloir vous déconnecter de votre compte ?'),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.of(context).pop(),
-                            child: const Text('Cancel'),
+                            child: const Text('Annuler'),
                           ),
                           ElevatedButton(
                             onPressed: () {
@@ -345,7 +332,7 @@ class _DesktopSidebar extends StatelessWidget {
                               sl<AuthNotifier>().logout();
                             },
                             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                            child: const Text('Logout', style: TextStyle(color: Colors.white)),
+                            child: const Text('Se déconnecter', style: TextStyle(color: Colors.white)),
                           ),
                         ],
                       ),

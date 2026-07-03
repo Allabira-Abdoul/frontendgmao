@@ -138,8 +138,8 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
               DataColumn(label: Text('Code')),
               DataColumn(label: Text('Model Blueprint')),
               DataColumn(label: Text('Category')),
-              DataColumn(label: Text('Status')),
-              DataColumn(label: Text('Location')),
+              DataColumn(label: Text('Statut')),
+              DataColumn(label: Text('Emplacement')),
               DataColumn(label: Text('Actions')),
             ],
             rows: _notifier.equipmentInstances.where((inst) {
@@ -568,8 +568,8 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
                                 title: const Text('Delete Supplier?'),
                                 content: const Text('Are you sure you want to delete this supplier?'),
                                 actions: [
-                                  TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-                                  TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete', style: TextStyle(color: Colors.red))),
+                                  TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
+                                  TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Supprimer', style: TextStyle(color: Colors.red))),
                                 ],
                               ),
                             );
@@ -720,7 +720,7 @@ class _EquipmentInstanceFormDialogState extends State<_EquipmentInstanceFormDial
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 value: _location,
-                decoration: const InputDecoration(labelText: 'Location'),
+                decoration: const InputDecoration(labelText: 'Emplacement'),
                 items: _airports.map((a) {
                   return DropdownMenuItem(value: a['code']!, child: Text("${a['name']} (${a['code']})"));
                 }).toList(),

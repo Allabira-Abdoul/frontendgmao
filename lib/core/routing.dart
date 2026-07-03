@@ -9,7 +9,6 @@ import '../features/work_orders/screens/work_orders_screen.dart' as old_work_ord
 import '../features/maintenance/screens/work_orders_screen.dart';
 import '../features/maintenance/screens/maintenance_execution_screen.dart';
 import '../features/assets/screens/assets_screen.dart';
-import '../features/insights/screens/insights_screen.dart';
 import '../features/responsive/responsive_layout_shell.dart';
 import '../features/assets/screens/assets_screen.dart';
 import '../features/assets/screens/equipment_detail_screen.dart';
@@ -46,7 +45,6 @@ GoRouter createRouter(AuthNotifier authNotifier) {
         
         if (loc.startsWith('/assets') && !privileges.contains('ASSET_VIEW')) return '/dashboard';
         if (loc.startsWith('/work-orders') && !privileges.contains('WORKORDER_VIEW')) return '/dashboard';
-        if (loc.startsWith('/insights') && !privileges.contains('ANALYTICS_VIEW')) return '/dashboard';
         if (loc.startsWith('/users') && !privileges.contains('USER_VIEW')) return '/dashboard';
         if (loc.startsWith('/audit') && !(privileges.contains('SYSTEM_AUDIT_VIEW') || privileges.contains('AUDIT_LOG_VIEW'))) return '/dashboard';
       }
@@ -107,10 +105,6 @@ GoRouter createRouter(AuthNotifier authNotifier) {
             },
           ),
           GoRoute(
-            path: '/insights',
-            builder: (context, state) => const InsightsScreen(),
-          ),
-          GoRoute(
             path: '/users',
             builder: (context, state) => const UsersScreen(),
           ),
@@ -128,8 +122,7 @@ int _calculateSelectedIndex(String location) {
   if (location.startsWith('/dashboard')) return 0;
   if (location.startsWith('/assets')) return 1;
   if (location.startsWith('/work-orders')) return 2;
-  if (location.startsWith('/insights')) return 3;
-  if (location.startsWith('/users')) return 4;
-  if (location.startsWith('/audit')) return 5;
+  if (location.startsWith('/users')) return 3;
+  if (location.startsWith('/audit')) return 4;
   return 0;
 }

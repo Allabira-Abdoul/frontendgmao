@@ -58,7 +58,7 @@ class _UsersScreenState extends State<UsersScreen> {
         title: const Text('Reset Password'),
         content: Text('Are you sure you want to reset the password for ${user.fullName}?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () => Navigator.pop(context, true), 
@@ -111,11 +111,11 @@ class _UsersScreenState extends State<UsersScreen> {
         title: const Text('Delete User'),
         content: Text('Are you sure you want to permanently delete ${user.fullName}?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete', style: TextStyle(color: Colors.white)),
+            child: const Text('Supprimer', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -136,11 +136,11 @@ class _UsersScreenState extends State<UsersScreen> {
         title: const Text('Delete Role'),
         content: Text('Are you sure you want to delete role ${role.name}?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete', style: TextStyle(color: Colors.white)),
+            child: const Text('Supprimer', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -161,11 +161,11 @@ class _UsersScreenState extends State<UsersScreen> {
         title: const Text('Delete Team'),
         content: Text('Are you sure you want to delete team ${team.name}?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete', style: TextStyle(color: Colors.white)),
+            child: const Text('Supprimer', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -232,10 +232,10 @@ class _UsersScreenState extends State<UsersScreen> {
               onRetry: _notifier.fetchAll,
         columns: const [
           DataColumn(label: Text('Full Name')),
-          DataColumn(label: Text('Email')),
+          DataColumn(label: Text('E-mail')),
           DataColumn(label: Text('Role')),
           DataColumn(label: Text('Team')),
-          DataColumn(label: Text('Status')),
+          DataColumn(label: Text('Statut')),
           DataColumn(label: Text('Actions')),
         ],
         rows: _notifier.users.map((user) {
@@ -549,7 +549,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
               ),
               const SizedBox(height: 12),
               if (!isEdit) TextFormField(
-                decoration: const InputDecoration(labelText: 'Password'),
+                decoration: const InputDecoration(labelText: 'Mot de passe'),
                 obscureText: true,
                 validator: (v) => v == null || v.length < 8 ? 'Min 8 chars' : null,
                 onSaved: (v) => _password = v!,
@@ -587,7 +587,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   value: _status,
-                  decoration: const InputDecoration(labelText: 'Status'),
+                  decoration: const InputDecoration(labelText: 'Statut'),
                   items: const [
                     DropdownMenuItem(value: 'ACTIVE', child: Text('Active')),
                     DropdownMenuItem(value: 'INACTIVE', child: Text('Inactive')),

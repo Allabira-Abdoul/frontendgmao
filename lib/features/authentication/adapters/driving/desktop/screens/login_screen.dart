@@ -104,7 +104,7 @@ class _DesktopLoginScreenState extends State<DesktopLoginScreen> {
                                     widget.notifier.login(_emailController.text, _passwordController.text);
                                   },
                                   decoration: InputDecoration(
-                                    labelText: 'Password',
+                                    labelText: 'Mot de passe',
                                     prefixIcon: const Icon(Icons.lock_outline),
                                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                   ),
@@ -133,7 +133,7 @@ class _DesktopLoginScreenState extends State<DesktopLoginScreen> {
                             listenable: widget.notifier,
                             builder: (context, _) {
                               return CustomButton(
-                                text: 'Sign In',
+                                text: "S'identifier",
                                 isLoading: widget.notifier.status == AuthStatus.loading,
                                 onPressed: () {
                                   TextInput.finishAutofillContext();

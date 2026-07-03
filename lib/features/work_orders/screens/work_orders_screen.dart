@@ -372,7 +372,7 @@ class _WorkOrdersScreenState extends State<WorkOrdersScreen> {
                                 children: [
                                   Icon(Icons.timer_outlined, size: 14),
                                   SizedBox(width: 4),
-                                  Text('In Progress', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                                  Text('En cours', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                                 ],
                               ),
                             )
@@ -514,7 +514,7 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
   Widget build(BuildContext context) {
     final isEdit = widget.workOrder != null;
     return AlertDialog(
-      title: Text(isEdit ? 'Edit Work Order' : 'Create Work Order'),
+      title: Text(isEdit ? 'Modifier le bon de travail' : 'Créer un bon de travail'),
       content: SizedBox(
         width: 450,
         child: Form(
@@ -525,7 +525,7 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
               children: [
                 TextFormField(
                   initialValue: _title,
-                  decoration: const InputDecoration(labelText: 'Title'),
+                  decoration: const InputDecoration(labelText: 'Titre'),
                   validator: (v) => v == null || v.isEmpty ? 'Required' : null,
                   onSaved: (v) => _title = v!,
                 ),
@@ -555,7 +555,7 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         value: _priority,
-                        decoration: const InputDecoration(labelText: 'Priority'),
+                        decoration: const InputDecoration(labelText: 'Priorité'),
                         items: const [
                           DropdownMenuItem(value: 'LOW', child: Text('Low')),
                           DropdownMenuItem(value: 'MEDIUM', child: Text('Medium')),
@@ -570,12 +570,12 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
                     if (isEdit) Expanded(
                       child: DropdownButtonFormField<String>(
                         value: _status,
-                        decoration: const InputDecoration(labelText: 'Status'),
+                        decoration: const InputDecoration(labelText: 'Statut'),
                         items: const [
-                          DropdownMenuItem(value: 'PENDING', child: Text('Pending')),
-                          DropdownMenuItem(value: 'IN_PROGRESS', child: Text('In Progress')),
-                          DropdownMenuItem(value: 'COMPLETED', child: Text('Completed')),
-                          DropdownMenuItem(value: 'CANCELLED', child: Text('Cancelled')),
+                          DropdownMenuItem(value: 'PENDING', child: Text('En attente')),
+                          DropdownMenuItem(value: 'IN_PROGRESS', child: Text('En cours')),
+                          DropdownMenuItem(value: 'COMPLETED', child: Text('Terminé')),
+                          DropdownMenuItem(value: 'CANCELLED', child: Text('Annulé')),
                         ],
                         onChanged: (v) => setState(() => _status = v!),
                         onSaved: (v) => _status = v!,
@@ -589,7 +589,7 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
         ElevatedButton(
           onPressed: _isLoading ? null : _submit,
           child: _isLoading 
@@ -666,7 +666,7 @@ class _InterventionFormDialogState extends State<_InterventionFormDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
         ElevatedButton(
           onPressed: _isLoading ? null : _submit,
           child: _isLoading 

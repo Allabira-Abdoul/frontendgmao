@@ -71,7 +71,7 @@ class _ReportDefectDialogState extends State<ReportDefectDialog> {
                 Text('Asset: ${widget.assetName}', style: const TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 16),
                 TextFormField(
-                  decoration: const InputDecoration(labelText: 'Title'),
+                  decoration: const InputDecoration(labelText: 'Titre'),
                   validator: (v) => v == null || v.isEmpty ? 'Required' : null,
                   onSaved: (v) => _title = v!,
                 ),
@@ -121,7 +121,7 @@ class _ReportDefectDialogState extends State<ReportDefectDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: const Text('Annuler'),
         ),
         ListenableBuilder(
           listenable: _notifier,
