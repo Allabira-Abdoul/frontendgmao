@@ -7,6 +7,7 @@ import '../../assets/adapters/driving/state/asset_notifier.dart';
 import '../../users/adapters/driving/state/user_notifier.dart';
 import 'calendar_view.dart';
 import '../domain/models/defect_alert.dart';
+import 'schedule_form_screen.dart';
 
 class WorkOrdersScreen extends StatefulWidget {
   const WorkOrdersScreen({super.key});
@@ -62,6 +63,14 @@ class _WorkOrdersScreenState extends State<WorkOrdersScreen> {
             onPressed: () => _showWorkOrderFormDialog(context),
             icon: const Icon(Icons.add),
             label: const Text('New Order'),
+          ),
+          const SizedBox(width: 8),
+          ElevatedButton.icon(
+            onPressed: () {
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const ScheduleFormScreen()));
+            },
+            icon: const Icon(Icons.event_repeat),
+            label: const Text('New Schedule'),
           ),
           const SizedBox(width: 16),
           IconButton(

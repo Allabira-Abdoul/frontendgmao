@@ -183,15 +183,12 @@ class MaintenanceNotifier extends ChangeNotifier {
     final index = _workOrders.indexWhere((w) => w.id == workOrderId);
     if (index == -1) return;
 
-    final originalStatus = _workOrders[index].status;
-    _workOrders[index] = _workOrders[index].copyWith(status: 'COMPLETED');
-    notifyListeners();
-
     try {
       await _repository.updateIntervention(workOrderId, interventionId, data);
       await _repository.endIntervention(workOrderId, interventionId);
+      // Fetch fresh to get updated interventions list
+      fetchWorkOrders();
     } catch (e) {
-      _workOrders[index] = _workOrders[index].copyWith(status: originalStatus);
       _error = 'Failed to end intervention.';
       notifyListeners();
     }
@@ -223,6 +220,8 @@ class MaintenanceNotifier extends ChangeNotifier {
       if (data.containsKey('asset_id')) {
         await fetchAssetSchedulesAndReadings(data['asset_id']);
       }
+      // Refresh global schedules list so it appears on the calendar immediately
+      await fetchWorkOrders();
     } catch (e) {
       _error = 'Failed to create schedule: $e';
       notifyListeners();

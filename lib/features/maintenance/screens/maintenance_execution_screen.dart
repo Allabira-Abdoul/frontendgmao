@@ -135,10 +135,30 @@ class _InterventionExecutionScreenState extends State<InterventionExecutionScree
             Text('Description: ${_workOrder!.description}', style: const TextStyle(fontSize: 16)),
             const SizedBox(height: 24),
 
-            if (!isStarted && !isDone)
+            if (_workOrder!.interventions.isNotEmpty) ...[
+              const Text('Logged Interventions', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              ListView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: _workOrder!.interventions.length,
+                itemBuilder: (context, index) {
+                  final inv = _workOrder!.interventions[index];
+                  return Card(
+                    child: ListTile(
+                      title: Text(inv['description'] ?? 'No description'),
+                      subtitle: Text('Started: ${inv['started_at'] ?? 'Unknown'}\nEnded: ${inv['ended_at'] ?? 'In Progress'}'),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 24),
+            ],
+
+            if (!isStarted && !isDone) ...[
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 24), // Massive tap target
+                  padding: const EdgeInsets.symmetric(vertical: 24),
                   backgroundColor: Colors.blue,
                 ),
                 onPressed: _isStarting ? null : () async {
@@ -151,8 +171,20 @@ class _InterventionExecutionScreenState extends State<InterventionExecutionScree
                 },
                 child: _isStarting 
                   ? const CircularProgressIndicator(color: Colors.white)
-                  : const Text('START INTERVENTION', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
+                  : const Text('START NEW INTERVENTION', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
               ),
+              const SizedBox(height: 16),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  side: const BorderSide(color: Colors.green, width: 2),
+                ),
+                onPressed: () {
+                  _notifier.updateWorkOrderStatus(_workOrder!.id, 'COMPLETED');
+                },
+                child: const Text('MARK WORK ORDER AS COMPLETED', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.green)),
+              ),
+            ],
 
             if (isStarted) ...[
               const Divider(),
@@ -218,8 +250,15 @@ class _InterventionExecutionScreenState extends State<InterventionExecutionScree
                     'measurements': measurements,
                   };
                   _notifier.completeIntervention(_workOrder!.id, _executionId!, data);
+                  setState(() {
+                    _executionId = null;
+                    _descriptionController.clear();
+                    for (var c in _controllers.values) {
+                      c.clear();
+                    }
+                  });
                 },
-                child: const Text('SUBMIT & COMPLETE', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
+                child: const Text('LOG INTERVENTION', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
               ),
             ]
           ],

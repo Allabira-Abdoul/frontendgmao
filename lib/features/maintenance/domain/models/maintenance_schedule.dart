@@ -6,6 +6,8 @@ class MaintenanceSchedule {
   final String frequency;
   final int? intervalMonths;
   final double? intervalHours;
+  final DateTime? startDate;
+  final DateTime? endDate;
   final DateTime? nextScheduledDate;
   final double? nextScheduledUsage;
   final String maintenanceCategory;
@@ -23,6 +25,8 @@ class MaintenanceSchedule {
     required this.frequency,
     this.intervalMonths,
     this.intervalHours,
+    this.startDate,
+    this.endDate,
     this.nextScheduledDate,
     this.nextScheduledUsage,
     required this.maintenanceCategory,
@@ -42,6 +46,12 @@ class MaintenanceSchedule {
       frequency: json['frequency'] as String,
       intervalMonths: json['interval_months'] as int?,
       intervalHours: (json['interval_hours'] as num?)?.toDouble(),
+      startDate: json['start_date'] != null
+          ? DateTime.parse(json['start_date'] as String).toLocal()
+          : null,
+      endDate: json['end_date'] != null
+          ? DateTime.parse(json['end_date'] as String).toLocal()
+          : null,
       nextScheduledDate: json['next_scheduled_date'] != null
           ? DateTime.parse(json['next_scheduled_date'] as String).toLocal()
           : null,
