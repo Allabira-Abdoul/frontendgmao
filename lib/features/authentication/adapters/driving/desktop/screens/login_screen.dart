@@ -36,7 +36,7 @@ class _DesktopLoginScreenState extends State<DesktopLoginScreen> {
                       Icon(Icons.dashboard_customize_outlined, size: 96, color: Colors.white),
                       SizedBox(height: 24),
                       Text(
-                        'GMAO Premium Core',
+                        'GMAO Core',
                         style: TextStyle(
                           fontSize: 40,
                           fontWeight: FontWeight.bold,
