@@ -1,3 +1,4 @@
+import '../../../core/state/view_state.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import '../adapters/driving/state/maintenance_notifier.dart';
@@ -42,7 +43,7 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen> {
     _maintenanceNotifier = GetIt.I<MaintenanceNotifier>();
     _assetNotifier = GetIt.I<AssetNotifier>();
     
-    if (_assetNotifier.equipmentInstances.isEmpty && _assetNotifier.state != AssetState.loading) {
+    if (_assetNotifier.equipmentInstances.isEmpty && _assetNotifier.state != ViewState.loading) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _assetNotifier.fetchAll();
       });

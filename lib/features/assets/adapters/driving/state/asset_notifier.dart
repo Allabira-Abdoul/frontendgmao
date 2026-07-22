@@ -1,3 +1,4 @@
+import '../../../../../core/state/view_state.dart';
 import 'package:flutter/material.dart';
 import '../../../domain/models/equipment_model.dart';
 import '../../../domain/models/part_model.dart';
@@ -8,15 +9,13 @@ import '../../../domain/models/part_instance.dart';
 
 import '../../../domain/ports/asset_repository_port.dart';
 
-enum AssetState { initial, loading, loaded, error }
-
 class AssetNotifier extends ChangeNotifier {
   final AssetRepositoryPort _repository;
 
   AssetNotifier({required AssetRepositoryPort repository}) : _repository = repository;
 
-  AssetState _state = AssetState.initial;
-  AssetState get state => _state;
+  ViewState _state = ViewState.initial;
+  ViewState get state => _state;
 
   List<EquipmentModel> _equipmentModels = [];
   List<EquipmentModel> get equipmentModels => _equipmentModels;
@@ -37,7 +36,7 @@ class AssetNotifier extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   Future<void> fetchAll() async {
-    _state = AssetState.loading;
+    _state = ViewState.loading;
     notifyListeners();
 
     try {
@@ -53,10 +52,10 @@ class AssetNotifier extends ChangeNotifier {
       _suppliers = resSuppliers;
       _consumables = resConsumables;
       
-      _state = AssetState.loaded;
+      _state = ViewState.loaded;
     } catch (e) {
       _errorMessage = e.toString();
-      _state = AssetState.error;
+      _state = ViewState.error;
     } finally {
       notifyListeners();
     }

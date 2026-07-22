@@ -6,7 +6,6 @@ import '../adapters/driving/state/maintenance_notifier.dart';
 import '../../assets/adapters/driving/state/asset_notifier.dart';
 import '../../users/adapters/driving/state/user_notifier.dart';
 import 'calendar_view.dart';
-import '../domain/models/defect_alert.dart';
 import 'schedule_form_screen.dart';
 
 class WorkOrdersScreen extends StatefulWidget {

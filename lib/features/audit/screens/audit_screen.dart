@@ -1,3 +1,4 @@
+import '../../../core/state/view_state.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme.dart';
@@ -25,7 +26,7 @@ class _AuditScreenState extends State<AuditScreen> {
     super.initState();
     _notifier = sl<AuditNotifier>();
     _notifier.addListener(_onNotifierChanged);
-    if (_notifier.status == AuditStatus.initial) {
+    if (_notifier.status == ViewState.initial) {
       _notifier.loadLogs();
     }
   }
@@ -162,12 +163,12 @@ class _AuditScreenState extends State<AuditScreen> {
   }
 
   Widget _buildLogsTable(BuildContext context) {
-    if (_notifier.status == AuditStatus.loading) {
+    if (_notifier.status == ViewState.loading) {
       return const Center(child: CircularProgressIndicator(
         valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryGreen),
       ));
     }
-    if (_notifier.status == AuditStatus.error) {
+    if (_notifier.status == ViewState.error) {
       return ErrorRetryWidget(
         message: _notifier.error,
         onRetry: () => _notifier.loadLogs(),

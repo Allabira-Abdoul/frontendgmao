@@ -1,16 +1,15 @@
+import '../../../../../core/state/view_state.dart';
 import 'package:flutter/material.dart';
 import '../../../domain/models/user_profile.dart';
 import '../../../domain/ports/user_repository_port.dart';
-
-enum UserState { initial, loading, loaded, error }
 
 class UserNotifier extends ChangeNotifier {
   final UserRepositoryPort _repository;
 
   UserNotifier({required UserRepositoryPort repository}) : _repository = repository;
 
-  UserState _state = UserState.initial;
-  UserState get state => _state;
+  ViewState _state = ViewState.initial;
+  ViewState get state => _state;
 
   List<UserProfile> _users = [];
   List<UserProfile> get users => _users;
@@ -34,7 +33,7 @@ class UserNotifier extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   Future<void> fetchAll() async {
-    _state = UserState.loading;
+    _state = ViewState.loading;
     notifyListeners();
 
     try {
@@ -52,10 +51,10 @@ class UserNotifier extends ChangeNotifier {
       _systemPrivileges = futures[3] as List<String>;
       _compactRoles = futures[4] as List<Role>;
       _compactTeams = futures[5] as List<Team>;
-      _state = UserState.loaded;
+      _state = ViewState.loaded;
     } catch (e) {
       _errorMessage = e.toString();
-      _state = UserState.error;
+      _state = ViewState.error;
     } finally {
       notifyListeners();
     }

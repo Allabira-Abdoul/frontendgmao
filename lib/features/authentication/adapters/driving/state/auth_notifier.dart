@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../../../../core/utils/jwt/jwt_decoder.dart';
 import 'package:flutter/material.dart';
 import '../../../../../core/services/secure_storage_service.dart';
 import '../../../domain/entities/session.dart';
@@ -41,7 +42,7 @@ class AuthNotifier extends ChangeNotifier {
     final userData = await secureStorage.getUserData();
 
     if (token != null && refreshToken != null && userData['id'] != null && userData['email'] != null) {
-      final claims = _decodeJwtPayload(token);
+      final claims = JwtDecoder.decodePayload(token);
 
       _session = Session(
         token: token,
@@ -70,28 +71,7 @@ class AuthNotifier extends ChangeNotifier {
     }
   }
 
-  Map<String, dynamic> _decodeJwtPayload(String token) {
-    try {
-      final parts = token.split('.');
-      if (parts.length != 3) return {};
 
-      var payload = parts[1];
-      switch (payload.length % 4) {
-        case 2:
-          payload += '==';
-          break;
-        case 3:
-          payload += '=';
-          break;
-      }
-      payload = payload.replaceAll('-', '+').replaceAll('_', '/');
-
-      final decoded = utf8.decode(base64.decode(payload));
-      return json.decode(decoded) as Map<String, dynamic>;
-    } catch (_) {
-      return {};
-    }
-  }
 
   Future<void> login(String email, String password) async {
     _status = AuthStatus.loading;
