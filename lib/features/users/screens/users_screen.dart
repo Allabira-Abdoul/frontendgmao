@@ -1,3 +1,4 @@
+import '../../../core/state/view_state.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
@@ -23,7 +24,7 @@ class _UsersScreenState extends State<UsersScreen> {
     _notifier = GetIt.I<UserNotifier>();
     _notifier.addListener(_onChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_notifier.state == UserState.initial) {
+      if (_notifier.state == ViewState.initial) {
         _notifier.fetchAll();
       }
     });
@@ -227,7 +228,7 @@ class _UsersScreenState extends State<UsersScreen> {
             child: DataTableCard(
               title: 'Personnel Directory',
               subtitle: 'Manage roles and teams for all staff members',
-              isLoading: _notifier.state == UserState.loading,
+              isLoading: _notifier.state == ViewState.loading,
               errorMessage: _notifier.errorMessage,
               onRetry: _notifier.fetchAll,
         columns: const [
@@ -325,7 +326,7 @@ class _UsersScreenState extends State<UsersScreen> {
           child: DataTableCard(
             title: 'System Roles',
             subtitle: 'Manage RBAC capabilities',
-            isLoading: _notifier.state == UserState.loading,
+            isLoading: _notifier.state == ViewState.loading,
             errorMessage: _notifier.errorMessage,
             onRetry: _notifier.fetchAll,
             columns: const [
@@ -390,7 +391,7 @@ class _UsersScreenState extends State<UsersScreen> {
           child: DataTableCard(
             title: 'Teams',
             subtitle: 'Manage operational groups',
-            isLoading: _notifier.state == UserState.loading,
+            isLoading: _notifier.state == ViewState.loading,
             errorMessage: _notifier.errorMessage,
             onRetry: _notifier.fetchAll,
             columns: const [

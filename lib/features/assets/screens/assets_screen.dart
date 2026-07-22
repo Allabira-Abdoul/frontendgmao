@@ -1,3 +1,4 @@
+import '../../../core/state/view_state.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'dart:convert';
@@ -36,7 +37,7 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
     _tabController = TabController(length: 3, vsync: this);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_notifier.state == AssetState.initial) {
+      if (_notifier.state == ViewState.initial) {
         _notifier.fetchAll();
       }
     });
@@ -131,7 +132,7 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
           child: DataTableCard(
             title: 'Physical Equipment Registry',
             subtitle: 'Track actual deployed machinery',
-            isLoading: _notifier.state == AssetState.loading,
+            isLoading: _notifier.state == ViewState.loading,
             errorMessage: _notifier.errorMessage,
             onRetry: _notifier.fetchAll,
             columns: const [
@@ -237,7 +238,7 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
                         child: DataTableCard(
                           title: 'Equipment Models',
                           subtitle: 'Machinery blueprints',
-                          isLoading: _notifier.state == AssetState.loading,
+                          isLoading: _notifier.state == ViewState.loading,
                           errorMessage: _notifier.errorMessage,
                           onRetry: _notifier.fetchAll,
                           columns: const [
@@ -333,7 +334,7 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
                         child: DataTableCard(
                           title: 'Part Models',
                           subtitle: 'Global spare inventory',
-                          isLoading: _notifier.state == AssetState.loading,
+                          isLoading: _notifier.state == ViewState.loading,
                           errorMessage: _notifier.errorMessage,
                           onRetry: _notifier.fetchAll,
                           columns: const [
@@ -523,7 +524,7 @@ class _AssetsScreenState extends State<AssetsScreen> with SingleTickerProviderSt
           child: DataTableCard(
             title: 'Suppliers List',
             subtitle: 'Vendors and service providers',
-            isLoading: _notifier.state == AssetState.loading,
+            isLoading: _notifier.state == ViewState.loading,
             errorMessage: _notifier.errorMessage,
             onRetry: _notifier.fetchAll,
             columns: const [

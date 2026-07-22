@@ -5,7 +5,6 @@ import '../features/authentication/adapters/driving/state/auth_notifier.dart';
 import '../features/authentication/adapters/driving/desktop/screens/login_screen.dart' as desktop;
 import '../features/authentication/adapters/driving/mobile/screens/login_screen.dart' as mobile;
 import '../features/dashboard/screens/dashboard_screen.dart';
-import '../features/work_orders/screens/work_orders_screen.dart' as old_work_orders;
 import '../features/maintenance/screens/work_orders_screen.dart';
 import '../features/maintenance/screens/maintenance_execution_screen.dart';
 import '../features/assets/screens/assets_screen.dart';

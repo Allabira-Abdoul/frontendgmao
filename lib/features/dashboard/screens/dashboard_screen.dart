@@ -1,11 +1,10 @@
+import '../../../core/state/view_state.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 import 'package:frontend/core/theme.dart';
-import 'package:frontend/core/widgets/error_retry_widget.dart';
-import 'package:frontend/features/work_orders/domain/models/work_order.dart';
-import 'package:frontend/features/work_orders/adapters/driving/state/work_order_notifier.dart';
+import 'package:frontend/features/maintenance/adapters/driving/state/maintenance_notifier.dart';
 import 'package:frontend/features/dashboard/adapters/driving/state/dashboard_notifier.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -17,17 +16,17 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   late final DashboardNotifier _notifier;
-  late final WorkOrderNotifier _workOrderNotifier;
+  late final MaintenanceNotifier _workOrderNotifier;
 
   @override
   void initState() {
     super.initState();
     _notifier = GetIt.I<DashboardNotifier>();
-    _workOrderNotifier = GetIt.I<WorkOrderNotifier>();
+    _workOrderNotifier = GetIt.I<MaintenanceNotifier>();
     _notifier.addListener(_onChanged);
     _workOrderNotifier.addListener(_onChanged);
     // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   if (_notifier.state == DashboardState.initial) {
+    //   if (_notifier.state == ViewState.initial) {
     //     _notifier.fetchDashboardData();
     //   }
     //   if (_workOrderNotifier.state == WorkOrderState.initial) {
