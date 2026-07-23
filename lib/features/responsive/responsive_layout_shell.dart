@@ -23,12 +23,15 @@ class ResponsiveLayoutShell extends StatelessWidget {
         context.go('/assets');
         break;
       case 2:
-        context.go('/work-orders');
+        context.go('/inventory');
         break;
       case 3:
-        context.go('/users');
+        context.go('/work-orders');
         break;
       case 4:
+        context.go('/users');
+        break;
+      case 5:
         context.go('/audit');
         break;
     }
@@ -38,9 +41,10 @@ class ResponsiveLayoutShell extends StatelessWidget {
     switch (index) {
       case 0: return '/dashboard';
       case 1: return '/assets';
-      case 2: return '/work-orders';
-      case 3: return '/users';
-      case 4: return '/audit';
+      case 2: return '/inventory';
+      case 3: return '/work-orders';
+      case 4: return '/users';
+      case 5: return '/audit';
       default: return '/dashboard';
     }
   }
@@ -54,7 +58,8 @@ class ResponsiveLayoutShell extends StatelessWidget {
       {'path': '/dashboard', 'icon': Icons.home_outlined, 'activeIcon': Icons.home, 'label': 'Accueil'},
     ];
     if (privileges.contains('ASSET_VIEW')) {
-      bottomNavData.add({'path': '/assets', 'icon': Icons.inventory_2_outlined, 'activeIcon': Icons.inventory_2, 'label': 'Équipements'});
+      bottomNavData.add({'path': '/assets', 'icon': Icons.account_tree_outlined, 'activeIcon': Icons.account_tree, 'label': 'Hiérarchie'});
+      bottomNavData.add({'path': '/inventory', 'icon': Icons.inventory_2_outlined, 'activeIcon': Icons.inventory_2, 'label': 'Stock'});
     }
     if (privileges.contains('WORKORDER_VIEW')) {
       bottomNavData.add({'path': '/work-orders', 'icon': Icons.assignment_outlined, 'activeIcon': Icons.assignment, 'label': 'Bons'});
@@ -230,21 +235,29 @@ class _DesktopSidebar extends StatelessWidget {
                   isSelected: currentIndex == 0,
                   onTap: () => onItemSelected(0),
                 ),
-                if (privileges.contains('ASSET_VIEW'))
+                if (privileges.contains('ASSET_VIEW')) ...[
                   _SidebarItem(
-                    icon: Icons.inventory_2_outlined,
-                    activeIcon: Icons.inventory_2,
-                    title: 'Inventaire',
+                    icon: Icons.account_tree_outlined,
+                    activeIcon: Icons.account_tree,
+                    title: 'Hiérarchie',
                     isSelected: currentIndex == 1,
                     onTap: () => onItemSelected(1),
                   ),
+                  _SidebarItem(
+                    icon: Icons.inventory_2_outlined,
+                    activeIcon: Icons.inventory_2,
+                    title: 'Stock & Inventaire',
+                    isSelected: currentIndex == 2,
+                    onTap: () => onItemSelected(2),
+                  ),
+                ],
                 if (privileges.contains('WORKORDER_VIEW'))
                   _SidebarItem(
                     icon: Icons.build_outlined,
                     activeIcon: Icons.build,
                     title: 'Bons de travail',
-                    isSelected: currentIndex == 2,
-                    onTap: () => onItemSelected(2),
+                    isSelected: currentIndex == 3,
+                    onTap: () => onItemSelected(3),
                   ),
 
                 if (privileges.contains('USER_VIEW') || privileges.contains('SYSTEM_AUDIT_VIEW') || privileges.contains('AUDIT_LOG_VIEW')) ...[
@@ -259,16 +272,16 @@ class _DesktopSidebar extends StatelessWidget {
                       icon: Icons.manage_accounts_outlined,
                       activeIcon: Icons.manage_accounts,
                       title: 'Gestion des utilisateurs',
-                      isSelected: currentIndex == 3,
-                      onTap: () => onItemSelected(3),
+                      isSelected: currentIndex == 4,
+                      onTap: () => onItemSelected(4),
                     ),
                   if (privileges.contains('SYSTEM_AUDIT_VIEW') || privileges.contains('AUDIT_LOG_VIEW'))
                     _SidebarItem(
                       icon: Icons.security_outlined,
                       activeIcon: Icons.security,
                       title: 'Audit système',
-                      isSelected: currentIndex == 4,
-                      onTap: () => onItemSelected(4),
+                      isSelected: currentIndex == 5,
+                      onTap: () => onItemSelected(5),
                     ),
                 ],
               ],

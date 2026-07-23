@@ -43,9 +43,9 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen> {
     _maintenanceNotifier = GetIt.I<MaintenanceNotifier>();
     _assetNotifier = GetIt.I<AssetNotifier>();
     
-    if (_assetNotifier.equipmentInstances.isEmpty && _assetNotifier.state != ViewState.loading) {
+    if (_assetNotifier.allAssets.isEmpty && _assetNotifier.state != ViewState.loading) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _assetNotifier.fetchAll();
+        _assetNotifier.fetchAllAssets();
       });
     }
 
@@ -141,10 +141,10 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen> {
                     isExpanded: true,
                     value: _assetId != null && _assetId!.isNotEmpty ? _assetId : null,
                     decoration: const InputDecoration(labelText: 'Asset', border: OutlineInputBorder()),
-                    items: _assetNotifier.equipmentInstances.map((e) {
+                    items: _assetNotifier.allAssets.map((e) {
                       return DropdownMenuItem(
                         value: e.id, 
-                        child: Text('${e.code} - ${e.equipmentModel?.name ?? 'Unknown'}', overflow: TextOverflow.ellipsis)
+                        child: Text('${e.code ?? ""} - ${e.name}', overflow: TextOverflow.ellipsis)
                       );
                     }).toList(),
                     onChanged: (v) => setState(() => _assetId = v),

@@ -24,7 +24,8 @@ class _AuthInterceptorClient extends http.BaseClient {
     request.headers['Accept'] = 'application/json';
 
     if (request is http.Request && request.method != 'GET') {
-      if (!request.headers.containsKey('Content-Type')) {
+      final hasContentType = request.headers.keys.any((k) => k.toLowerCase() == 'content-type');
+      if (!hasContentType) {
         request.headers['Content-Type'] = 'application/json';
       }
     }
@@ -121,6 +122,7 @@ class NetworkClient {
     final url = Uri.parse('$baseUrl$path');
     return await _client.post(
       url,
+      headers: {'Content-Type': 'application/json'},
       body: data != null ? json.encode(data) : null,
     );
   }
@@ -134,6 +136,7 @@ class NetworkClient {
     final url = Uri.parse('$baseUrl$path');
     return await _client.put(
       url,
+      headers: {'Content-Type': 'application/json'},
       body: data != null ? json.encode(data) : null,
     );
   }

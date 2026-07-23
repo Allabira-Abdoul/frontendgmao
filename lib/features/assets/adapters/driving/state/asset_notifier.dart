@@ -1,324 +1,121 @@
-import '../../../../../core/state/view_state.dart';
 import 'package:flutter/material.dart';
-import '../../../domain/models/equipment_model.dart';
-import '../../../domain/models/part_model.dart';
-import '../../../domain/models/equipment_instance.dart';
-import '../../../domain/models/supplier.dart';
-import '../../../domain/models/consumable.dart';
-import '../../../domain/models/part_instance.dart';
-
-import '../../../domain/ports/asset_repository_port.dart';
+import '../../../../../core/db/app_database.dart';
+import '../../../../../core/db/daos/asset_dao.dart';
+import '../../../../../core/state/view_state.dart';
+import '../../driven/remote/asset_sync_service.dart';
 
 class AssetNotifier extends ChangeNotifier {
-  final AssetRepositoryPort _repository;
+  final AssetDao assetDao;
+  final AssetSyncService syncService;
 
-  AssetNotifier({required AssetRepositoryPort repository}) : _repository = repository;
+  AssetNotifier({
+    required this.assetDao,
+    required this.syncService,
+  });
 
   ViewState _state = ViewState.initial;
   ViewState get state => _state;
 
-  List<EquipmentModel> _equipmentModels = [];
-  List<EquipmentModel> get equipmentModels => _equipmentModels;
-
-  List<PartModel> _partModels = [];
-  List<PartModel> get partModels => _partModels;
-
-  List<EquipmentInstance> _equipmentInstances = [];
-  List<EquipmentInstance> get equipmentInstances => _equipmentInstances;
-
-  List<Supplier> _suppliers = [];
-  List<Supplier> get suppliers => _suppliers;
-
-  List<Consumable> _consumables = [];
-  List<Consumable> get consumables => _consumables;
-
   String? _errorMessage;
   String? get errorMessage => _errorMessage;
 
-  Future<void> fetchAll() async {
+  List<Site> _sites = [];
+  List<Site> get sites => _sites;
+
+  List<Asset> _allAssets = [];
+  List<Asset> get allAssets => _allAssets;
+
+  Future<void> fetchAllAssets() async {
+    _allAssets = await assetDao.getAllAssets();
+    notifyListeners();
+  }
+
+  List<InventoryItem> _inventoryItems = [];
+  List<InventoryItem> get inventoryItems => _inventoryItems;
+
+  Future<void> loadInventoryItems() async {
+    _inventoryItems = await assetDao.getAllInventoryItems();
+    notifyListeners();
+  }
+
+  Future<void> consumeItem(String itemId, int amount) async {
+    await assetDao.consumeInventoryItem(itemId, amount);
+    await loadInventoryItems(); // refresh the list
+  }
+
+  // Caches for lazy loading the tree
+  final Map<String, List<System>> _systemsBySite = {};
+  final Map<String, List<Asset>> _assetsBySystem = {};
+  final Map<String, List<Subsystem>> _subsystemsByAsset = {};
+  final Map<String, List<Component>> _componentsBySubsystem = {};
+
+  Future<void> loadOfflineData() async {
     _state = ViewState.loading;
     notifyListeners();
 
     try {
-      final resEqModels = await _repository.getEquipmentModels();
-      final resPtModels = await _repository.getPartModels();
-      final resEqInst = await _repository.getEquipmentInstances();
-      final resSuppliers = await _repository.getSuppliers();
-      final resConsumables = await _repository.getConsumables();
-      
-      _equipmentModels = resEqModels;
-      _partModels = resPtModels;
-      _equipmentInstances = resEqInst;
-      _suppliers = resSuppliers;
-      _consumables = resConsumables;
-      
+      _sites = await assetDao.getAllSites();
       _state = ViewState.loaded;
     } catch (e) {
-      _errorMessage = e.toString();
+      _errorMessage = 'Erreur de chargement hors-ligne : $e';
       _state = ViewState.error;
     } finally {
       notifyListeners();
     }
   }
 
-  Future<void> createEquipmentModel({
-    required String name,
-    required String category,
-    required String description,
-    List<Map<String, dynamic>> partRequirements = const [],
-  }) async {
-    final newModel = await _repository.createEquipmentModel(
-      name: name,
-      category: category,
-      description: description,
-      partRequirements: partRequirements,
-    );
-    _equipmentModels = [newModel, ..._equipmentModels];
+  Future<void> syncFromCloud() async {
+    _state = ViewState.loading;
     notifyListeners();
-  }
 
-  Future<void> updateEquipmentModel(
-    String id, {
-    String? name,
-    String? category,
-    String? description,
-    List<Map<String, dynamic>>? partRequirements,
-  }) async {
-    final updatedModel = await _repository.updateEquipmentModel(
-      id,
-      name: name,
-      category: category,
-      description: description,
-      partRequirements: partRequirements,
-    );
-    final idx = _equipmentModels.indexWhere((m) => m.id == id);
-    if (idx != -1) {
-      _equipmentModels[idx] = updatedModel;
+    try {
+      await syncService.syncHierarchy();
+      await loadOfflineData(); // Reload UI from local DB after sync
+    } catch (e) {
+      _errorMessage = 'Échec de la synchronisation : $e';
+      _state = ViewState.error;
       notifyListeners();
     }
   }
 
-  Future<void> createPartModel({
-    required String name,
-    required String category,
-    int spareQuantity = 0,
-  }) async {
-    final newModel = await _repository.createPartModel(
-      name: name,
-      category: category,
-      spareQuantity: spareQuantity,
-    );
-    _partModels = [newModel, ..._partModels];
+  // --- Lazy Loading Methods for Tree View ---
+
+  List<System>? getSystems(String siteId) => _systemsBySite[siteId];
+  Future<void> loadSystems(String siteId) async {
+    if (_systemsBySite.containsKey(siteId)) return;
+    final sys = await assetDao.getSystemsForSite(siteId);
+    _systemsBySite[siteId] = sys;
     notifyListeners();
   }
 
-  Future<void> updateEquipmentLocation(String id, String newLocation) async {
-    await _repository.updateEquipmentLocation(id, newLocation);
-    _equipmentInstances = await _repository.getEquipmentInstances();
+  List<Asset>? getAssets(String systemId) => _assetsBySystem[systemId];
+  Future<void> loadAssets(String systemId) async {
+    if (_assetsBySystem.containsKey(systemId)) return;
+    final ast = await assetDao.getAssetsForSystem(systemId);
+    _assetsBySystem[systemId] = ast;
     notifyListeners();
   }
 
-  Future<void> updatePartModel(
-    String id, {
-    String? name,
-    String? category,
-    int? spareQuantity,
-    bool? isSerialized,
-  }) async {
-    final updatedModel = await _repository.updatePartModel(
-      id,
-      name: name,
-      category: category,
-      spareQuantity: spareQuantity,
-      isSerialized: isSerialized,
-    );
-    final idx = _partModels.indexWhere((m) => m.id == id);
-    if (idx != -1) {
-      _partModels[idx] = updatedModel;
-      notifyListeners();
-    }
-  }
-
-  Future<void> createEquipmentInstance({
-    required String code,
-    required String equipmentModelId,
-    required String location,
-    String? supplierId,
-  }) async {
-    final newInstance = await _repository.createEquipmentInstance(
-      code: code,
-      equipmentModelId: equipmentModelId,
-      location: location,
-      supplierId: supplierId,
-    );
-    final fullyLoaded = await _repository.getEquipmentInstanceById(newInstance.id);
-    _equipmentInstances = [fullyLoaded, ..._equipmentInstances];
+  List<Subsystem>? getSubsystems(String assetId) => _subsystemsByAsset[assetId];
+  Future<void> loadSubsystems(String assetId) async {
+    if (_subsystemsByAsset.containsKey(assetId)) return;
+    final subs = await assetDao.getSubsystemsForAsset(assetId);
+    _subsystemsByAsset[assetId] = subs;
     notifyListeners();
   }
 
-  Future<void> createSupplier({required String name, String contactInfo = ''}) async {
-    final newSupplier = await _repository.createSupplier(name: name, contactInfo: contactInfo);
-    _suppliers = [newSupplier, ..._suppliers];
+  List<Component>? getComponents(String subsystemId) => _componentsBySubsystem[subsystemId];
+  Future<void> loadComponents(String subsystemId) async {
+    if (_componentsBySubsystem.containsKey(subsystemId)) return;
+    final comps = await assetDao.getComponentsForSubsystem(subsystemId);
+    _componentsBySubsystem[subsystemId] = comps;
     notifyListeners();
   }
 
-  Future<void> updateSupplier(String id, {String? name, String? contactInfo}) async {
-    final updatedSupplier = await _repository.updateSupplier(id, name: name, contactInfo: contactInfo);
-    final idx = _suppliers.indexWhere((s) => s.id == id);
-    if (idx != -1) {
-      _suppliers[idx] = updatedSupplier;
-      notifyListeners();
-    }
+  Future<Asset?> scanAssetByCodeOrId(String codeOrId) async {
+    // For simplicity, we assume the QR code contains the Asset ID.
+    // Real-world scenarios might use the 'code' field. We try ID first.
+    final asset = await assetDao.getAssetById(codeOrId);
+    return asset;
   }
-
-  Future<void> deleteSupplier(String id) async {
-    await _repository.deleteSupplier(id);
-    _suppliers.removeWhere((s) => s.id == id);
-    notifyListeners();
-  }
-
-  Future<EquipmentInstance> getEquipmentInstanceDetails(String id) async {
-    return await _repository.getEquipmentInstanceById(id);
-  }
-
-  Future<EquipmentInstance> getEquipmentInstanceByCode(String code) async {
-    return await _repository.getEquipmentInstanceByCode(code);
-  }
-
-  Future<PartInstance> getPartInstance(String id) async {
-    return await _repository.getPartInstanceById(id);
-  }
-
-  Future<void> linkSupplierToEquipmentModel({
-    required String modelId,
-    required String supplierId,
-    required String supplierReferenceCode,
-    String? technicalDocReference,
-  }) async {
-    await _repository.linkSupplierToEquipmentModel(
-      modelId: modelId,
-      supplierId: supplierId,
-      supplierReferenceCode: supplierReferenceCode,
-      technicalDocReference: technicalDocReference,
-    );
-    // Refresh models to get the updated supplier links
-    _equipmentModels = await _repository.getEquipmentModels();
-    notifyListeners();
-  }
-
-  Future<void> linkSupplierToPartModel({
-    required String modelId,
-    required String supplierId,
-    required String supplierReferenceCode,
-    String? technicalDocReference,
-  }) async {
-    await _repository.linkSupplierToPartModel(
-      modelId: modelId,
-      supplierId: supplierId,
-      supplierReferenceCode: supplierReferenceCode,
-      technicalDocReference: technicalDocReference,
-    );
-    _partModels = await _repository.getPartModels();
-    notifyListeners();
-  }
-
-  Future<void> createPartInstance({
-    String? equipmentInstanceId,
-    required String partModelId,
-    required String serialNumber,
-    required String currentLocation,
-    String? supplierId,
-  }) async {
-    await _repository.createPartInstance(
-      equipmentInstanceId: equipmentInstanceId,
-      partModelId: partModelId,
-      serialNumber: serialNumber,
-      currentLocation: currentLocation,
-      supplierId: supplierId,
-    );
-    // Might want to refresh equipment instances to show new part
-    _equipmentInstances = await _repository.getEquipmentInstances();
-    notifyListeners();
-  }
-
-  Future<void> movePartInstance({
-    required String partInstanceId,
-    String? equipmentInstanceId,
-    required String currentLocation,
-  }) async {
-    await _repository.movePartInstance(
-      partInstanceId: partInstanceId,
-      equipmentInstanceId: equipmentInstanceId,
-      currentLocation: currentLocation,
-    );
-    _equipmentInstances = await _repository.getEquipmentInstances();
-    notifyListeners();
-  }
-
-
-
-  Future<void> consumePart({
-    required String partModelId,
-    required int quantity,
-    String? workOrderId,
-    String? notes,
-  }) async {
-    await _repository.consumePart(
-      partModelId: partModelId,
-      quantity: quantity,
-      workOrderId: workOrderId,
-      notes: notes,
-    );
-    // Refresh part models to update spare quantity
-    _partModels = await _repository.getPartModels();
-    notifyListeners();
-  }
-
-  // --- Consumables ---
-  
-  Future<void> fetchConsumables() async {
-    _consumables = await _repository.getConsumables();
-    notifyListeners();
-  }
-
-  Future<void> createConsumable({
-    required String name,
-    required String category,
-    required String unitOfMeasure,
-  }) async {
-    final newCons = await _repository.createConsumable(
-      name: name,
-      category: category,
-      unitOfMeasure: unitOfMeasure,
-    );
-    _consumables = [newCons, ..._consumables];
-    notifyListeners();
-  }
-
-  Future<void> addConsumableStock(String id, String location, int quantity) async {
-    final updatedCons = await _repository.addConsumableStock(id, location, quantity);
-    final idx = _consumables.indexWhere((c) => c.id == id);
-    if (idx != -1) {
-      _consumables[idx] = updatedCons;
-      notifyListeners();
-    }
-  }
-
-  Future<void> consumeConsumable({
-    required String consumableId,
-    required String location,
-    required int quantity,
-    String? workOrderId,
-    String? notes,
-  }) async {
-    await _repository.consumeConsumable(
-      consumableId: consumableId,
-      location: location,
-      quantity: quantity,
-      workOrderId: workOrderId,
-      notes: notes,
-    );
-    await fetchConsumables();
-  }
-
 }

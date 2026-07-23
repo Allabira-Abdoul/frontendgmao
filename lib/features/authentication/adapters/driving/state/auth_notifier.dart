@@ -2,6 +2,8 @@ import 'dart:convert';
 import '../../../../../core/utils/jwt/jwt_decoder.dart';
 import 'package:flutter/material.dart';
 import '../../../../../core/services/secure_storage_service.dart';
+import '../../../../../core/db/app_database.dart' as db;
+import '../../../../../core/db/daos/auth_dao.dart';
 import '../../../domain/entities/session.dart';
 import '../../../domain/entities/user.dart';
 import '../../../domain/ports/in_port.dart';
@@ -13,6 +15,7 @@ enum AuthStatus { initial, loading, authenticated, error }
 class AuthNotifier extends ChangeNotifier {
   final LoginUseCasePort loginUseCase;
   final SecureStorageService secureStorage;
+  final AuthDao authDao;
 
   AuthStatus _status = AuthStatus.initial;
   Session? _session;
@@ -22,6 +25,7 @@ class AuthNotifier extends ChangeNotifier {
   AuthNotifier({
     required this.loginUseCase,
     required this.secureStorage,
+    required this.authDao,
   }) {
     _initialize();
   }
@@ -60,18 +64,20 @@ class AuthNotifier extends ChangeNotifier {
         final userRepo = GetIt.I<UserRepositoryPort>();
         final profile = await userRepo.getCurrentUser();
         _mustChangePassword = profile.mustChangePassword;
-        print('✅ Fetched profile for initialize. mustChangePassword: $_mustChangePassword');
       } catch (e) {
-        print('❌ Error fetching profile during initialize: $e');
-        _mustChangePassword = false;
+        // Fallback to local DB if offline
+        final localUser = await authDao.getUserById(userData['id']!);
+        if (localUser != null) {
+          _mustChangePassword = localUser.mustChangePassword;
+        } else {
+          _mustChangePassword = false;
+        }
       }
 
       _status = AuthStatus.authenticated;
       notifyListeners();
     }
   }
-
-
 
   Future<void> login(String email, String password) async {
     _status = AuthStatus.loading;
@@ -93,7 +99,33 @@ class AuthNotifier extends ChangeNotifier {
         final userRepo = GetIt.I<UserRepositoryPort>();
         final profile = await userRepo.getCurrentUser();
         _mustChangePassword = profile.mustChangePassword;
-        print('✅ Fetched profile for login. mustChangePassword: $_mustChangePassword');
+        
+        // Save to offline db
+        if (profile.role != null) {
+           await authDao.saveRole(db.Role(
+              id: profile.role!.id,
+              name: profile.role!.name,
+              description: profile.role!.description,
+           ));
+           for (var p in profile.role!.privileges) {
+             await authDao.saveRolePrivilege(db.RolePrivilege(
+               roleId: profile.role!.id,
+               privilege: p,
+             ));
+           }
+        }
+
+        await authDao.saveUser(db.User(
+          id: profile.id,
+          userType: 'TODO', // Handled by backend, not always in profile
+          fullName: profile.fullName,
+          email: profile.email,
+          mustChangePassword: profile.mustChangePassword,
+          status: profile.status,
+          roleId: profile.role?.id ?? '',
+          teamId: profile.team?.id,
+        ));
+
       } catch (e) {
         print('❌ Error fetching profile during login: $e');
         _mustChangePassword = false;
@@ -110,6 +142,7 @@ class AuthNotifier extends ChangeNotifier {
 
   Future<void> logout() async {
     await secureStorage.clearAll();
+    await authDao.clearAuthData();
     _session = null;
     _status = AuthStatus.initial;
     notifyListeners();

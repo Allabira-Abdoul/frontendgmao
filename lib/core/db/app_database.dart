@@ -7,14 +7,38 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:sqlite3_flutter_libs/sqlite3_flutter_libs.dart';
 import 'tables.dart';
 
+import 'daos/auth_dao.dart';
+import 'daos/asset_dao.dart';
+
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [Users, Roles, RolePrivileges])
+@DriftDatabase(
+  tables: [Users, Roles, RolePrivileges, Sites, Systems, Assets, Subsystems, Components, InventoryItems],
+  daos: [AuthDao, AssetDao],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2; // Incremented for new Asset tables
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (Migrator m) {
+          return m.createAll();
+        },
+        onUpgrade: (Migrator m, int from, int to) async {
+          if (from < 2) {
+            // Added Asset hierarchy tables in v2
+            await m.createTable(sites);
+            await m.createTable(systems);
+            await m.createTable(assets);
+            await m.createTable(subsystems);
+            await m.createTable(components);
+            await m.createTable(inventoryItems);
+          }
+        },
+      );
 }
 
 LazyDatabase _openConnection() {

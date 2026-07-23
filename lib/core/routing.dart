@@ -10,7 +10,8 @@ import '../features/maintenance/screens/maintenance_execution_screen.dart';
 import '../features/assets/screens/assets_screen.dart';
 import '../features/responsive/responsive_layout_shell.dart';
 import '../features/assets/screens/assets_screen.dart';
-import '../features/assets/screens/equipment_detail_screen.dart';
+import '../features/assets/screens/qr_scanner_screen.dart';
+import '../features/inventory/screens/inventory_screen.dart';
 import '../features/authentication/adapters/driving/shared/change_password_screen.dart';
 import '../features/users/screens/users_screen.dart';
 import '../features/audit/screens/audit_screen.dart';
@@ -69,11 +70,8 @@ GoRouter createRouter(AuthNotifier authNotifier) {
         builder: (context, state) => const ChangePasswordScreen(),
       ),
       GoRoute(
-        path: '/assets/:id',
-        builder: (context, state) {
-          final id = state.pathParameters['id']!;
-          return EquipmentDetailScreen(equipmentId: id);
-        },
+        path: '/qr_scanner',
+        builder: (context, state) => const QrScannerScreen(),
       ),
       ShellRoute(
         navigatorKey: _shellNavigatorKey,
@@ -95,6 +93,10 @@ GoRouter createRouter(AuthNotifier authNotifier) {
           GoRoute(
             path: '/work-orders',
             builder: (context, state) => const WorkOrdersScreen(),
+          ),
+          GoRoute(
+            path: '/inventory',
+            builder: (context, state) => const InventoryScreen(),
           ),
           GoRoute(
             path: '/work-orders/:id/execute',
@@ -120,8 +122,9 @@ GoRouter createRouter(AuthNotifier authNotifier) {
 int _calculateSelectedIndex(String location) {
   if (location.startsWith('/dashboard')) return 0;
   if (location.startsWith('/assets')) return 1;
-  if (location.startsWith('/work-orders')) return 2;
-  if (location.startsWith('/users')) return 3;
-  if (location.startsWith('/audit')) return 4;
+  if (location.startsWith('/inventory')) return 2;
+  if (location.startsWith('/work-orders')) return 3;
+  if (location.startsWith('/users')) return 4;
+  if (location.startsWith('/audit')) return 5;
   return 0;
 }

@@ -485,8 +485,8 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
     super.initState();
     _assetNotifier = GetIt.I<AssetNotifier>();
     _userNotifier = GetIt.I<UserNotifier>();
-    if (_assetNotifier.equipmentInstances.isEmpty) {
-      _assetNotifier.fetchAll();
+    if (_assetNotifier.allAssets.isEmpty) {
+      _assetNotifier.fetchAllAssets();
     }
     if (_userNotifier.users.isEmpty) {
       _userNotifier.fetchAll();
@@ -582,8 +582,8 @@ class _WorkOrderFormDialogState extends State<_WorkOrderFormDialog> {
                       isExpanded: true,
                       value: _assetId.isNotEmpty ? _assetId : null,
                       decoration: const InputDecoration(labelText: 'Asset'),
-                      items: _assetNotifier.equipmentInstances.map((e) {
-                        return DropdownMenuItem(value: e.id, child: Text('${e.code} - ${e.equipmentModel?.name ?? 'Unknown'}', overflow: TextOverflow.ellipsis));
+                      items: _assetNotifier.allAssets.map((e) {
+                        return DropdownMenuItem(value: e.id, child: Text('${e.code ?? ""} - ${e.name}', overflow: TextOverflow.ellipsis));
                       }).toList(),
                       onChanged: (v) => setState(() => _assetId = v!),
                       onSaved: (v) => _assetId = v!,

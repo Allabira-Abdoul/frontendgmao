@@ -5,6 +5,8 @@ import 'core/network_client.dart';
 import 'core/theme.dart';
 import 'core/routing.dart';
 import 'core/services/secure_storage_service.dart';
+import 'core/db/app_database.dart' as db;
+import 'core/db/daos/auth_dao.dart';
 import 'features/authentication/adapters/driven/local/auth_local_storage.dart';
 import 'features/authentication/adapters/driven/remote/auth_api_client.dart';
 import 'features/authentication/adapters/driven/repositories/auth_repository_impl.dart';
@@ -13,10 +15,9 @@ import 'features/authentication/application/usecases/login_usecase.dart';
 import 'features/authentication/domain/ports/in_port.dart';
 import 'features/authentication/domain/ports/out_port.dart';
 
-import 'features/assets/adapters/driven/remote/asset_api_client.dart';
-import 'features/assets/adapters/driven/repositories/asset_repository_impl.dart';
+import 'features/assets/adapters/driven/remote/asset_sync_service.dart';
 import 'features/assets/adapters/driving/state/asset_notifier.dart';
-import 'features/assets/domain/ports/asset_repository_port.dart';
+import 'core/db/daos/asset_dao.dart';
 
 
 import 'features/maintenance/adapters/driven/remote/maintenance_api_client.dart';
@@ -75,14 +76,18 @@ void setupDependencyInjection() {
   );
 
   // --- Asset Dependencies ---
-  sl.registerLazySingleton<AssetApiClient>(
-    () => AssetApiClient(networkClient: sl<NetworkClient>()),
-  );
-  sl.registerLazySingleton<AssetRepositoryPort>(
-    () => AssetRepositoryImpl(apiClient: sl<AssetApiClient>()),
+  sl.registerLazySingleton<AssetDao>(() => sl<db.AppDatabase>().assetDao);
+  sl.registerLazySingleton<AssetSyncService>(
+    () => AssetSyncService(
+      networkClient: sl<NetworkClient>(),
+      assetDao: sl<AssetDao>(),
+    ),
   );
   sl.registerFactory<AssetNotifier>(
-    () => AssetNotifier(repository: sl<AssetRepositoryPort>()),
+    () => AssetNotifier(
+      assetDao: sl<AssetDao>(),
+      syncService: sl<AssetSyncService>(),
+    ),
   );
 
   // --- Maintenance Dependencies ---
@@ -133,11 +138,16 @@ void setupDependencyInjection() {
   );
 
 
+  // Database dependencies
+  sl.registerLazySingleton<db.AppDatabase>(() => db.AppDatabase());
+  sl.registerLazySingleton<AuthDao>(() => sl<db.AppDatabase>().authDao);
+
   // Driving Adapters State Notifiers (Primary)
   sl.registerLazySingleton<AuthNotifier>(
     () => AuthNotifier(
       loginUseCase: sl<LoginUseCasePort>(),
       secureStorage: sl<SecureStorageService>(),
+      authDao: sl<AuthDao>(),
     ),
   );
 }
