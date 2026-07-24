@@ -5,6 +5,8 @@ import '../../../../core/theme.dart';
 import '../../../../core/db/app_database.dart';
 import '../../../../core/db/daos/asset_dao.dart';
 import '../adapters/driving/state/asset_notifier.dart';
+import '../dialogs/edit_asset_dialog.dart';
+import '../dialogs/bulk_import_subsystems_dialog.dart';
 
 class AssetDetailScreen extends StatefulWidget {
   final String assetId;
@@ -127,11 +129,33 @@ class _AssetDetailScreenState extends State<AssetDetailScreen> {
           onPressed: () => context.pop(),
         ),
         actions: [
+          if (_asset != null)
+            ElevatedButton.icon(
+              onPressed: () async {
+                final result = await showDialog<bool>(
+                  context: context,
+                  builder: (context) => EditAssetDialog(asset: _asset!),
+                );
+                if (result == true) {
+                  await _loadAssetDetails();
+                  await _notifier.fetchAllAssets();
+                }
+              },
+              icon: const Icon(Icons.edit, size: 16),
+              label: const Text('Modifier'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.primaryGreen,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              ),
+            ),
+          const SizedBox(width: 8),
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: _loadAssetDetails,
             tooltip: 'Rafraîchir',
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: _isLoading
@@ -379,10 +403,37 @@ class _AssetDetailScreenState extends State<AssetDetailScreen> {
                 'Sous-systèmes & Composants',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
               ),
-              Chip(
-                label: Text('${_subsystems.length} sous-systèmes'),
-                backgroundColor: Colors.white.withOpacity(0.08),
-                labelStyle: const TextStyle(fontSize: 12, color: Colors.white70),
+              Row(
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      final result = await showDialog<bool>(
+                        context: context,
+                        builder: (context) => BulkImportSubsystemsDialog(
+                          targetAssetId: asset.id,
+                          targetAssetCode: asset.code,
+                          targetAssetName: asset.name,
+                        ),
+                      );
+                      if (result == true) {
+                        await _loadAssetDetails();
+                      }
+                    },
+                    icon: const Icon(Icons.account_tree, size: 16),
+                    label: const Text('Import Composants (CSV)'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppTheme.statusWarning,
+                      side: const BorderSide(color: Colors.white24),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Chip(
+                    label: Text('${_subsystems.length} sous-systèmes'),
+                    backgroundColor: Colors.white.withOpacity(0.08),
+                    labelStyle: const TextStyle(fontSize: 12, color: Colors.white70),
+                  ),
+                ],
               ),
             ],
           ),

@@ -5,6 +5,8 @@ import '../../../../core/theme.dart';
 import '../../../../core/state/view_state.dart';
 import '../adapters/driving/state/asset_notifier.dart';
 import '../../../../core/db/app_database.dart';
+import '../dialogs/create_asset_dialog.dart';
+import '../dialogs/bulk_import_asset_dialog.dart';
 
 class AssetsScreen extends StatefulWidget {
   const AssetsScreen({Key? key}) : super(key: key);
@@ -77,6 +79,50 @@ class _AssetsScreenState extends State<AssetsScreen> {
       appBar: AppBar(
         title: const Text('Explorateur d\'Actifs'),
         actions: [
+          OutlinedButton.icon(
+            onPressed: () async {
+              final result = await showDialog<bool>(
+                context: context,
+                builder: (context) => BulkImportAssetDialog(
+                  availableSites: _notifier.sites,
+                  initialSiteId: _selectedSiteId,
+                ),
+              );
+              if (result == true) {
+                await _notifier.fetchAllAssets();
+              }
+            },
+            icon: const Icon(Icons.file_upload, size: 16),
+            label: const Text('Import Actifs (CSV)'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.white,
+              side: const BorderSide(color: Colors.white24),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            ),
+          ),
+          const SizedBox(width: 8),
+          ElevatedButton.icon(
+            onPressed: () async {
+              final result = await showDialog<bool>(
+                context: context,
+                builder: (context) => CreateAssetDialog(
+                  availableSites: _notifier.sites,
+                  initialSiteId: _selectedSiteId,
+                ),
+              );
+              if (result == true) {
+                await _notifier.fetchAllAssets();
+              }
+            },
+            icon: const Icon(Icons.add, size: 16),
+            label: const Text('Nouvel Actif'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.primaryGreen,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            ),
+          ),
+          const SizedBox(width: 8),
           IconButton(
             icon: const Icon(Icons.sync),
             tooltip: 'Synchroniser',
@@ -85,6 +131,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
               await _notifier.fetchAllAssets();
             },
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: ListenableBuilder(
