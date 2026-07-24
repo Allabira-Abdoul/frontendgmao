@@ -10,6 +10,7 @@ import '../features/maintenance/screens/maintenance_execution_screen.dart';
 import '../features/assets/screens/assets_screen.dart';
 import '../features/responsive/responsive_layout_shell.dart';
 import '../features/assets/screens/assets_screen.dart';
+import '../features/assets/screens/asset_detail_screen.dart';
 import '../features/assets/screens/qr_scanner_screen.dart';
 import '../features/inventory/screens/inventory_screen.dart';
 import '../features/authentication/adapters/driving/shared/change_password_screen.dart';
@@ -89,6 +90,13 @@ GoRouter createRouter(AuthNotifier authNotifier) {
           GoRoute(
             path: '/assets',
             builder: (context, state) => const AssetsScreen(),
+          ),
+          GoRoute(
+            path: '/assets/:id',
+            builder: (context, state) {
+              final id = state.pathParameters['id']!;
+              return AssetDetailScreen(assetId: id);
+            },
           ),
           GoRoute(
             path: '/work-orders',
