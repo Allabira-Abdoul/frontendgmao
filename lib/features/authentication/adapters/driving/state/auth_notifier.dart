@@ -117,7 +117,7 @@ class AuthNotifier extends ChangeNotifier {
 
         await authDao.saveUser(db.User(
           id: profile.id,
-          userType: 'TODO', // Handled by backend, not always in profile
+          siteId: profile.siteId,
           fullName: profile.fullName,
           email: profile.email,
           mustChangePassword: profile.mustChangePassword,

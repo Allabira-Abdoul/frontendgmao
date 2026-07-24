@@ -15,7 +15,7 @@ class Roles extends Table {
 // Represents the users table in Drift with Single Table Inheritance (STI) support
 class Users extends Table {
   TextColumn get id => text()(); // UUID as string
-  TextColumn get userType => text()(); // SUPERADMIN, TECHNICIAN, SUPERVISOR, VIEWER
+  TextColumn get siteId => text().nullable()(); // Added for Multi-Tenant/Site Isolation
   TextColumn get fullName => text()();
   TextColumn get email => text().unique()();
   BoolColumn get mustChangePassword => boolean().withDefault(const Constant(false))();

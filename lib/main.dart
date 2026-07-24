@@ -83,7 +83,7 @@ void setupDependencyInjection() {
       assetDao: sl<AssetDao>(),
     ),
   );
-  sl.registerFactory<AssetNotifier>(
+  sl.registerLazySingleton<AssetNotifier>(
     () => AssetNotifier(
       assetDao: sl<AssetDao>(),
       syncService: sl<AssetSyncService>(),

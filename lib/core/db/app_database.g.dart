@@ -385,16 +385,14 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _userTypeMeta = const VerificationMeta(
-    'userType',
-  );
+  static const VerificationMeta _siteIdMeta = const VerificationMeta('siteId');
   @override
-  late final GeneratedColumn<String> userType = GeneratedColumn<String>(
-    'user_type',
+  late final GeneratedColumn<String> siteId = GeneratedColumn<String>(
+    'site_id',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.string,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _fullNameMeta = const VerificationMeta(
     'fullName',
@@ -498,7 +496,7 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    userType,
+    siteId,
     fullName,
     email,
     mustChangePassword,
@@ -526,13 +524,11 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
     } else if (isInserting) {
       context.missing(_idMeta);
     }
-    if (data.containsKey('user_type')) {
+    if (data.containsKey('site_id')) {
       context.handle(
-        _userTypeMeta,
-        userType.isAcceptableOrUnknown(data['user_type']!, _userTypeMeta),
+        _siteIdMeta,
+        siteId.isAcceptableOrUnknown(data['site_id']!, _siteIdMeta),
       );
-    } else if (isInserting) {
-      context.missing(_userTypeMeta);
     }
     if (data.containsKey('full_name')) {
       context.handle(
@@ -610,10 +606,10 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
-      userType: attachedDatabase.typeMapping.read(
+      siteId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}user_type'],
-      )!,
+        data['${effectivePrefix}site_id'],
+      ),
       fullName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}full_name'],
@@ -661,7 +657,7 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
 
 class User extends DataClass implements Insertable<User> {
   final String id;
-  final String userType;
+  final String? siteId;
   final String fullName;
   final String email;
   final bool mustChangePassword;
@@ -673,7 +669,7 @@ class User extends DataClass implements Insertable<User> {
   final DateTime? updatedAt;
   const User({
     required this.id,
-    required this.userType,
+    this.siteId,
     required this.fullName,
     required this.email,
     required this.mustChangePassword,
@@ -688,7 +684,9 @@ class User extends DataClass implements Insertable<User> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    map['user_type'] = Variable<String>(userType);
+    if (!nullToAbsent || siteId != null) {
+      map['site_id'] = Variable<String>(siteId);
+    }
     map['full_name'] = Variable<String>(fullName);
     map['email'] = Variable<String>(email);
     map['must_change_password'] = Variable<bool>(mustChangePassword);
@@ -712,7 +710,9 @@ class User extends DataClass implements Insertable<User> {
   UsersCompanion toCompanion(bool nullToAbsent) {
     return UsersCompanion(
       id: Value(id),
-      userType: Value(userType),
+      siteId: siteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(siteId),
       fullName: Value(fullName),
       email: Value(email),
       mustChangePassword: Value(mustChangePassword),
@@ -740,7 +740,7 @@ class User extends DataClass implements Insertable<User> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return User(
       id: serializer.fromJson<String>(json['id']),
-      userType: serializer.fromJson<String>(json['userType']),
+      siteId: serializer.fromJson<String?>(json['siteId']),
       fullName: serializer.fromJson<String>(json['fullName']),
       email: serializer.fromJson<String>(json['email']),
       mustChangePassword: serializer.fromJson<bool>(json['mustChangePassword']),
@@ -757,7 +757,7 @@ class User extends DataClass implements Insertable<User> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'userType': serializer.toJson<String>(userType),
+      'siteId': serializer.toJson<String?>(siteId),
       'fullName': serializer.toJson<String>(fullName),
       'email': serializer.toJson<String>(email),
       'mustChangePassword': serializer.toJson<bool>(mustChangePassword),
@@ -772,7 +772,7 @@ class User extends DataClass implements Insertable<User> {
 
   User copyWith({
     String? id,
-    String? userType,
+    Value<String?> siteId = const Value.absent(),
     String? fullName,
     String? email,
     bool? mustChangePassword,
@@ -784,7 +784,7 @@ class User extends DataClass implements Insertable<User> {
     Value<DateTime?> updatedAt = const Value.absent(),
   }) => User(
     id: id ?? this.id,
-    userType: userType ?? this.userType,
+    siteId: siteId.present ? siteId.value : this.siteId,
     fullName: fullName ?? this.fullName,
     email: email ?? this.email,
     mustChangePassword: mustChangePassword ?? this.mustChangePassword,
@@ -798,7 +798,7 @@ class User extends DataClass implements Insertable<User> {
   User copyWithCompanion(UsersCompanion data) {
     return User(
       id: data.id.present ? data.id.value : this.id,
-      userType: data.userType.present ? data.userType.value : this.userType,
+      siteId: data.siteId.present ? data.siteId.value : this.siteId,
       fullName: data.fullName.present ? data.fullName.value : this.fullName,
       email: data.email.present ? data.email.value : this.email,
       mustChangePassword: data.mustChangePassword.present
@@ -817,7 +817,7 @@ class User extends DataClass implements Insertable<User> {
   String toString() {
     return (StringBuffer('User(')
           ..write('id: $id, ')
-          ..write('userType: $userType, ')
+          ..write('siteId: $siteId, ')
           ..write('fullName: $fullName, ')
           ..write('email: $email, ')
           ..write('mustChangePassword: $mustChangePassword, ')
@@ -834,7 +834,7 @@ class User extends DataClass implements Insertable<User> {
   @override
   int get hashCode => Object.hash(
     id,
-    userType,
+    siteId,
     fullName,
     email,
     mustChangePassword,
@@ -850,7 +850,7 @@ class User extends DataClass implements Insertable<User> {
       identical(this, other) ||
       (other is User &&
           other.id == this.id &&
-          other.userType == this.userType &&
+          other.siteId == this.siteId &&
           other.fullName == this.fullName &&
           other.email == this.email &&
           other.mustChangePassword == this.mustChangePassword &&
@@ -864,7 +864,7 @@ class User extends DataClass implements Insertable<User> {
 
 class UsersCompanion extends UpdateCompanion<User> {
   final Value<String> id;
-  final Value<String> userType;
+  final Value<String?> siteId;
   final Value<String> fullName;
   final Value<String> email;
   final Value<bool> mustChangePassword;
@@ -877,7 +877,7 @@ class UsersCompanion extends UpdateCompanion<User> {
   final Value<int> rowid;
   const UsersCompanion({
     this.id = const Value.absent(),
-    this.userType = const Value.absent(),
+    this.siteId = const Value.absent(),
     this.fullName = const Value.absent(),
     this.email = const Value.absent(),
     this.mustChangePassword = const Value.absent(),
@@ -891,7 +891,7 @@ class UsersCompanion extends UpdateCompanion<User> {
   });
   UsersCompanion.insert({
     required String id,
-    required String userType,
+    this.siteId = const Value.absent(),
     required String fullName,
     required String email,
     this.mustChangePassword = const Value.absent(),
@@ -903,13 +903,12 @@ class UsersCompanion extends UpdateCompanion<User> {
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       userType = Value(userType),
        fullName = Value(fullName),
        email = Value(email),
        roleId = Value(roleId);
   static Insertable<User> custom({
     Expression<String>? id,
-    Expression<String>? userType,
+    Expression<String>? siteId,
     Expression<String>? fullName,
     Expression<String>? email,
     Expression<bool>? mustChangePassword,
@@ -923,7 +922,7 @@ class UsersCompanion extends UpdateCompanion<User> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (userType != null) 'user_type': userType,
+      if (siteId != null) 'site_id': siteId,
       if (fullName != null) 'full_name': fullName,
       if (email != null) 'email': email,
       if (mustChangePassword != null)
@@ -940,7 +939,7 @@ class UsersCompanion extends UpdateCompanion<User> {
 
   UsersCompanion copyWith({
     Value<String>? id,
-    Value<String>? userType,
+    Value<String?>? siteId,
     Value<String>? fullName,
     Value<String>? email,
     Value<bool>? mustChangePassword,
@@ -954,7 +953,7 @@ class UsersCompanion extends UpdateCompanion<User> {
   }) {
     return UsersCompanion(
       id: id ?? this.id,
-      userType: userType ?? this.userType,
+      siteId: siteId ?? this.siteId,
       fullName: fullName ?? this.fullName,
       email: email ?? this.email,
       mustChangePassword: mustChangePassword ?? this.mustChangePassword,
@@ -974,8 +973,8 @@ class UsersCompanion extends UpdateCompanion<User> {
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
-    if (userType.present) {
-      map['user_type'] = Variable<String>(userType.value);
+    if (siteId.present) {
+      map['site_id'] = Variable<String>(siteId.value);
     }
     if (fullName.present) {
       map['full_name'] = Variable<String>(fullName.value);
@@ -1014,7 +1013,7 @@ class UsersCompanion extends UpdateCompanion<User> {
   String toString() {
     return (StringBuffer('UsersCompanion(')
           ..write('id: $id, ')
-          ..write('userType: $userType, ')
+          ..write('siteId: $siteId, ')
           ..write('fullName: $fullName, ')
           ..write('email: $email, ')
           ..write('mustChangePassword: $mustChangePassword, ')
@@ -4891,7 +4890,7 @@ typedef $$RolesTableProcessedTableManager =
 typedef $$UsersTableCreateCompanionBuilder =
     UsersCompanion Function({
       required String id,
-      required String userType,
+      Value<String?> siteId,
       required String fullName,
       required String email,
       Value<bool> mustChangePassword,
@@ -4906,7 +4905,7 @@ typedef $$UsersTableCreateCompanionBuilder =
 typedef $$UsersTableUpdateCompanionBuilder =
     UsersCompanion Function({
       Value<String> id,
-      Value<String> userType,
+      Value<String?> siteId,
       Value<String> fullName,
       Value<String> email,
       Value<bool> mustChangePassword,
@@ -4954,8 +4953,8 @@ class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get userType => $composableBuilder(
-    column: $table.userType,
+  ColumnFilters<String> get siteId => $composableBuilder(
+    column: $table.siteId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5037,8 +5036,8 @@ class $$UsersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get userType => $composableBuilder(
-    column: $table.userType,
+  ColumnOrderings<String> get siteId => $composableBuilder(
+    column: $table.siteId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -5118,8 +5117,8 @@ class $$UsersTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get userType =>
-      $composableBuilder(column: $table.userType, builder: (column) => column);
+  GeneratedColumn<String> get siteId =>
+      $composableBuilder(column: $table.siteId, builder: (column) => column);
 
   GeneratedColumn<String> get fullName =>
       $composableBuilder(column: $table.fullName, builder: (column) => column);
@@ -5200,7 +5199,7 @@ class $$UsersTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String> userType = const Value.absent(),
+                Value<String?> siteId = const Value.absent(),
                 Value<String> fullName = const Value.absent(),
                 Value<String> email = const Value.absent(),
                 Value<bool> mustChangePassword = const Value.absent(),
@@ -5213,7 +5212,7 @@ class $$UsersTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => UsersCompanion(
                 id: id,
-                userType: userType,
+                siteId: siteId,
                 fullName: fullName,
                 email: email,
                 mustChangePassword: mustChangePassword,
@@ -5228,7 +5227,7 @@ class $$UsersTableTableManager
           createCompanionCallback:
               ({
                 required String id,
-                required String userType,
+                Value<String?> siteId = const Value.absent(),
                 required String fullName,
                 required String email,
                 Value<bool> mustChangePassword = const Value.absent(),
@@ -5241,7 +5240,7 @@ class $$UsersTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => UsersCompanion.insert(
                 id: id,
-                userType: userType,
+                siteId: siteId,
                 fullName: fullName,
                 email: email,
                 mustChangePassword: mustChangePassword,

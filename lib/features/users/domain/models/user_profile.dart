@@ -40,6 +40,7 @@ class UserProfile {
   final bool mustChangePassword;
   final Role? role;
   final Team? team;
+  final String? siteId;
 
   UserProfile({
     required this.id,
@@ -49,6 +50,7 @@ class UserProfile {
     this.mustChangePassword = false,
     this.role,
     this.team,
+    this.siteId,
   });
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
@@ -60,6 +62,7 @@ class UserProfile {
       mustChangePassword: json['must_change_password'] as bool? ?? false,
       role: json['role'] != null ? Role.fromJson(json['role'] as Map<String, dynamic>) : null,
       team: json['team'] != null ? Team.fromJson(json['team'] as Map<String, dynamic>) : null,
+      siteId: json['site_id'] as String?,
     );
   }
 }

@@ -14,18 +14,20 @@ class AssetsScreen extends StatefulWidget {
 }
 
 class _AssetsScreenState extends State<AssetsScreen> {
+  late final AssetNotifier _notifier;
+
   @override
   void initState() {
     super.initState();
+    _notifier = GetIt.I<AssetNotifier>();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      GetIt.I<AssetNotifier>().loadOfflineData();
+      _notifier.loadOfflineData();
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.backgroundLight,
       appBar: AppBar(
         title: const Text('Explorateur d\'Actifs'),
         actions: [
@@ -33,15 +35,15 @@ class _AssetsScreenState extends State<AssetsScreen> {
             icon: const Icon(Icons.sync),
             tooltip: 'Synchroniser',
             onPressed: () {
-              GetIt.I<AssetNotifier>().syncFromCloud();
+              _notifier.syncFromCloud();
             },
           ),
         ],
       ),
       body: ListenableBuilder(
-        listenable: GetIt.I<AssetNotifier>(),
+        listenable: _notifier,
         builder: (context, child) {
-          final notifier = GetIt.I<AssetNotifier>();
+          final notifier = _notifier;
           if (notifier.state == ViewState.loading) {
             return const Center(child: CircularProgressIndicator());
           }

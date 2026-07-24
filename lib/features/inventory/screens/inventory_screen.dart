@@ -89,7 +89,6 @@ class _InventoryScreenState extends State<InventoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.backgroundLight,
       appBar: AppBar(
         title: const Text('Gestion des Stocks'),
         actions: [
@@ -193,7 +192,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 18,
-                                  color: isLowStock ? Colors.orange : Colors.black87,
+                                  color: isLowStock ? Colors.orange : null,
                                 ),
                               ),
                             ],
